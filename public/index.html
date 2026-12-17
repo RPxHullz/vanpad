@@ -80,6 +80,21 @@ h2{font-size:19px;font-weight:600}
 .copy3{display:grid;gap:8px}.copy3 button{display:flex;align-items:center;gap:12px;text-align:left;min-height:50px;font-weight:600}.copy3 b{width:26px;height:26px;border-radius:50%;background:var(--accs);color:var(--acc);display:grid;place-items:center;font-size:14px;flex:none}
 .helpl{display:grid;gap:10px}.helpl a{display:flex;align-items:center;gap:14px;padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);text-decoration:none;min-height:64px}.helpl b{display:block;font-size:17px}.helpl small{color:var(--mut);font-size:15px}.hi{width:44px;height:44px;border-radius:12px;background:var(--accs);display:grid;place-items:center;font-size:22px;flex:none}
 .slist{display:grid;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--card)}.srowb{display:flex;align-items:center;gap:14px;width:100%;text-align:left;border:0;border-radius:0;background:none;padding:12px 14px;min-height:64px;border-top:1px solid var(--line)}.srowb:first-child{border-top:0}.sic{width:38px;height:38px;border-radius:10px;background:var(--accs);display:grid;place-items:center;font-size:19px;flex:none}.stx{flex:1;min-width:0}.stx b{display:block;font-size:16px}.stx small{display:block;color:var(--mut);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sch{color:var(--mut);font-size:24px;line-height:1}.spback{border:0;background:none;color:var(--acc);font-weight:600;padding:0;min-height:40px;margin:-6px 0 6px}
+
+#tour{position:fixed;inset:0;z-index:40;touch-action:none}
+#tour .tdim{position:absolute;inset:0;background:rgb(10 12 16/.62)}
+#tour .tspot{position:absolute;border-radius:14px;box-shadow:0 0 0 9999px rgb(10 12 16/.62),0 0 0 3px var(--acc);transition:all .25s ease;pointer-events:none}
+#tour .tcard{position:absolute;left:50%;transform:translateX(-50%);width:min(92vw,420px);background:var(--card);color:var(--ink);border-radius:20px;padding:20px 18px 16px;box-shadow:0 18px 50px rgb(0 0 0/.35);transition:top .25s ease}
+#tour .tstep{font-size:13px;font-weight:600;color:var(--acc);margin:0 0 6px}
+#tour h2{font-size:21px;line-height:1.2;margin:0 0 8px}
+#tour p.tx{font-size:16px;line-height:1.5;color:var(--ink);margin:0 0 14px}
+#tour .tdots{display:flex;gap:6px;justify-content:center;margin:0 0 14px}
+#tour .tdots i{width:7px;height:7px;border-radius:50%;background:var(--line)}#tour .tdots i.on{background:var(--acc);width:20px;border-radius:4px}
+#tour .tbtns{display:flex;gap:8px;align-items:center}
+#tour .tbtns .tskip{border:0;background:none;color:var(--mut);font-weight:600;padding:0 6px;min-height:48px;margin-right:auto}
+#tour .tbtns button{min-height:48px;font-size:16px}
+#tour .tbtns .pri{min-width:110px}
+#tour .temoji{font-size:40px;line-height:1;margin:0 0 8px}
 .note{background:var(--accs);border-radius:14px;padding:12px 14px;margin-bottom:18px;font-size:14px}
 .note .acts{margin-top:8px}
 .search{width:100%;height:46px;border:1px solid var(--line);border-radius:12px;background:var(--card);padding:0 14px;font-size:16px;margin-bottom:10px}
@@ -540,8 +555,10 @@ const A={
  shClose:closeSheet,
  shSave:()=>{if(!spec){closeSheet();return}const o=collect();const first=spec.fields[0];if(first.type!=='select'&&!o[first.k]){toast('Add a '+first.label.toLowerCase()+' first');$('#f_'+first.k).focus();return}const pv=spec.preview;const nid=spec.onSave(o);save();closeSheet();render();if(pv)A.viewDoc(nid||pv)},
  shDel:()=>{if(!spec||!spec.onDelete)return;if(!delArm){delArm=1;$('#shDel').textContent='Tap again to delete';setTimeout(()=>{delArm=0;const b=$('#shDel');if(b)b.textContent='Delete'},3000);return}spec.onDelete();save();closeSheet();render();toast('Deleted')},
+ replayTour:()=>{closeSheet();setTimeout(startTour,250)},
  help:()=>{spec=null;openSheet('Help',`<p style="margin:0 0 16px;font-size:17px">Stuck on something? Get in touch and we'll talk you through it.</p>
  <div class="helpl"><a href="tel:+447577032522"><span class="hi">📞</span><span><b>Call us</b><small>07577 032522</small></span></a><a href="sms:+447577032522"><span class="hi">💬</span><span><b>Text us</b><small>07577 032522</small></span></a><a href="mailto:support@vanpad.co.uk"><span class="hi">✉️</span><span><b>Email us</b><small>support@vanpad.co.uk</small></span></a></div>
+ <button class="pri" data-act="replayTour" style="width:100%;margin:16px 0 0">🧭 Show me around the app</button>
  <p class="sub" style="margin:20px 0 0;text-align:center"><a href="/terms" target="_blank" rel="noopener" style="color:inherit">Terms of Service</a> · <a href="/privacy" target="_blank" rel="noopener" style="color:inherit">Privacy Policy</a></p>
  <div class="acts" style="margin:20px 0 4px"><button class="pri" data-act="shClose" style="width:100%">Done</button></div>`,{save:false})},
  more:()=>A.setPg('main'),
@@ -596,6 +613,41 @@ document.addEventListener('change',async e=>{const t=e.target;if(t.id==='f_vat')
  if(PV&&t.classList.contains('pdate'))applyEd(t);
  if(PV&&t.id==='pvVat'){find('docs',PV).vat=t.checked;save();drawPreview();render()}if(t.id==='phIn'&&t.files.length){toast('Adding photos…');for(const f of t.files){const d=await shrink(f);if(d)draft.photos.push(d)}t.value='';$('#phs').innerHTML=photosHTML()}});
 
+/* ---------- Guided tour ---------- */
+const TOUR=[
+ {e:'👋',t:'Welcome to VanPad',x:'This quick tour shows you around in about a minute. Tap Next to go through it, Back to go back, or Skip if you want to explore on your own.'},
+ {tab:'quotes',sel:'nav [data-id=quotes]',t:'Quotes',x:'This is where your quotes live. You can see who\'s waiting on a quote and how much work is out there.'},
+ {tab:'quotes',sel:'[data-act=newDoc]',t:'Make a quote',x:'Tap + New quote, add the customer and your materials and prices. VAT is just one tick.'},
+ {tab:'quotes',sel:'[data-act=newPre]',t:'Save time with presets',x:'Do the same jobs a lot? Save them as presets, like "Consumer unit upgrade", and build a full quote with one tap.'},
+ {tab:'invoices',sel:'nav [data-id=invoices]',t:'Invoices',x:'Turn an accepted quote into an invoice with Make invoice, or start a new one here. Your bank details go at the bottom so customers can pay you straight away.'},
+ {tab:'invoices',sel:'#main .swr, #main [data-act=newDoc]',t:'Preview and send',x:'Tap Preview & email on any invoice to see exactly what your customer gets. Change anything you like, then send it with Gmail, WhatsApp, text or any app you use.'},
+ {tab:'jobs',sel:'nav [data-id=jobs]',t:'Jobs',x:'For work that takes more than a day. Keep notes, photos and a daily log so you never forget what was done.'},
+ {tab:'diary',sel:'nav [data-id=diary]',t:'Diary',x:'Book visits weeks or months ahead, with the customer\'s phone number and address ready to tap.'},
+ {tab:'stock',sel:'nav [data-id=stock]',t:'Van stock',x:'Keep count of what\'s in the van. Tap a category to open it, use + and − to count, and see what\'s running low.'},
+ {tab:'quotes',sel:'header [data-act=more]',t:'Settings',x:'Start here: add your business name, phone and bank details. They go on every quote and invoice you send.'},
+ {tab:'quotes',sel:'header [data-act=help]',t:'Need a hand?',x:'Tap Help any time to call, text or email us. We\'ll talk you through it.'},
+ {e:'✅',t:'You\'re all set',x:'That\'s everything. You can replay this tour from Help whenever you like.',last:true}
+];
+let TI=0;
+function tourEl(){let el=document.getElementById('tour');if(!el){el=document.createElement('div');el.id='tour';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','App tour');document.body.appendChild(el)}return el}
+function startTour(){const sh=document.getElementById('sheet');if(sh&&!sh.hidden)closeSheet();TI=0;drawTour()}
+function endTour(done){const el=document.getElementById('tour');if(el)el.remove();window.removeEventListener('resize',drawTour);if(!S.tutDone){S.tutDone=true;save()}V.tab='quotes';V.job=null;render();scrollTo(0,0);if(done)toast('Tour finished. Replay it any time from Help.')}
+function drawTour(){const st=TOUR[TI];if(!st){endTour(true);return}
+ if(st.tab&&V.tab!==st.tab){V.tab=st.tab;V.job=null;render();scrollTo(0,0)}
+ const el=tourEl();let tgt=null;
+ if(st.sel){for(const q of st.sel.split(',')){tgt=document.querySelector(q.trim());if(tgt)break}}
+ if(tgt&&!tgt.closest('nav,header')){const r0=tgt.getBoundingClientRect();if(r0.top<70||r0.bottom>innerHeight-200)scrollTo(0,scrollY+r0.top-120)}
+ const r=tgt?tgt.getBoundingClientRect():null,pad=6;
+ el.innerHTML=(r?`<div class="tspot" style="left:${r.left-pad}px;top:${r.top-pad}px;width:${r.width+pad*2}px;height:${r.height+pad*2}px"></div>`:'<div class="tdim"></div>')+`<div class="tcard" id="tcard">${st.e?`<div class="temoji">${st.e}</div>`:''}<p class="tstep">${TI+1} of ${TOUR.length}</p><h2>${esc(st.t)}</h2><p class="tx">${esc(st.x)}</p>
+  <div class="tdots">${TOUR.map((_,i)=>`<i class="${i===TI?'on':''}"></i>`).join('')}</div>
+  <div class="tbtns">${st.last?'<span style="margin-right:auto"></span>':'<button class="tskip" data-tour="skip">Skip</button>'}${TI>0?'<button data-tour="back">Back</button>':''}<button class="pri" data-tour="next">${st.last?'Finish':TI===0?'Start tour':'Next'}</button></div></div>`;
+ const c=document.getElementById('tcard');
+ if(!r){c.style.top='50%';c.style.transform='translate(-50%,-50%)'}
+ else{const ch=c.offsetHeight,below=r.bottom+pad+14;if(r.top>innerHeight/2||below+ch>innerHeight-10)c.style.top=Math.max(10,r.top-pad-14-ch)+'px';else c.style.top=below+'px'}
+ window.removeEventListener('resize',drawTour);window.addEventListener('resize',drawTour);}
+const tourGo=a=>{if(a==='skip')endTour(false);else if(a==='back'){TI=Math.max(0,TI-1);drawTour()}else if(TOUR[TI].last)endTour(true);else{TI++;drawTour()}};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-tour]');if(!b)return;e.stopPropagation();e.preventDefault();if(typeof buzz==='function')buzz();tourGo(b.dataset.tour)},true);
+document.addEventListener('keydown',e=>{if(!document.getElementById('tour'))return;if(e.key==='Escape')tourGo('skip');else if(e.key==='ArrowRight')tourGo('next');else if(e.key==='ArrowLeft')tourGo('back')});
 /* ---- VanPad cloud sync (Supabase) ---- */
 const SB_URL='https://dzrzibxjeulpqebmioni.supabase.co',SB_KEY='sb_publishable_AWOVgk5p4XfNSUrJk07ocA_4R8KmYuA';
 const KINDS=['presets','docs','jobs','diary','stock'];
@@ -619,7 +671,7 @@ async function jobIn(d,local){const m=meta(),byHash={};(local&&local.photos||[])
   if(rev[path]&&byHash[rev[path]]){photos.push(byHash[rev[path]]);continue}
   try{const {data,error}=await sb.storage.from('photos').download(path);if(error)throw error;const url=await blobToData(data);if(safeImg(url)){m.ph[hsh(url)]=path;photos.push(url)}}catch(e){}}
  return {...d,photos,log:Array.isArray(d.log)?d.log:[]}}
-const settingsOf=()=>({biz:S.biz,n:S.n,mode:S.mode,stockCats:S.stockCats,qb:S.qb||null});
+const settingsOf=()=>({biz:S.biz,n:S.n,mode:S.mode,stockCats:S.stockCats,qb:S.qb||null,tutDone:!!S.tutDone});
 async function push(){const m=meta(),rows=[],cur={};
  for(const k of KINDS)for(const it of S[k]){if(!it||!it.id)continue;const key=k+'|'+it.id;const data=k==='jobs'?await jobOut(it):it;const h=hsh(canon(data));cur[key]=h;if(m.h[key]!==h)rows.push({kind:k,id:String(it.id),data,deleted:false})}
  const st=settingsOf(),sh=hsh(canon(st));cur['settings|main']=sh;if(m.h['settings|main']!==sh)rows.push({kind:'settings',id:'main',data:st,deleted:false});
@@ -630,7 +682,7 @@ async function pull(){const m=meta();let changed=false;
  for(;;){let q=sb.from('records').select('kind,id,data,deleted,updated_at').order('updated_at',{ascending:true}).limit(500);if(m.last)q=q.gt('updated_at',m.last);
   const {data,error}=await q;if(error)throw error;
   for(const r of data){m.last=r.updated_at;const key=r.kind+'|'+r.id;
-   if(r.kind==='settings'){if(!r.deleted&&r.data){if(r.data.biz)S.biz=r.data.biz;if(r.data.n)S.n={q:Math.max(S.n.q||1,r.data.n.q||1),i:Math.max(S.n.i||1,r.data.n.i||1)};if(r.data.mode)S.mode=r.data.mode;if(Array.isArray(r.data.stockCats))S.stockCats=r.data.stockCats;if(r.data.qb&&typeof r.data.qb==='object')S.qb=r.data.qb;changed=true}m.h[key]=hsh(canon(settingsOf()));continue}
+   if(r.kind==='settings'){if(!r.deleted&&r.data){if(r.data.biz)S.biz=r.data.biz;if(r.data.n)S.n={q:Math.max(S.n.q||1,r.data.n.q||1),i:Math.max(S.n.i||1,r.data.n.i||1)};if(r.data.mode)S.mode=r.data.mode;if(Array.isArray(r.data.stockCats))S.stockCats=r.data.stockCats;if(r.data.qb&&typeof r.data.qb==='object')S.qb=r.data.qb;if(r.data.tutDone)S.tutDone=true;changed=true}m.h[key]=hsh(canon(settingsOf()));continue}
    if(!KINDS.includes(r.kind))continue;const arr=S[r.kind],idx=arr.findIndex(x=>x.id===r.id);
    if(r.deleted){if(idx>=0){arr.splice(idx,1);changed=true}delete m.h[key];continue}
    if(m.h[key]===hsh(canon(r.data)))continue;
@@ -647,12 +699,12 @@ let sync=async function(){if(!sb||!user)return;if(!navigator.onLine){setStatus('
  syncing=false;if(syncAgain){syncAgain=false;sync()}}
 const queueSync=()=>{if(!user)return;clearTimeout(syncT);syncT=setTimeout(sync,1500)};
 afterSave=()=>{queueSync();try{qbQueue()}catch(e){}};
-function wipeLocal(){S.stockCats=DEF_CATS.slice();S.qb=null;qbs=null;S.presets=[];S.docs=[];S.jobs=[];S.diary=[];S.stock=[];S.sample=false;V.job=null}
+function wipeLocal(){S.stockCats=DEF_CATS.slice();S.qb=null;S.tutDone=false;qbs=null;S.presets=[];S.docs=[];S.jobs=[];S.diary=[];S.stock=[];S.sample=false;V.job=null}
 let unlocked=false,ent=null,gmode='in',gview='',gmsg='',gerr=false;
 async function onUser(){const m=meta();
  if(m.uid&&m.uid!==user.id){wipeLocal();S.biz=blankBiz();S._sync={uid:user.id}}
  else if(!m.uid){if(S.sample){wipeLocal();S.biz=blankBiz()}m.uid=user.id}
- saveLocal();render();qbReturn();qbStatus();await sync()}
+ saveLocal();render();qbReturn();qbStatus();await sync();if(!S.tutDone&&!new URLSearchParams(location.search).get('qb'))setTimeout(()=>{if(unlocked&&!S.tutDone&&!document.getElementById('tour'))startTour()},500)}
 const _sync0=sync;let initing=false;
 /* first sync on this phone: pull the account first (so nothing local overwrites it), and give brand-new accounts the starter templates only */
 sync=async()=>{if(!unlocked)return;const m=meta();
