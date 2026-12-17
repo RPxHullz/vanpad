@@ -117,6 +117,13 @@ h2{font-size:19px;font-weight:600}
 .dot{width:6px;height:6px;border-radius:50%;background:var(--acc);margin-top:3px}.day.on .dot{background:#fff}.dot.no{visibility:hidden}
 .ev{display:flex;gap:14px;align-items:flex-start}
 .ev time{font-weight:600;font-variant-numeric:tabular-nums;min-width:48px}
+.trpick h2{font-size:24px;margin:4px 0 6px}.trpick>.sub{margin:0 0 14px;font-size:15px;line-height:1.45}
+.trgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.trtile{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left;padding:14px 12px;min-height:112px;border-radius:16px;border:1.5px solid var(--line);background:var(--card)}
+.trtile .tre{font-size:26px;line-height:1;margin-bottom:4px}.trtile b{font-size:15.5px}.trtile small{font-size:12px;color:var(--mut);font-weight:500;line-height:1.3}
+.trtile .trtick{position:absolute;top:10px;right:10px;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:800;color:#fff;background:var(--acc);opacity:0;transform:scale(.6);transition:all .15s ease}
+.trtile.on{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 9%,var(--card))}.trtile.on .trtick{opacity:1;transform:none}
+.trchips .on{background:var(--acc);border-color:var(--acc);color:#fff}
 .scat{background:var(--card);border:1px solid var(--line);border-radius:16px;margin-bottom:10px;overflow:hidden}
 .schd{width:100%;display:flex;align-items:center;gap:10px;border:0;border-radius:0;background:none;min-height:58px;padding:0 14px;text-align:left}
 .scn{font-weight:700;font-size:17px}.scc{flex:1;text-align:right;color:var(--mut);font-size:14px}.scc b{color:var(--acc)}
@@ -241,6 +248,19 @@ const parse=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)}
 const addDays=(s,n)=>{const d=parse(s);d.setDate(d.getDate()+n);return ds(d)};
 const fmtL=s=>s?parse(s).toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'}):'-';
 const DEF_CATS=['Cable','Sockets & switches','Lighting','Consumer units & protection','Containment','Fixings & sundries','Tools & testing','Other'];
+const TRADES=[
+ {id:'electrician',n:'Electrician',e:'⚡',c:DEF_CATS.slice(0,-1)},
+ {id:'plumber',n:'Plumber',e:'🔧',c:['Pipe','Fittings & connectors','Valves & taps','Wastes & traps','Radiators','Sealants & PTFE','Fixings & sundries','Tools']},
+ {id:'heating',n:'Heating & gas',e:'🔥',c:['Boiler parts','Controls & thermostats','Radiators & valves','Pipe & fittings','Flues','Gas fittings','Inhibitor & chemicals','Tools & testing']},
+ {id:'builder',n:'Builder',e:'🧱',c:['Bricks & blocks','Cement, sand & aggregates','Timber','Lintels & steel','Insulation','Membranes & DPC','Fixings & sundries','Tools']},
+ {id:'plasterer',n:'Plasterer',e:'🪣',c:['Plaster & skim','Plasterboard','Beads & angles','Scrim & tape','Render','PVA & bonding','Fixings & sundries','Tools']},
+ {id:'painter',n:'Painter & decorator',e:'🎨',c:['Emulsion','Gloss & satin','Primers & undercoat','Fillers & caulk','Brushes & rollers','Sandpaper & abrasives','Masking & dust sheets','Wallpaper & paste']},
+ {id:'joiner',n:'Joiner & carpenter',e:'🪚',c:['Timber & sheet','Doors & frames','Skirting & architrave','Ironmongery','Screws & nails','Glue & fillers','Tools']},
+ {id:'tiler',n:'Tiler',e:'🔲',c:['Tiles','Adhesive','Grout','Trims','Spacers & levelling','Backer board & primer','Silicone','Tools']},
+ {id:'roofer',n:'Roofer',e:'🏠',c:['Tiles & slates','Felt & membranes','Battens','Lead & flashing','Guttering & downpipes','Fixings','Sealants','Tools']},
+ {id:'landscaper',n:'Landscaper',e:'🌳',c:['Slabs & paving','Fencing & posts','Sleepers & timber','Aggregates & sand','Turf & soil','Fixings','Tools']},
+ {id:'general',n:'Handyman / general',e:'🧰',c:['Fixings & screws','Sealants & adhesives','Paint & decorating','Plumbing bits','Electrical bits','Timber','Tools']}];
+const TR=id=>TRADES.find(t=>t.id===id)||TRADES[TRADES.length-1];
 const defBiz=()=>({name:'Pearce Electrical',trade:'Domestic electrical · EV chargers · Solar PV',addr:'Hull',phone:'07700 900123',email:'',vatno:'',accName:'Pearce Electrical',sortCode:'00-00-00',accNo:'00000000',terms:''});
 const fmtD=s=>s?parse(s).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'}):'No date';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -268,6 +288,7 @@ function seed(){const t=today();return{mode:'system',sample:true,n:{q:2,i:2},biz
  diary:[
   {id:uid(),date:t,time:'07:30',title:'Wholesaler: collect 6mm cable',note:''},
   {id:uid(),date:addDays(t,1),time:'17:30',title:'Quote visit: loft conversion',cust:'Eva Smith',phone:'07700 900456',email:'',addr:'41 Conduit Way',note:'Ring before arriving'}],
+ trades:['electrician'],tradeCats:{},
  stock:[
   {id:uid(),name:'2.5mm twin & earth',cat:'Cable',qty:3,unit:'rolls',min:2},
   {id:uid(),name:'1.5mm twin & earth',cat:'Cable',qty:1,unit:'rolls',min:2},
@@ -278,7 +299,7 @@ function seed(){const t=today();return{mode:'system',sample:true,n:{q:2,i:2},biz
 
 let S;try{S=JSON.parse(localStorage.getItem(K))}catch(e){S=null}
 if(!S||!Array.isArray(S.jobs))S=seed();
-const migrate=()=>{S.biz=S.biz||defBiz();const B=S.biz;if(B.accNo===undefined){B.accName=B.name||'';B.sortCode='00-00-00';B.accNo='00000000';delete B.pay}if(/^Any extra work found/.test(S.biz.terms||''))S.biz.terms='';S.stock.forEach(x=>{if(!x.cat)x.cat='Other'});if(!Array.isArray(S.stockCats))S.stockCats=DEF_CATS.slice();S.jobs.forEach(j=>{j.log=j.log||[];if(!j.end||j.end<j.date)j.end=j.date});S.docs.forEach(d=>{if(!d.due)d.due=addDays(d.date||today(),d.type==='invoice'?14:30)})};migrate();
+const migrate=()=>{S.biz=S.biz||defBiz();const B=S.biz;if(B.accNo===undefined){B.accName=B.name||'';B.sortCode='00-00-00';B.accNo='00000000';delete B.pay}if(/^Any extra work found/.test(S.biz.terms||''))S.biz.terms='';S.stock.forEach(x=>{if(!x.cat)x.cat='Other'});if(!Array.isArray(S.stockCats))S.stockCats=DEF_CATS.slice();if(!S.tradeCats||typeof S.tradeCats!=='object')S.tradeCats={};if(!Array.isArray(S.trades)){S.trades=(S.stock.length||S.sample)?['electrician']:[];if(S.trades.length&&!S.tradeCats.electrician)S.tradeCats.electrician=S.stockCats.filter(c=>c!=='Other')}S.stock.forEach(x=>{if(!x.trade)x.trade=S.trades[0]||'electrician'});S.jobs.forEach(j=>{j.log=j.log||[];if(!j.end||j.end<j.date)j.end=j.date});S.docs.forEach(d=>{if(!d.due)d.due=addDays(d.date||today(),d.type==='invoice'?14:30)})};migrate();
 const span=j=>j.date?Math.round((parse(j.end||j.date)-parse(j.date))/864e5)+1:0;
 const range=j=>!j.date?'No date':span(j)>1?`${fmtD(j.date)} – ${fmtD(j.end)} · ${span(j)} days`:fmtD(j.date);
 const fixJob=o=>{if(o.date&&(!o.end||o.end<o.date))o.end=o.date;return o};
@@ -288,7 +309,7 @@ let afterSave=()=>{},acctHTML=()=>'',acctSum=()=>'',syncHTML=()=>'',qbSum=()=>''
 const saveLocal=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
 const save=()=>{try{localStorage.setItem(K,JSON.stringify(S));afterSave();return true}catch(e){toast('Could not save on this device. Storage may be full: remove some photos.');return false}};
 
-const V={tab:'quotes',job:null,day:today(),month:today().slice(0,7),q:'',jf:'All',sq:'',sopen:[]};
+const V={tab:'quotes',job:null,day:today(),month:today().slice(0,7),q:'',jf:'All',sq:'',sopen:[],trade:null,pick:[]};
 const titles={quotes:'Quotes',invoices:'Invoices',jobs:'Jobs',diary:'Diary',stock:'Stock'};
 
 let tT,undoFn=null;function toast(m,undo){const t=$('#toast');undoFn=undo||null;t.innerHTML=esc(m)+(undo?'<button class="undo" data-act="undo">Undo</button>':'');t.hidden=false;clearTimeout(tT);tT=setTimeout(()=>{t.hidden=true;undoFn=null},undo?4500:2600)}
@@ -398,21 +419,30 @@ function applyEd(el){const d=find('docs',PV);if(!d)return;const f=el.dataset.f;l
  else d[f]=v;
  save();if(el.tagName==='INPUT')drawPreview()}
 
-const addCat=n=>{n=(n||'').trim();if(!n||n==='Other')return;const l=stockCats().filter(x=>x!=='Other');if(!l.includes(n)){l.push(n);S.stockCats=l}};
+const curTrade=()=>{const l=S.trades||[];return l.includes(V.trade)?V.trade:(l[0]||'general')};
+const tradeOf=s=>s.trade||(S.trades&&S.trades[0])||'electrician';
+const tItems=(t=curTrade())=>S.stock.filter(s=>tradeOf(s)===t);
 const catOf=s=>(s.cat||'Other').trim()||'Other';
-const stockCats=()=>{const all=[...new Set([...(S.stockCats||DEF_CATS),...S.stock.map(catOf)])];return all.filter(c=>c!=='Other').concat('Other')};
+const skey=c=>curTrade()+'|'+c;
+const stockCats=(t=curTrade())=>{const base=(S.tradeCats&&S.tradeCats[t])||TR(t).c;const all=[...new Set([...base,...tItems(t).map(catOf)])];return all.filter(c=>c!=='Other').concat('Other')};
+const setCats=(l,t=curTrade())=>{S.tradeCats=S.tradeCats||{};S.tradeCats[t]=l.filter((x,i,a)=>x&&x!=='Other'&&a.indexOf(x)===i)};
+const addCat=n=>{n=(n||'').trim();if(!n||n==='Other')return;const l=stockCats().filter(x=>x!=='Other');if(!l.includes(n)){l.push(n);setCats(l)}};
 function stockItem(s){const low=s.qty<=s.min;return swW('stock',s.id,`<div class="srow ${low?'low':''}"><button class="sname" data-act="editStock" data-id="${s.id}">${esc(s.name)}<span class="sub">${low?'Low stock · ':''}reorder at ${s.min}</span></button><div class="step"><button data-act="dec" data-id="${s.id}" aria-label="One less ${esc(s.name)}">−</button><span class="q">${s.qty}<small>${esc(s.unit)}</small></span><button data-act="inc" data-id="${s.id}" aria-label="One more ${esc(s.name)}">+</button></div></div>`)}
 function stockRows(){const q=V.sq.toLowerCase();
- const items=S.stock.filter(s=>!q||s.name.toLowerCase().includes(q)||catOf(s).toLowerCase().includes(q));
+ const items=tItems().filter(s=>!q||s.name.toLowerCase().includes(q)||catOf(s).toLowerCase().includes(q));
  const groups={};items.forEach(s=>{(groups[catOf(s)]=groups[catOf(s)]||[]).push(s)});
  const cats=q?stockCats().filter(c=>groups[c]):stockCats();
  if(!cats.length)return empty('Nothing matches.');
- return cats.map(c=>{const list=groups[c]||[],low=list.filter(s=>s.qty<=s.min).length,open=!!q||V.sopen.includes(c);
+ return cats.map(c=>{const list=groups[c]||[],low=list.filter(s=>s.qty<=s.min).length,open=!!q||V.sopen.includes(skey(c));
   return `<div class="scat ${open?'open':''}"><button class="schd" data-act="togCat" data-id="${esc(c)}" aria-expanded="${open}"><span class="scn">${esc(c)}</span><span class="scc">${list.length?`${list.length} item${list.length===1?'':'s'}`:'Empty'}${low?` · <b>${low} low</b>`:''}</span><svg class="chev" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
   ${open?`<div class="sbody">${list.length?'':'<p class="sub" style="margin:4px 6px 8px">Nothing in here yet.</p>'}${list.sort((a,b)=>(b.qty<=b.min)-(a.qty<=a.min)||a.name.localeCompare(b.name)).map(stockItem).join('')}<div class="acts" style="margin:2px 0 4px"><button class="ghost" data-act="newStockIn" data-id="${esc(c)}">+ Add to ${esc(c)}</button>${c==='Other'?'':`<button class="ghost" data-act="renCat" data-id="${esc(c)}">Rename</button><button class="ghost" data-act="delCat" data-id="${esc(c)}" style="color:var(--mut)">Remove</button>`}</div></div>`:''}</div>`}).join('')}
 
-function rStock(){const low=S.stock.filter(s=>s.qty<=s.min).length;
- return `<div class="stats"><div class="stat ${low?'a':''}"><b>${low}</b><span>Running low</span></div><div class="stat"><b>${S.stock.length}</b><span>Items tracked</span></div><div class="stat"><b>${S.stock.reduce((a,s)=>a+(+s.qty||0),0)}</b><span>Units in van</span></div></div>
+function tradeTiles(sel){return `<div class="trgrid">${TRADES.map(t=>`<button class="trtile ${sel.includes(t.id)?'on':''}" data-act="pickTrade" data-id="${t.id}" aria-pressed="${sel.includes(t.id)}"><span class="tre">${t.e}</span><b>${esc(t.n)}</b><small>${esc(t.c.slice(0,3).join(', '))}…</small><span class="trtick" aria-hidden="true">✓</span></button>`).join('')}</div>`}
+function rStock(){
+ if(!(S.trades||[]).length)return `<div class="trpick"><h2>What's your trade?</h2><p class="sub">Pick one or more. We'll set up stock categories to match, like cable and sockets for sparkies, or pipe and fittings for plumbers. You can change them any time.</p>${tradeTiles(V.pick)}<div class="acts" style="margin:14px 0 4px"><button class="pri" data-act="saveTrades" ${V.pick.length?'':'disabled'} style="width:100%">${V.pick.length?'Set up my stock':'Pick your trade above'}</button></div></div>`;
+ const t=curTrade(),its=tItems(t),low=its.filter(s=>s.qty<=s.min).length;
+ return `<div class="chips trchips">${S.trades.map(id=>{const r=TR(id);return `<button class="${id===t?'on':''}" data-act="trade" data-id="${id}">${r.e} ${esc(r.n)}</button>`}).join('')}<button data-act="editTrades">${S.trades.length>1?'Edit trades':'+ Add trade'}</button></div>
+ <div class="stats"><div class="stat ${low?'a':''}"><b>${low}</b><span>Running low</span></div><div class="stat"><b>${its.length}</b><span>Items tracked</span></div><div class="stat"><b>${its.reduce((a,s)=>a+(+s.qty||0),0)}</b><span>Units in van</span></div></div>
  <div class="acts" style="margin:0 0 14px"><button class="pri" data-act="copyOrder" ${low?'':'disabled'}>Copy order list (${low})</button><button data-act="newStock">+ Add item</button><button data-act="newCat">+ Category</button></div>
  <input class="search" id="sq" type="search" placeholder="Search stock" value="${esc(V.sq)}" aria-label="Search stock">
  <div id="slist">${stockRows()}</div>`}
@@ -495,7 +525,7 @@ const find=(arr,id)=>S[arr].find(x=>x.id===id);
 const A={
  tab:id=>{V.tab=id;V.job=null;render();scrollTo(0,0)},
  theme:()=>{S.mode={system:'light',light:'dark',dark:'system'}[S.mode||'system'];applyMode();save();toast('Theme: '+({system:'Auto',light:'Light',dark:'Dark'})[S.mode])},
- clearSample:()=>{const m=S.mode;S={_sync:S._sync,mode:m,sample:false,biz:S.biz,n:{q:1,i:1},presets:[],docs:[],jobs:[],diary:[],stock:[]};save();render();toast('Cleared. Start adding your own.')},
+ clearSample:()=>{const m=S.mode;S={_sync:S._sync,mode:m,sample:false,biz:S.biz,n:{q:1,i:1},presets:[],docs:[],jobs:[],diary:[],stock:[],trades:[],tradeCats:{},stockCats:DEF_CATS.slice()};save();render();toast('Cleared. Start adding your own.')},
  keepSample:()=>{S.sample=false;save();render()},
  newPre:()=>openForm({title:'New '+curType()+' preset',fields:F.pre,data:{name:'',type:curType(),vat:true,lines:[{d:'',q:1,p:0}]},onSave:o=>S.presets.push({id:uid(),...o})}),
  editPre:id=>{const p=find('presets',id);openForm({title:'Edit preset',fields:F.pre,data:p,onSave:o=>Object.assign(p,o),onDelete:()=>S.presets=S.presets.filter(x=>x!==p)})},
@@ -538,17 +568,22 @@ const A={
  day:id=>{V.day=id;V.month=id.slice(0,7);render()},
  newDiary:()=>openForm({title:'New diary entry',fields:F.diary,data:{title:'',date:V.day,time:'',cust:'',phone:'',email:'',addr:'',note:''},onSave:o=>{S.diary.push({id:uid(),...o});V.day=o.date||V.day}}),
  editDiary:id=>{const e=find('diary',id);openForm({title:'Edit entry',eid:id,fields:F.diary,data:e,onSave:o=>Object.assign(e,o),onDelete:()=>S.diary=S.diary.filter(x=>x!==e)})},
- newStock:()=>openForm({title:'Add stock item',fields:F.stock,data:{name:'',cat:V.sopen.length===1?V.sopen[0]:'Other',qty:0,unit:'each',min:1},onSave:o=>{addCat(o.cat);S.stock.push({id:uid(),...o});if(!V.sopen.includes(o.cat))V.sopen.push(o.cat)}}),
- newStockIn:c=>openForm({title:'Add to '+c,fields:F.stock,data:{name:'',cat:c,qty:0,unit:'each',min:1},onSave:o=>{addCat(o.cat);S.stock.push({id:uid(),...o});if(!V.sopen.includes(o.cat))V.sopen.push(o.cat)}}),
- togCat:c=>{const i=V.sopen.indexOf(c);if(i>=0)V.sopen.splice(i,1);else V.sopen.push(c);$('#slist').innerHTML=stockRows()},
- renCat:c=>openForm({title:'Rename category',fields:[{k:'name',label:'Category name'}],data:{name:c},onSave:o=>{const n=o.name.trim();if(!n||n===c||n==='Other')return;S.stock.forEach(x=>{if(catOf(x)===c)x.cat=n});S.stockCats=stockCats().map(x=>x===c?n:x).filter((x,i,a)=>a.indexOf(x)===i&&x!=='Other');V.sopen=V.sopen.map(x=>x===c?n:x)}}),
- newCat:()=>openForm({title:'New category',fields:[{k:'name',label:'Category name'}],data:{name:''},onSave:o=>{const n=o.name.trim();if(!n)return;addCat(n);if(!V.sopen.includes(n))V.sopen.push(n)}}),
- delCat:(c,el)=>{if(el.dataset.arm!=='1'){el.dataset.arm='1';el.textContent=S.stock.some(x=>catOf(x)===c)?'Tap again: items move to Other':'Tap again to remove';el.style.color='var(--bad,#d33)';return}
-  S.stock.forEach(x=>{if(catOf(x)===c)x.cat='Other'});S.stockCats=stockCats().filter(x=>x!==c&&x!=='Other');V.sopen=V.sopen.filter(x=>x!==c);save();$('#slist').innerHTML=stockRows();toast('Category removed')},
+ newStock:()=>{const op=V.sopen.filter(k=>k.startsWith(curTrade()+'|'));openForm({title:'Add stock item',fields:F.stock,data:{name:'',cat:op.length===1?op[0].slice(curTrade().length+1):'Other',qty:0,unit:'each',min:1},onSave:o=>{addCat(o.cat);S.stock.push({id:uid(),trade:curTrade(),...o});if(!V.sopen.includes(skey(o.cat)))V.sopen.push(skey(o.cat))}})},
+ newStockIn:c=>openForm({title:'Add to '+c,fields:F.stock,data:{name:'',cat:c,qty:0,unit:'each',min:1},onSave:o=>{addCat(o.cat);S.stock.push({id:uid(),trade:curTrade(),...o});if(!V.sopen.includes(skey(o.cat)))V.sopen.push(skey(o.cat))}}),
+ togCat:c=>{const k=skey(c),i=V.sopen.indexOf(k);if(i>=0)V.sopen.splice(i,1);else V.sopen.push(k);$('#slist').innerHTML=stockRows()},
+ renCat:c=>openForm({title:'Rename category',fields:[{k:'name',label:'Category name'}],data:{name:c},onSave:o=>{const n=o.name.trim();if(!n||n===c||n==='Other')return;const l=stockCats().map(x=>x===c?n:x);tItems().forEach(x=>{if(catOf(x)===c)x.cat=n});setCats(l);V.sopen=V.sopen.map(x=>x===skey(c)?skey(n):x)}}),
+ newCat:()=>openForm({title:'New '+TR(curTrade()).n.toLowerCase()+' category',fields:[{k:'name',label:'Category name'}],data:{name:''},onSave:o=>{const n=o.name.trim();if(!n)return;addCat(n);if(!V.sopen.includes(skey(n)))V.sopen.push(skey(n))}}),
+ delCat:(c,el)=>{if(el.dataset.arm!=='1'){el.dataset.arm='1';el.textContent=tItems().some(x=>catOf(x)===c)?'Tap again: items move to Other':'Tap again to remove';el.style.color='var(--bad,#d33)';return}
+  const l=stockCats().filter(x=>x!==c);tItems().forEach(x=>{if(catOf(x)===c)x.cat='Other'});setCats(l);V.sopen=V.sopen.filter(x=>x!==skey(c));save();$('#slist').innerHTML=stockRows();toast('Category removed')},
  editStock:id=>{const s=find('stock',id);openForm({title:'Edit stock item',fields:F.stock,data:s,onSave:o=>{addCat(o.cat);Object.assign(s,o)},onDelete:()=>S.stock=S.stock.filter(x=>x!==s)})},
  inc:id=>{find('stock',id).qty++;save();render()},
  dec:id=>{const s=find('stock',id);s.qty=Math.max(0,s.qty-1);save();render()},
- copyOrder:()=>{const l=S.stock.filter(s=>s.qty<=s.min);copy('Order list\n'+l.map(s=>`- ${s.name}: have ${s.qty} ${s.unit}, reorder at ${s.min}`).join('\n'),'Order list copied')},
+ trade:id=>{V.trade=id;V.sq='';render()},
+ pickTrade:(id,el)=>{const sh=el.closest('#shBody');const l=sh?(S.trades=S.trades||[]):V.pick;const i=l.indexOf(id);if(i>=0){if(sh&&l.length===1){toast('Keep at least one trade');return}l.splice(i,1)}else{l.push(id);if(sh){V.trade=id;if(!S.tradeCats[id])S.tradeCats[id]=TR(id).c.slice()}}
+  el.classList.toggle('on',i<0);el.setAttribute('aria-pressed',i<0);if(sh){save();render()}else{const b=document.querySelector('[data-act=saveTrades]');if(b){b.disabled=!V.pick.length;b.textContent=V.pick.length?'Set up my stock':'Pick your trade above'}}},
+ saveTrades:()=>{if(!V.pick.length)return;S.trades=V.pick.slice();S.tradeCats=S.tradeCats||{};S.trades.forEach(id=>{if(!S.tradeCats[id])S.tradeCats[id]=TR(id).c.slice()});V.trade=S.trades[0];V.pick=[];save();render();toast('Stock set up for '+S.trades.map(id=>TR(id).n).join(' and '))},
+ editTrades:()=>openSheet('Your trades',`<p class="sub" style="margin:0 0 14px;font-size:15px">Tap to add or remove a trade. Each one gets its own stock categories. If you remove one, its items are kept and come back if you add it again.</p>${tradeTiles(S.trades)}<div class="acts" style="margin:16px 0 4px"><button class="pri" data-act="shClose" style="width:100%">Done</button></div>`,{save:false}),
+ copyOrder:()=>{const l=tItems().filter(s=>s.qty<=s.min);copy('Order list\n'+l.map(s=>`- ${s.name}: have ${s.qty} ${s.unit}, reorder at ${s.min}`).join('\n'),'Order list copied')},
  addLine:()=>{const l=readLines();l.push({d:'',q:1,p:0});$('#lines').innerHTML=l.map(lineRow).join('');updTot();const r=document.querySelectorAll('#lines .ld');r[r.length-1].focus()},
  delLine:i=>{const l=readLines();l.splice(+i,1);$('#lines').innerHTML=l.map(lineRow).join('');updTot()},
  delPh:i=>{draft.photos.splice(+i,1);$('#phs').innerHTML=photosHTML()},
@@ -623,7 +658,7 @@ const TOUR=[
  {tab:'invoices',sel:'#main .swr, #main [data-act=newDoc]',t:'Preview and send',x:'Tap Preview & email on any invoice to see exactly what your customer gets. Change anything you like, then send it with Gmail, WhatsApp, text or any app you use.'},
  {tab:'jobs',sel:'nav [data-id=jobs]',t:'Jobs',x:'For work that takes more than a day. Keep notes, photos and a daily log so you never forget what was done.'},
  {tab:'diary',sel:'nav [data-id=diary]',t:'Diary',x:'Book visits weeks or months ahead, with the customer\'s phone number and address ready to tap.'},
- {tab:'stock',sel:'nav [data-id=stock]',t:'Van stock',x:'Keep count of what\'s in the van. Tap a category to open it, use + and − to count, and see what\'s running low.'},
+ {tab:'stock',sel:'nav [data-id=stock]',t:'Van stock',x:'Pick your trade and you get ready-made categories to match. Tap a category to open it, use + and − to count, and see what\'s running low.'},
  {tab:'quotes',sel:'header [data-act=more]',t:'Settings',x:'Start here: add your business name, phone and bank details. They go on every quote and invoice you send.'},
  {tab:'quotes',sel:'header [data-act=help]',t:'Need a hand?',x:'Tap Help any time to call, text or email us. We\'ll talk you through it.'},
  {e:'✅',t:'You\'re all set',x:'That\'s everything. You can replay this tour from Help whenever you like.',last:true}
@@ -671,7 +706,7 @@ async function jobIn(d,local){const m=meta(),byHash={};(local&&local.photos||[])
   if(rev[path]&&byHash[rev[path]]){photos.push(byHash[rev[path]]);continue}
   try{const {data,error}=await sb.storage.from('photos').download(path);if(error)throw error;const url=await blobToData(data);if(safeImg(url)){m.ph[hsh(url)]=path;photos.push(url)}}catch(e){}}
  return {...d,photos,log:Array.isArray(d.log)?d.log:[]}}
-const settingsOf=()=>({biz:S.biz,n:S.n,mode:S.mode,stockCats:S.stockCats,qb:S.qb||null,tutDone:!!S.tutDone});
+const settingsOf=()=>({biz:S.biz,n:S.n,mode:S.mode,stockCats:S.stockCats,trades:S.trades||[],tradeCats:S.tradeCats||{},qb:S.qb||null,tutDone:!!S.tutDone});
 async function push(){const m=meta(),rows=[],cur={};
  for(const k of KINDS)for(const it of S[k]){if(!it||!it.id)continue;const key=k+'|'+it.id;const data=k==='jobs'?await jobOut(it):it;const h=hsh(canon(data));cur[key]=h;if(m.h[key]!==h)rows.push({kind:k,id:String(it.id),data,deleted:false})}
  const st=settingsOf(),sh=hsh(canon(st));cur['settings|main']=sh;if(m.h['settings|main']!==sh)rows.push({kind:'settings',id:'main',data:st,deleted:false});
@@ -682,7 +717,7 @@ async function pull(){const m=meta();let changed=false;
  for(;;){let q=sb.from('records').select('kind,id,data,deleted,updated_at').order('updated_at',{ascending:true}).limit(500);if(m.last)q=q.gt('updated_at',m.last);
   const {data,error}=await q;if(error)throw error;
   for(const r of data){m.last=r.updated_at;const key=r.kind+'|'+r.id;
-   if(r.kind==='settings'){if(!r.deleted&&r.data){if(r.data.biz)S.biz=r.data.biz;if(r.data.n)S.n={q:Math.max(S.n.q||1,r.data.n.q||1),i:Math.max(S.n.i||1,r.data.n.i||1)};if(r.data.mode)S.mode=r.data.mode;if(Array.isArray(r.data.stockCats))S.stockCats=r.data.stockCats;if(r.data.qb&&typeof r.data.qb==='object')S.qb=r.data.qb;if(r.data.tutDone)S.tutDone=true;changed=true}m.h[key]=hsh(canon(settingsOf()));continue}
+   if(r.kind==='settings'){if(!r.deleted&&r.data){if(r.data.biz)S.biz=r.data.biz;if(r.data.n)S.n={q:Math.max(S.n.q||1,r.data.n.q||1),i:Math.max(S.n.i||1,r.data.n.i||1)};if(r.data.mode)S.mode=r.data.mode;if(Array.isArray(r.data.stockCats))S.stockCats=r.data.stockCats;if(Array.isArray(r.data.trades)&&r.data.trades.length)S.trades=r.data.trades;if(r.data.tradeCats&&typeof r.data.tradeCats==='object')S.tradeCats=r.data.tradeCats;if(r.data.qb&&typeof r.data.qb==='object')S.qb=r.data.qb;if(r.data.tutDone)S.tutDone=true;changed=true}m.h[key]=hsh(canon(settingsOf()));continue}
    if(!KINDS.includes(r.kind))continue;const arr=S[r.kind],idx=arr.findIndex(x=>x.id===r.id);
    if(r.deleted){if(idx>=0){arr.splice(idx,1);changed=true}delete m.h[key];continue}
    if(m.h[key]===hsh(canon(r.data)))continue;
@@ -699,7 +734,7 @@ let sync=async function(){if(!sb||!user)return;if(!navigator.onLine){setStatus('
  syncing=false;if(syncAgain){syncAgain=false;sync()}}
 const queueSync=()=>{if(!user)return;clearTimeout(syncT);syncT=setTimeout(sync,1500)};
 afterSave=()=>{queueSync();try{qbQueue()}catch(e){}};
-function wipeLocal(){S.stockCats=DEF_CATS.slice();S.qb=null;S.tutDone=false;qbs=null;S.presets=[];S.docs=[];S.jobs=[];S.diary=[];S.stock=[];S.sample=false;V.job=null}
+function wipeLocal(){S.stockCats=DEF_CATS.slice();S.trades=[];S.tradeCats={};V.pick=[];V.trade=null;S.qb=null;S.tutDone=false;qbs=null;S.presets=[];S.docs=[];S.jobs=[];S.diary=[];S.stock=[];S.sample=false;V.job=null}
 let unlocked=false,ent=null,gmode='in',gview='',gmsg='',gerr=false;
 async function onUser(){const m=meta();
  if(m.uid&&m.uid!==user.id){wipeLocal();S.biz=blankBiz();S._sync={uid:user.id}}
