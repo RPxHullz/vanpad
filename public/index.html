@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en-GB">
+<html lang="en-GB" data-mode="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -276,7 +276,7 @@ const defPresets=()=>[
   {id:uid(),name:'EV charger install (7kW)',type:'quote',vat:true,lines:[{d:'7kW smart charger',q:1,p:595},{d:'Cable, isolator and fixings',q:1,p:85},{d:'Installation and commissioning',q:1,p:250}]},
   {id:uid(),name:'Domestic EICR',type:'invoice',vat:false,lines:[{d:'EICR, up to 10 circuits',q:1,p:150}]}];
 const blankBiz=()=>({name:'',trade:'',addr:'',phone:'',email:'',vatno:'',accName:'',sortCode:'00-00-00',accNo:'00000000',terms:''});
-function seed(){const t=today();return{mode:'system',sample:true,n:{q:2,i:2},biz:defBiz(),
+function seed(){const t=today();return{mode:'light',modeSet:true,sample:true,n:{q:2,i:2},biz:defBiz(),
  presets:defPresets(),
  docs:[
   {id:uid(),no:'Q-0001',type:'quote',cust:'Eva Smith',addr:'14 Fusebox Close',date:addDays(t,-2),due:addDays(t,28),status:'Sent',vat:true,notes:'Includes electrical installation certificate.',lines:[{d:'10-way dual RCD consumer unit',q:1,p:165},{d:'Surge protection device',q:1,p:45},{d:'Labour: fit, test and certify (1 day)',q:1,p:280}]},
@@ -316,7 +316,7 @@ const titles={quotes:'Quotes',invoices:'Invoices',jobs:'Jobs',diary:'Diary',stoc
 let tT,undoFn=null;function toast(m,undo){const t=$('#toast');undoFn=undo||null;t.innerHTML=esc(m)+(undo?'<button class="undo" data-act="undo">Undo</button>':'');t.hidden=false;clearTimeout(tT);tT=setTimeout(()=>{t.hidden=true;undoFn=null},undo?4500:2600)}
 const swW=(type,id,html)=>`<div class="swr" data-del="${type}|${id}"><button class="swdel" data-act="swDel" data-id="${type}|${id}" tabindex="-1">Delete</button>${html.replace('class="','class="sw ')}</div>`;
 
-function applyMode(){const m=S.mode||'system';if(m==='system')delete document.documentElement.dataset.mode;else document.documentElement.dataset.mode=m;}
+function applyMode(){if(!S.modeSet){S.mode='light';S.modeSet=true}const m=S.mode||'light';if(m==='system')delete document.documentElement.dataset.mode;else document.documentElement.dataset.mode=m;}
 
 const pillCls=s=>({Paid:'g',Done:'g',Accepted:'g','In progress':'a',Sent:'a',Overdue:'a',Booked:''}[s]||'');
 
@@ -486,13 +486,13 @@ let SP='main';
 const SETT_TITLES=['Settings','Account','QuickBooks','Appearance','Backup & data'];
 const sRow=(id,ic,t,sub)=>`<button class="srowb" data-act="${id==='biz'?'setBiz':'setPg'}" data-id="${id}"><span class="sic">${ic}</span><span class="stx"><b>${t}</b>${sub?`<small>${esc(sub)}</small>`:''}</span><span class="sch">›</span></button>`;
 function setPage(id){
- const modeName={system:'Auto',light:'Light',dark:'Dark'}[S.mode||'system'];
+ const modeName={system:'Auto',light:'Light',dark:'Dark'}[S.mode||'light'];
  if(id==='main'){const acc=acctHTML(),qb=qbHTML();
   return ['Settings',`<div class="slist">${acc?sRow('account','👤','Account',acctSum()):''}${sRow('biz','🏷️','Business details',(S.biz&&S.biz.name)||'Add your name, phone and bank details')}${qb?sRow('quickbooks','📗','QuickBooks',qbSum()):''}${sRow('appearance','🌓','Appearance',modeName)}${sRow('backup','☁️','Backup & data','')}</div>
   <p class="sub" style="margin:22px 0 0;text-align:center"><a href="/terms" target="_blank" rel="noopener" style="color:inherit">Terms of Service</a> · <a href="/privacy" target="_blank" rel="noopener" style="color:inherit">Privacy Policy</a></p><div class="acts" style="margin:18px 0 4px"><button class="pri" data-act="shClose" style="width:100%">Done</button></div>`]}
  if(id==='account')return ['Account',acctHTML()];
  if(id==='quickbooks')return ['QuickBooks',qbHTML()];
- if(id==='appearance')return ['Appearance',`<p class="sub" style="margin:0 0 10px">Auto follows your phone's light or dark setting.</p><div class="chips">${[['system','Auto'],['light','Light'],['dark','Dark']].map(m=>`<button class="${(S.mode||'system')===m[0]?'on':''}" data-act="setMode" data-id="${m[0]}">${m[1]}</button>`).join('')}</div>`];
+ if(id==='appearance')return ['Appearance',`<p class="sub" style="margin:0 0 10px">Auto follows your phone's light or dark setting.</p><div class="chips">${[['system','Auto'],['light','Light'],['dark','Dark']].map(m=>`<button class="${(S.mode||'light')===m[0]?'on':''}" data-act="setMode" data-id="${m[0]}">${m[1]}</button>`).join('')}</div>`];
  if(id==='backup')return ['Backup & data',`${syncHTML()}<h2 style="font-size:17px;margin:0 0 6px">Backup</h2><p class="sub" style="margin:0 0 10px">Your data backs up to your account automatically. You can also copy a backup to keep somewhere safe.</p>
  <div class="acts" style="margin:0 0 10px"><button class="pri" data-act="backup">Copy backup</button></div>
  <textarea id="rest" placeholder="Paste a backup here to restore it" aria-label="Paste backup"></textarea><div class="acts"><button data-act="restore">Restore backup</button></div>
@@ -525,8 +525,8 @@ function shrink(f){return new Promise(r=>{const u=URL.createObjectURL(f),i=new I
 const find=(arr,id)=>S[arr].find(x=>x.id===id);
 const A={
  tab:id=>{V.tab=id;V.job=null;render();scrollTo(0,0)},
- theme:()=>{S.mode={system:'light',light:'dark',dark:'system'}[S.mode||'system'];applyMode();save();toast('Theme: '+({system:'Auto',light:'Light',dark:'Dark'})[S.mode])},
- clearSample:()=>{const m=S.mode;S={_sync:S._sync,mode:m,sample:false,biz:S.biz,n:{q:1,i:1},presets:[],docs:[],jobs:[],diary:[],stock:[],trades:[],tradeCats:{},stockCats:DEF_CATS.slice()};save();render();toast('Cleared. Start adding your own.')},
+ theme:()=>{S.modeSet=true;S.mode={system:'light',light:'dark',dark:'system'}[S.mode||'light'];applyMode();save();toast('Theme: '+({system:'Auto',light:'Light',dark:'Dark'})[S.mode])},
+ clearSample:()=>{const m=S.mode;S={_sync:S._sync,mode:m,modeSet:true,sample:false,biz:S.biz,n:{q:1,i:1},presets:[],docs:[],jobs:[],diary:[],stock:[],trades:[],tradeCats:{},stockCats:DEF_CATS.slice()};save();render();toast('Cleared. Start adding your own.')},
  keepSample:()=>{S.sample=false;save();render()},
  newPre:()=>openForm({title:'New '+curType()+' preset',fields:F.pre,data:{name:'',type:curType(),vat:true,lines:[{d:'',q:1,p:0}]},onSave:o=>S.presets.push({id:uid(),...o})}),
  editPre:id=>{const p=find('presets',id);openForm({title:'Edit preset',fields:F.pre,data:p,onSave:o=>Object.assign(p,o),onDelete:()=>S.presets=S.presets.filter(x=>x!==p)})},
@@ -602,7 +602,7 @@ const A={
  more:()=>A.setPg('main'),
  setPg:id=>{spec=null;SP=id;const pg=setPage(id);if(!pg)return;openSheet(pg[0],(id==='main'?'':'<button class="spback" data-act="setPg" data-id="main">‹ Settings</button>')+pg[1],{save:false})},
  setBiz:()=>{SP='main';A.editBiz()},
- setMode:id=>{S.mode=id;applyMode();save();document.querySelectorAll('#shBody .chips button').forEach(b=>b.classList.toggle('on',b.dataset.id===id))},
+ setMode:id=>{S.mode=id;S.modeSet=true;applyMode();save();document.querySelectorAll('#shBody .chips button').forEach(b=>b.classList.toggle('on',b.dataset.id===id))},
  backup:()=>copy(JSON.stringify(S),'Backup copied'),
  restore:()=>{try{const o=JSON.parse($('#rest').value);if(!o||!Array.isArray(o.jobs)||!Array.isArray(o.stock))throw 0;o.jobs.forEach(j=>{j.photos=(Array.isArray(j.photos)?j.photos:[]).filter(x=>safeImg(x));j.log=Array.isArray(j.log)?j.log:[]});['docs','presets','diary','stock'].forEach(k=>{if(!Array.isArray(o[k]))o[k]=[]});o._sync=S._sync;S=o;S.n=S.n||{q:1,i:1};migrate();save();applyMode();closeSheet();V.job=null;render();toast('Backup restored')}catch(e){toast("That doesn't look like a VanPad backup")}},
  wipe:()=>{const b=$('#wipe');if(b.dataset.arm!=='1'){b.dataset.arm='1';b.textContent='Tap again to delete everything';return}A.clearSample();closeSheet()}
@@ -709,7 +709,7 @@ async function jobIn(d,local){const m=meta(),byHash={};(local&&local.photos||[])
   if(rev[path]&&byHash[rev[path]]){photos.push(byHash[rev[path]]);continue}
   try{const {data,error}=await sb.storage.from('photos').download(path);if(error)throw error;const url=await blobToData(data);if(safeImg(url)){m.ph[hsh(url)]=path;photos.push(url)}}catch(e){}}
  return {...d,photos,log:Array.isArray(d.log)?d.log:[]}}
-const settingsOf=()=>({biz:S.biz,n:S.n,mode:S.mode,stockCats:S.stockCats,trades:S.trades||[],tradeCats:S.tradeCats||{},qb:S.qb||null,tutDone:!!S.tutDone});
+const settingsOf=()=>({biz:S.biz,n:S.n,mode:S.mode,modeSet:!!S.modeSet,stockCats:S.stockCats,trades:S.trades||[],tradeCats:S.tradeCats||{},qb:S.qb||null,tutDone:!!S.tutDone});
 async function push(){const m=meta(),rows=[],cur={};
  for(const k of KINDS)for(const it of S[k]){if(!it||!it.id)continue;const key=k+'|'+it.id;const data=k==='jobs'?await jobOut(it):it;const h=hsh(canon(data));cur[key]=h;if(m.h[key]!==h)rows.push({kind:k,id:String(it.id),data,deleted:false})}
  const st=settingsOf(),sh=hsh(canon(st));cur['settings|main']=sh;if(m.h['settings|main']!==sh)rows.push({kind:'settings',id:'main',data:st,deleted:false});
@@ -720,7 +720,7 @@ async function pull(){const m=meta();let changed=false;
  for(;;){let q=sb.from('records').select('kind,id,data,deleted,updated_at').order('updated_at',{ascending:true}).limit(500);if(m.last)q=q.gt('updated_at',m.last);
   const {data,error}=await q;if(error)throw error;
   for(const r of data){m.last=r.updated_at;const key=r.kind+'|'+r.id;
-   if(r.kind==='settings'){if(!r.deleted&&r.data){if(r.data.biz)S.biz=r.data.biz;if(r.data.n)S.n={q:Math.max(S.n.q||1,r.data.n.q||1),i:Math.max(S.n.i||1,r.data.n.i||1)};if(r.data.mode)S.mode=r.data.mode;if(Array.isArray(r.data.stockCats))S.stockCats=r.data.stockCats;if(Array.isArray(r.data.trades)&&r.data.trades.length)S.trades=r.data.trades;if(r.data.tradeCats&&typeof r.data.tradeCats==='object')S.tradeCats=r.data.tradeCats;if(r.data.qb&&typeof r.data.qb==='object')S.qb=r.data.qb;if(r.data.tutDone)S.tutDone=true;changed=true}m.h[key]=hsh(canon(settingsOf()));continue}
+   if(r.kind==='settings'){if(!r.deleted&&r.data){if(r.data.biz)S.biz=r.data.biz;if(r.data.n)S.n={q:Math.max(S.n.q||1,r.data.n.q||1),i:Math.max(S.n.i||1,r.data.n.i||1)};if(r.data.mode&&r.data.modeSet)S.mode=r.data.mode;if(Array.isArray(r.data.stockCats))S.stockCats=r.data.stockCats;if(Array.isArray(r.data.trades)&&r.data.trades.length)S.trades=r.data.trades;if(r.data.tradeCats&&typeof r.data.tradeCats==='object')S.tradeCats=r.data.tradeCats;if(r.data.qb&&typeof r.data.qb==='object')S.qb=r.data.qb;if(r.data.tutDone)S.tutDone=true;changed=true}m.h[key]=hsh(canon(settingsOf()));continue}
    if(!KINDS.includes(r.kind))continue;const arr=S[r.kind],idx=arr.findIndex(x=>x.id===r.id);
    if(r.deleted){if(idx>=0){arr.splice(idx,1);changed=true}delete m.h[key];continue}
    if(m.h[key]===hsh(canon(r.data)))continue;
