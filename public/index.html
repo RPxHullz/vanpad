@@ -1,0 +1,905 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="VanPad is the simple app for tradespeople. Quotes, invoices, jobs, diary and van stock on your phone. 7 days free, then £9.99 a month.">
+<meta property="og:title" content="VanPad: quotes, invoices, jobs and stock. Sorted from the van.">
+<meta property="og:description" content="The simple app for tradespeople. 7 days free, then £9.99 a month.">
+<meta property="og:image" content="https://vanpad.co.uk/icon-512.png">
+<meta property="og:url" content="https://vanpad.co.uk/">
+<meta name="theme-color" content="#ff4f00">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="VanPad">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<title>VanPad: quotes, invoices and jobs app for tradespeople</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e9eaec,#141517);--card:light-dark(#fff,#1e1f22);--ink:light-dark(#111214,#ececee);--mut:light-dark(#5b5f66,#9da1a9);--line:light-dark(#d6d8dc,#2f3136);--acc:#ff4f00;--accs:light-dark(#fff0e8,#3b1d0e);--ok:light-dark(#137a3f,#52d185);--oks:light-dark(#e2f4e9,#13301f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root[data-mode=light]{color-scheme:light}:root[data-mode=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+body.lock{overflow:hidden}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--line);background:var(--card);border-radius:10px;min-height:44px;padding:0 14px;font-weight:500}
+button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+input,select,textarea{transition:border-color .15s ease,box-shadow .15s ease}
+input:focus,select:focus,textarea:focus{outline:none!important;border-color:var(--acc)!important;box-shadow:none!important}
+*{-webkit-tap-highlight-color:transparent}
+[contenteditable]:focus{outline:none}
+input[type=checkbox]:focus,input[type=radio]:focus{box-shadow:none}
+label:focus-within{outline:none}
+h1,h2{margin:0;line-height:1.1}
+button,.tap,.btnlink,.filebtn,.srow{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:manipulation;transition:transform .16s cubic-bezier(.2,.9,.3,1.4),filter .12s ease,box-shadow .12s ease}
+button.pressing,.btnlink.pressing,.filebtn.pressing{transform:scale(.93);filter:brightness(.9);transition-duration:.06s}
+.tap.pressing{transform:scale(.975);filter:brightness(.96);transition-duration:.06s}
+nav button svg{transition:transform .16s cubic-bezier(.2,.9,.3,1.4)}nav button.pressing{transform:none;filter:none}nav button.pressing svg{transform:scale(.82);transition-duration:.06s}
+.pri.pressing{box-shadow:inset 0 2px 6px rgb(0 0 0/.25)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.hd{max-width:720px;margin:auto;padding:calc(12px + env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 12px max(16px,env(safe-area-inset-left));display:flex;align-items:center;gap:10px}
+.brand{display:flex;align-items:center;gap:10px;flex:1}
+.logo{width:34px;height:34px;border-radius:9px;background:var(--acc);display:grid;place-items:center;color:#fff}
+.brand small{display:block;color:var(--mut);font-size:13px}
+h1{font-size:22px;font-weight:700;letter-spacing:-.01em}
+.hb{padding:0 12px;font-size:14px;display:flex;align-items:center;gap:6px}
+</style>
+<header><div class="hd">
+  <div class="brand"><div class="logo"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M2 6.5A1.5 1.5 0 0 1 3.5 5h9A1.5 1.5 0 0 1 14 6.5V9h3.2a1.5 1.5 0 0 1 1.2.6l2.3 3.1c.2.3.3.6.3.9v2.9a1.5 1.5 0 0 1-1.5 1.5H19a2.5 2.5 0 0 1-5 0H9.5a2.5 2.5 0 0 1-5 0h-1A1.5 1.5 0 0 1 2 16.5zM15.5 10.5v3h4l-2.2-3z"/><circle cx="7" cy="18" r="1.6" fill="var(--acc)"/><circle cx="16.5" cy="18" r="1.6" fill="var(--acc)"/></svg></div><div><h1 id="hTitle">Quotes</h1><small>VanPad</small></div></div>
+  <button class="hb" data-act="help" aria-label="Help">Help</button>
+  <button class="hb" data-act="more" aria-label="Settings">Settings</button>
+</div></header>
+
+<style>
+main{max-width:720px;margin:auto;padding:16px 16px 110px}
+section{margin-bottom:26px}
+.sh{display:flex;align-items:center;justify-content:space-between;margin:0 0 10px}
+h2{font-size:19px;font-weight:600}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:10px}
+.tap{cursor:pointer}
+.row{display:flex;align-items:center;gap:12px}
+.grow{flex:1}
+.sub{color:var(--mut);font-size:14px}
+.amt{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+.ghost{background:transparent;border-color:transparent;color:var(--acc);padding:0 8px;font-weight:600}
+.pill{display:inline-block;font-size:13px;font-weight:600;padding:2px 9px;border-radius:99px;background:var(--bg);color:var(--mut);white-space:nowrap}
+.pill.a{background:var(--accs);color:var(--acc)}.pill.g{background:var(--oks);color:var(--ok)}
+.empty{color:var(--mut);padding:18px;text-align:center;border:1px dashed var(--line);border-radius:14px}
+.qbok{color:#2ca01c;font-weight:600}.qbbox{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin:12px 0 4px;font-size:14px}.qbbox .grow{min-width:150px}.qbbox .err{color:var(--bad,#d33)}.qbmark{width:26px;height:26px;border-radius:50%;background:#2ca01c;color:#fff;display:grid;place-items:center;font-weight:800;font-size:13px;flex:none}
+.mailapps{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.mailapps .btnlink{justify-content:center;text-align:center;font-size:15px;padding:0 6px}
+.copy3{display:grid;gap:8px}.copy3 button{display:flex;align-items:center;gap:12px;text-align:left;min-height:50px;font-weight:600}.copy3 b{width:26px;height:26px;border-radius:50%;background:var(--accs);color:var(--acc);display:grid;place-items:center;font-size:14px;flex:none}
+.helpl{display:grid;gap:10px}.helpl a{display:flex;align-items:center;gap:14px;padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);text-decoration:none;min-height:64px}.helpl b{display:block;font-size:17px}.helpl small{color:var(--mut);font-size:15px}.hi{width:44px;height:44px;border-radius:12px;background:var(--accs);display:grid;place-items:center;font-size:22px;flex:none}
+.slist{display:grid;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--card)}.srowb{display:flex;align-items:center;gap:14px;width:100%;text-align:left;border:0;border-radius:0;background:none;padding:12px 14px;min-height:64px;border-top:1px solid var(--line)}.srowb:first-child{border-top:0}.sic{width:38px;height:38px;border-radius:10px;background:var(--accs);display:grid;place-items:center;font-size:19px;flex:none}.stx{flex:1;min-width:0}.stx b{display:block;font-size:16px}.stx small{display:block;color:var(--mut);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sch{color:var(--mut);font-size:24px;line-height:1}.spback{border:0;background:none;color:var(--acc);font-weight:600;padding:0;min-height:40px;margin:-6px 0 6px}
+.note{background:var(--accs);border-radius:14px;padding:12px 14px;margin-bottom:18px;font-size:14px}
+.note .acts{margin-top:8px}
+.search{width:100%;height:46px;border:1px solid var(--line);border-radius:12px;background:var(--card);padding:0 14px;font-size:16px;margin-bottom:10px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;margin-bottom:12px}
+.chips button{flex:none;border-radius:99px;min-height:38px}
+.chips .on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.thumbs{display:flex;gap:6px;margin-top:10px}
+.thumbs img{width:48px;height:48px;object-fit:cover;border-radius:8px}
+.back{margin-bottom:12px;padding-left:8px}
+.big{font-size:26px;font-weight:700;line-height:1.15;margin:6px 0 4px}
+.kv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 14px;margin:12px 0 0;font-size:15px}
+.kv dt{color:var(--mut)}.kv dd{margin:0;white-space:pre-line}
+.notes{white-space:pre-wrap;margin:0}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:8px}
+.gal img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;cursor:zoom-in;display:block}
+.strip{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px;margin-bottom:14px}
+.day{flex:none;scroll-snap-align:start;width:58px;min-height:72px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:6px 0;border-radius:12px}
+.day b{font-size:20px;line-height:1.1}.day span{font-size:12px;color:var(--mut)}
+.day.on{background:var(--acc);border-color:var(--acc);color:#fff}.day.on span{color:#fff}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--acc);margin-top:3px}.day.on .dot{background:#fff}.dot.no{visibility:hidden}
+.ev{display:flex;gap:14px;align-items:flex-start}
+.ev time{font-weight:600;font-variant-numeric:tabular-nums;min-width:48px}
+.scat{background:var(--card);border:1px solid var(--line);border-radius:16px;margin-bottom:10px;overflow:hidden}
+.schd{width:100%;display:flex;align-items:center;gap:10px;border:0;border-radius:0;background:none;min-height:58px;padding:0 14px;text-align:left}
+.scn{font-weight:700;font-size:17px}.scc{flex:1;text-align:right;color:var(--mut);font-size:14px}.scc b{color:var(--acc)}
+.chev{flex:none;color:var(--mut);transition:transform .2s ease}.scat.open .chev{transform:rotate(180deg)}
+.sbody{padding:0 8px 8px;border-top:1px solid var(--line);padding-top:8px}
+.srow{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px 8px 8px 14px;margin-bottom:8px}
+.srow.low{border-color:var(--acc);box-shadow:inset 4px 0 0 var(--acc)}
+.sname{flex:1;text-align:left;border:0;background:none;padding:4px 0;min-height:44px;font-weight:600;display:flex;flex-direction:column;justify-content:center}
+.sname .sub{font-weight:400}
+.srow.low .sub{color:var(--acc)}
+.step{display:flex;align-items:center;gap:6px}
+.step button{width:44px;padding:0;font-size:22px;line-height:1}
+.q{min-width:62px;text-align:center;font-weight:700;font-size:18px;font-variant-numeric:tabular-nums}
+.q small{display:block;font-size:12px;font-weight:400;color:var(--mut);line-height:1}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:16px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}
+.stat b{display:block;font-size:24px;line-height:1.1}.stat span{font-size:13px;color:var(--mut)}
+.stat.a b{color:var(--acc)}
+.calh{display:flex;align-items:center;gap:8px;margin-bottom:10px}.calh b{flex:1;font-size:19px}
+.calh button{width:44px;padding:0;font-size:22px}.calh .td{width:auto;padding:0 14px;font-size:15px}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-bottom:20px}
+.cal .wd{text-align:center;font-size:12px;color:var(--mut);padding:2px 0}
+.cd{min-height:50px;padding:0;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+.cd .dot{margin:0}.cd.tdy{border-color:var(--acc);color:var(--acc);font-weight:700}
+.cd.on{background:var(--acc);border-color:var(--acc);color:#fff}.cd.on .dot{background:#fff}
+.paper .ed{border-bottom:1.5px dashed #ff4f00;outline:none;border-radius:2px;padding:0 2px;min-width:3ch;display:inline-block;white-space:pre-wrap;cursor:text}
+.paper .ed:focus{background:#fff1e8}.paper .ed:empty::before{content:attr(data-ph);color:#9a9ea6}
+.pdate{font:inherit;color:#16171a;background:#fff;border:0;border-bottom:1.5px dashed #ff4f00;padding:0;min-height:36px;max-width:100%}
+.pv-x{min-height:32px;width:32px;padding:0;border-radius:50%;background:#fff;color:#16171a;border:1px solid #e3e4e7}
+.pv-add{margin-top:8px;background:#fff;color:#c43d00;border:1px dashed #ff4f00}
+.btnlink{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:10px;color:var(--ink);text-decoration:none;font-weight:500}
+.btnlink.pri{color:#fff;border-color:var(--acc)}
+.p-bank{margin-top:18px;padding:14px;border:1px solid #e3e4e7;border-radius:8px;background:#f6f7f8}.p-bh{font-weight:700;margin-bottom:8px}
+.kvp{display:grid;grid-template-columns:auto minmax(0,1fr);gap:5px 16px;font-variant-numeric:tabular-nums}.kvp span{color:#5b5f66}
+@media print{body *{visibility:hidden}.paper,.paper *{visibility:visible}.paper{position:absolute;left:0;top:0;width:100%;box-shadow:none;margin:0;border-radius:0}.paper .ed{border:0}.pdate{border:0}.pv-x,.pv-add{display:none!important}header,nav{display:none}}
+.paper{color-scheme:light;background:#fff;color:#16171a;border-radius:6px;border-top:6px solid var(--acc);padding:20px 18px;font-size:14px;line-height:1.45;box-shadow:0 1px 4px rgb(0 0 0/.18);margin-top:12px}
+.p-top{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;padding-bottom:14px;border-bottom:1px solid #e3e4e7}
+.p-bn{font-size:20px;font-weight:700;line-height:1.15}.p-sm{color:#5b5f66;font-size:13px}
+.p-r{text-align:right}.p-ty{font-size:22px;font-weight:700;color:var(--acc);line-height:1.1}
+.p-2,.p-3{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;padding:14px 0;border-bottom:1px solid #e3e4e7}
+.p-l{font-size:12px;font-weight:600;color:#5b5f66;margin-bottom:2px}
+.p-t{width:100%;border-collapse:collapse;margin-top:10px}
+.p-t th{font-size:12px;color:#5b5f66;text-align:right;font-weight:600;padding:6px 4px;border-bottom:1px solid #e3e4e7}
+.p-t td{padding:8px 4px;border-bottom:1px solid #eff0f2;text-align:right;font-variant-numeric:tabular-nums;vertical-align:top}
+.p-t th:first-child,.p-t td:first-child{text-align:left;padding-left:0}
+.p-tot{margin:12px 0 0 auto;max-width:250px;font-variant-numeric:tabular-nums}.p-tot div{display:flex;justify-content:space-between;padding:2px 0}
+.p-tot .p-g{font-weight:700;font-size:17px;border-top:2px solid #16171a;margin-top:4px;padding-top:6px}
+.p-n,.p-f{margin-top:16px;padding-top:12px;border-top:1px solid #e3e4e7}.p-f p{margin:8px 0 0;color:#5b5f66;font-size:13px}
+</style>
+<main id="main" aria-live="polite"></main>
+
+<style>
+nav{position:fixed;bottom:0;left:0;right:0;z-index:6;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+.nv{max-width:720px;margin:auto;display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
+nav button{border:0;background:none;border-radius:0;min-height:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:12px;color:var(--mut);padding:0 2px}
+nav button.on{color:var(--acc);font-weight:600}
+nav svg{width:24px;height:24px}
+</style>
+<nav><div class="nv">
+  <button data-act="tab" data-id="quotes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6"/></svg>Quotes</button>
+  <button data-act="tab" data-id="invoices"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6M9 16h3"/></svg>Invoices</button>
+  <button data-act="tab" data-id="jobs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6v3H9zM6 5h12v16H6zM9 11h6M9 15h4"/></svg>Jobs</button>
+  <button data-act="tab" data-id="diary"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16v15H4zM4 10h16M8 3v5M16 3v5"/></svg>Diary</button>
+  <button data-act="tab" data-id="stock"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7l9-4 9 4-9 4zM3 7v10l9 4 9-4V7M12 11v10"/></svg>Stock</button>
+</div></nav>
+
+<style>
+#sheet{position:fixed;inset:0;z-index:10;background:rgb(0 0 0/.45);display:flex;align-items:flex-end;justify-content:center}
+.panel{background:var(--card);width:100%;max-width:640px;max-height:92vh;max-height:calc(100dvh - 20px);border-radius:18px 18px 0 0;display:flex;flex-direction:column}
+@media(min-width:700px){#sheet{align-items:center}.panel{border-radius:18px}}
+.ph-h{flex:none;display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid var(--line)}
+.ph-h h2{flex:1}
+.pb{overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;min-height:0;flex:1 1 auto;padding:16px}
+.pf{flex:none;display:flex;gap:10px;padding:12px 16px calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--line)}
+.pf .pri{flex:1}
+.del{color:#d92d20}
+.fld{display:block;margin-bottom:14px}
+.lab{display:block;font-size:14px;font-weight:600;margin-bottom:5px}
+.fld input,.fld select,.fld textarea,.pb textarea{width:100%;min-height:46px;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:10px 12px;font-size:16px}
+.fld textarea,.pb textarea{min-height:90px;resize:vertical}
+.chk{display:flex;align-items:center;gap:10px;min-height:44px;margin-bottom:10px;font-weight:500;border-radius:8px}
+.chk input{width:22px;height:22px;accent-color:var(--acc)}
+.lh,.ln{display:grid;grid-template-columns:minmax(0,1fr) 64px 84px 40px;gap:6px;align-items:center}
+.lh{font-size:12px;color:var(--mut);margin-bottom:4px}
+.ln{margin-bottom:6px}
+.ln input{min-height:44px;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:6px 8px;font-size:16px;width:100%}
+.x{width:40px;padding:0;font-size:20px;min-height:44px}
+.tot{margin-top:10px;padding:12px;border-radius:10px;background:var(--bg);font-variant-numeric:tabular-nums}
+.tot div{display:flex;justify-content:space-between}
+.tot .t{font-weight:700;font-size:18px;border-top:1px solid var(--line);margin-top:6px;padding-top:6px}
+.pgal{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+.pgal div{position:relative}
+.pgal img{width:76px;height:76px;object-fit:cover;border-radius:10px;display:block}
+.pgal button{position:absolute;top:-8px;right:-8px;width:30px;min-height:30px;padding:0;border-radius:50%;font-size:16px}
+.filebtn{display:inline-flex;align-items:center;min-height:44px;cursor:pointer}
+#viewer{position:fixed;inset:0;z-index:20;background:rgb(0 0 0/.9);display:grid;place-items:center;padding:16px}
+#viewer img{max-width:100%;max-height:100%;border-radius:8px}
+.swr{position:relative;margin-bottom:10px;border-radius:14px;overflow:hidden}.swr>.sw{margin:0;position:relative;z-index:1}
+.swdel{position:absolute;top:0;right:0;bottom:0;left:0;width:100%;min-height:0;display:flex;align-items:center;justify-content:flex-end;padding:0 24px;background:#e5342a;color:#fff;border:0;border-radius:14px;font-weight:700;font-size:16px;z-index:0;opacity:0}
+.swr.act .swdel{opacity:1}.sw{touch-action:pan-y}.sw.anim{transition:transform .28s cubic-bezier(.2,.9,.3,1)!important}
+.undo{margin-left:12px;min-height:32px;padding:0 12px;background:transparent;color:var(--acc);border:1px solid currentColor;border-radius:8px;font-weight:700}
+#toast{display:flex;align-items:center;position:fixed;left:50%;bottom:88px;transform:translateX(-50%);z-index:30;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:15px;max-width:90vw}
+</style>
+<div id="sheet" hidden><div class="panel" role="dialog" aria-modal="true" aria-labelledby="shTitle">
+  <div class="ph-h"><h2 id="shTitle"></h2><button data-act="shClose" aria-label="Close">Close</button></div>
+  <div class="pb" id="shBody"></div>
+  <div class="pf" id="shFoot"><button class="del" data-act="shDel" id="shDel">Delete</button><button class="pri" data-act="shSave" id="shSave">Save</button></div>
+</div></div>
+<div id="viewer" hidden data-act="closeView"><img id="vImg" alt="Job photo"></div>
+<div id="toast" hidden></div>
+
+<script src="supabase.js"></script>
+<script>
+{
+const K='tradepad.v1';
+const $=s=>document.querySelector(s);
+const uid=()=>Math.random().toString(36).slice(2,10);
+const pad=n=>String(n).padStart(2,'0');
+const ds=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const today=()=>ds(new Date());
+const parse=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const addDays=(s,n)=>{const d=parse(s);d.setDate(d.getDate()+n);return ds(d)};
+const fmtL=s=>s?parse(s).toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'}):'-';
+const DEF_CATS=['Cable','Sockets & switches','Lighting','Consumer units & protection','Containment','Fixings & sundries','Tools & testing','Other'];
+const defBiz=()=>({name:'Pearce Electrical',trade:'Domestic electrical · EV chargers · Solar PV',addr:'Hull',phone:'07700 900123',email:'',vatno:'',accName:'Pearce Electrical',sortCode:'00-00-00',accNo:'00000000',terms:''});
+const fmtD=s=>s?parse(s).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'}):'No date';
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money=n=>'£'+(n||0).toLocaleString('en-GB',{minimumFractionDigits:2,maximumFractionDigits:2});
+const clone=o=>JSON.parse(JSON.stringify(o));
+const tot=o=>{const s=(o.lines||[]).reduce((a,l)=>a+(+l.q||0)*(+l.p||0),0);const v=o.vat?s*.2:0;return{s,v,t:s+v}};
+const safeImg=p=>/^data:image\/(jpeg|png|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(p||'')?p:'';
+const empty=t=>`<div class="empty">${t}</div>`;
+
+const defPresets=()=>[
+  {id:uid(),name:'Consumer unit upgrade',type:'quote',vat:true,lines:[{d:'10-way dual RCD consumer unit',q:1,p:165},{d:'Surge protection device',q:1,p:45},{d:'Labour: fit, test and certify (1 day)',q:1,p:280}]},
+  {id:uid(),name:'EV charger install (7kW)',type:'quote',vat:true,lines:[{d:'7kW smart charger',q:1,p:595},{d:'Cable, isolator and fixings',q:1,p:85},{d:'Installation and commissioning',q:1,p:250}]},
+  {id:uid(),name:'Domestic EICR',type:'invoice',vat:false,lines:[{d:'EICR, up to 10 circuits',q:1,p:150}]}];
+const blankBiz=()=>({name:'',trade:'',addr:'',phone:'',email:'',vatno:'',accName:'',sortCode:'00-00-00',accNo:'00000000',terms:''});
+function seed(){const t=today();return{mode:'system',sample:true,n:{q:2,i:2},biz:defBiz(),
+ presets:defPresets(),
+ docs:[
+  {id:uid(),no:'Q-0001',type:'quote',cust:'Eva Smith',addr:'14 Fusebox Close',date:addDays(t,-2),due:addDays(t,28),status:'Sent',vat:true,notes:'Includes electrical installation certificate.',lines:[{d:'10-way dual RCD consumer unit',q:1,p:165},{d:'Surge protection device',q:1,p:45},{d:'Labour: fit, test and certify (1 day)',q:1,p:280}]},
+  {id:uid(),no:'INV-0001',type:'invoice',cust:'John Smith',addr:'3 Sparkwire Lane',date:addDays(t,-20),due:addDays(t,-6),status:'Sent',vat:false,notes:'',lines:[{d:'Outside weatherproof socket, supply and fit',q:1,p:120}]}],
+ jobs:[
+  {id:uid(),title:'EV charger install',cust:'John Smith',addr:'22 Voltage Avenue',phone:'',date:addDays(t,-1),end:addDays(t,1),status:'In progress',log:[{date:addDays(t,-1),text:'First fix done. Cable run through loft to garage.'}],notes:'Driveway on left. Charger on garage wall, cable through loft.\nMain fuse 100A, checked.',photos:[]},
+  {id:uid(),title:'Consumer unit swap',cust:'Eva Smith',addr:'14 Fusebox Close',phone:'',date:addDays(t,2),end:addDays(t,2),status:'Booked',log:[],notes:'Old rewireable fuse box under stairs. Power off from 9am, customer OK with that.',photos:[]},
+  {id:uid(),title:'Solar PV and battery install',cust:'Eva Smith',addr:'8 Lumen Drive',phone:'',date:addDays(t,75),end:addDays(t,78),status:'Booked',log:[],notes:'10 panels plus 5kWh battery. Scaffold booked for the day before. Deposit paid.',photos:[]},
+  {id:uid(),title:'Outside socket',cust:'John Smith',addr:'3 Sparkwire Lane',phone:'',date:addDays(t,-3),end:addDays(t,-3),status:'Done',log:[],notes:'Fitted to rear wall, RCD protected.',photos:[]}],
+ diary:[
+  {id:uid(),date:t,time:'07:30',title:'Wholesaler: collect 6mm cable',note:''},
+  {id:uid(),date:addDays(t,1),time:'17:30',title:'Quote visit: loft conversion',cust:'Eva Smith',phone:'07700 900456',email:'',addr:'41 Conduit Way',note:'Ring before arriving'}],
+ stock:[
+  {id:uid(),name:'2.5mm twin & earth',cat:'Cable',qty:3,unit:'rolls',min:2},
+  {id:uid(),name:'1.5mm twin & earth',cat:'Cable',qty:1,unit:'rolls',min:2},
+  {id:uid(),name:'Double sockets',cat:'Sockets & switches',qty:12,unit:'each',min:10},
+  {id:uid(),name:'Wago 221 3-way',cat:'Fixings & sundries',qty:40,unit:'each',min:50},
+  {id:uid(),name:'35mm back boxes',cat:'Fixings & sundries',qty:15,unit:'each',min:10},
+  {id:uid(),name:'32A RCBO',cat:'Consumer units & protection',qty:4,unit:'each',min:4}]}}
+
+let S;try{S=JSON.parse(localStorage.getItem(K))}catch(e){S=null}
+if(!S||!Array.isArray(S.jobs))S=seed();
+const migrate=()=>{S.biz=S.biz||defBiz();const B=S.biz;if(B.accNo===undefined){B.accName=B.name||'';B.sortCode='00-00-00';B.accNo='00000000';delete B.pay}if(/^Any extra work found/.test(S.biz.terms||''))S.biz.terms='';S.stock.forEach(x=>{if(!x.cat)x.cat='Other'});if(!Array.isArray(S.stockCats))S.stockCats=DEF_CATS.slice();S.jobs.forEach(j=>{j.log=j.log||[];if(!j.end||j.end<j.date)j.end=j.date});S.docs.forEach(d=>{if(!d.due)d.due=addDays(d.date||today(),d.type==='invoice'?14:30)})};migrate();
+const span=j=>j.date?Math.round((parse(j.end||j.date)-parse(j.date))/864e5)+1:0;
+const range=j=>!j.date?'No date':span(j)>1?`${fmtD(j.date)} – ${fmtD(j.end)} · ${span(j)} days`:fmtD(j.date);
+const fixJob=o=>{if(o.date&&(!o.end||o.end<o.date))o.end=o.date;return o};
+const isOver=d=>d.type==='invoice'&&d.status!=='Paid'&&d.due&&d.due<today();
+const stat=d=>isOver(d)?'Overdue':d.status;
+let afterSave=()=>{},acctHTML=()=>'',acctSum=()=>'',syncHTML=()=>'',qbSum=()=>'',qbHTML=()=>'',qbDocHTML=()=>'',qbBadge=()=>'';
+const saveLocal=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(S));afterSave();return true}catch(e){toast('Could not save on this device. Storage may be full: remove some photos.');return false}};
+
+const V={tab:'quotes',job:null,day:today(),month:today().slice(0,7),q:'',jf:'All',sq:'',sopen:[]};
+const titles={quotes:'Quotes',invoices:'Invoices',jobs:'Jobs',diary:'Diary',stock:'Stock'};
+
+let tT,undoFn=null;function toast(m,undo){const t=$('#toast');undoFn=undo||null;t.innerHTML=esc(m)+(undo?'<button class="undo" data-act="undo">Undo</button>':'');t.hidden=false;clearTimeout(tT);tT=setTimeout(()=>{t.hidden=true;undoFn=null},undo?4500:2600)}
+const swW=(type,id,html)=>`<div class="swr" data-del="${type}|${id}"><button class="swdel" data-act="swDel" data-id="${type}|${id}" tabindex="-1">Delete</button>${html.replace('class="','class="sw ')}</div>`;
+
+function applyMode(){const m=S.mode||'system';if(m==='system')delete document.documentElement.dataset.mode;else document.documentElement.dataset.mode=m;}
+
+const pillCls=s=>({Paid:'g',Done:'g',Accepted:'g','In progress':'a',Sent:'a',Overdue:'a',Booked:''}[s]||'');
+
+function banner(){return (!S.sample&&!(S.biz&&S.biz.name)&&!(S.docs||[]).length)?`<div class="note"><b>Add your business details.</b> Your name, contact details and bank details go on every quote and invoice.<div class="acts"><button class="pri" data-act="editBiz">Add details</button></div></div>`:S.sample?`<div class="note"><b>Sample data loaded.</b> These jobs, quotes and stock show how it works. Edit them, or clear them and start fresh.<div class="acts"><button class="pri" data-act="clearSample">Clear sample data</button><button data-act="keepSample">Keep for now</button></div></div>`:''}
+
+function rDocs(type){const inv=type==='invoice',W=inv?'Invoice':'Quote';
+ const pre=S.presets.filter(p=>(p.type||'quote')===type).map(p=>swW('presets',p.id,`<div class="card"><div class="row"><div class="grow"><b>${esc(p.name)}</b><div class="sub">${p.lines.length} line${p.lines.length==1?'':'s'}${p.vat?' · +VAT':''}</div></div><div class="amt">${money(tot(p).t)}</div></div><div class="acts"><button class="pri" data-act="usePre" data-id="${p.id}">Use preset</button><button data-act="editPre" data-id="${p.id}">Edit</button></div></div>`)).join('')||empty(`No ${W.toLowerCase()} presets yet. Save the ones you use often.`);
+ const list=S.docs.filter(d=>d.type===type);
+ const docs=[...list].sort((a,b)=>(b.date||'').localeCompare(a.date||'')).map(d=>swW('docs',d.id,`<div class="card tap" data-act="viewDoc" data-id="${d.id}"><div class="row"><div class="grow"><b>${esc(d.cust||'No customer')}</b><div class="sub">${fmtD(d.date)} · ${inv?'pay by':'valid until'} ${fmtD(d.due)}${inv?qbBadge(d):''}</div></div><div style="text-align:right"><div class="amt">${money(tot(d).t)}</div><span class="pill ${pillCls(stat(d))}">${esc(stat(d))}</span></div></div><div class="acts"><button class="pri" data-act="viewDoc" data-id="${d.id}">Preview &amp; email</button><button data-act="copyDoc" data-id="${d.id}">Copy</button>${inv?(d.status!=='Paid'?`<button data-act="markPaid" data-id="${d.id}">Mark paid</button>`:''):`<button data-act="toInv" data-id="${d.id}">Make invoice</button>`}</div></div>`)).join('')||empty(`No ${W.toLowerCase()}s yet. Tap + New ${W.toLowerCase()}.`);
+ const sum=a=>a.reduce((x,d)=>x+tot(d).t,0),r=n=>money(n).replace(/\.\d\d$/,''),mon=today().slice(0,7);
+ const stats=inv?[[r(sum(list.filter(d=>d.status!=='Paid'))),'Unpaid','a'],[list.filter(isOver).length,'Overdue',list.some(isOver)?'a':''],[r(sum(list.filter(d=>d.status==='Paid'&&(d.date||'').startsWith(mon)))),'Paid this month','']]
+  :[[list.filter(d=>d.status==='Draft'||d.status==='Sent').length,'Waiting on customer',''],[list.filter(d=>d.status==='Accepted').length,'Accepted',''],[r(sum(list.filter(d=>d.status==='Draft'||d.status==='Sent'))),'Open quote value','a']];
+ return `<div class="stats">${stats.map(x=>`<div class="stat ${x[2]}"><b>${x[0]}</b><span>${x[1]}</span></div>`).join('')}</div>
+ <section><div class="sh"><h2>${W}s</h2><button class="ghost" data-act="newDoc">+ New ${W.toLowerCase()}</button></div>${docs}</section>
+ <section><div class="sh"><h2>${W} presets</h2><button class="ghost" data-act="newPre">+ New preset</button></div>${pre}</section>`}
+
+function jobCards(){const q=V.q.toLowerCase();
+ const l=S.jobs.filter(j=>(V.jf==='All'||j.status===V.jf)&&(!q||[j.title,j.cust,j.addr,j.notes].join(' ').toLowerCase().includes(q))).sort((a,b)=>(a.status==='Done')-(b.status==='Done')||(a.date||'9').localeCompare(b.date||'9'));
+ return l.map(j=>swW('jobs',j.id,`<div class="card tap" data-act="openJob" data-id="${j.id}"><div class="row"><div class="grow"><b>${esc(j.title)}</b><div class="sub">${esc(j.cust)}${j.addr?' · '+esc(j.addr):''}</div><div class="sub">${range(j)}${j.photos.length?` · ${j.photos.length} photo${j.photos.length>1?'s':''}`:''}</div></div><span class="pill ${pillCls(j.status)}">${esc(j.status)}</span></div>${j.photos.length?`<div class="thumbs">${j.photos.slice(0,4).map(p=>`<img src="${safeImg(p)}" alt="">`).join('')}</div>`:''}</div>`)).join('')||empty(V.q||V.jf!=='All'?'No jobs match.':'No jobs yet.')}
+
+function rJobs(){
+ if(V.job){const j=S.jobs.find(x=>x.id===V.job);if(j)return rJob(j);V.job=null}
+ return `<input class="search" id="jq" type="search" placeholder="Search jobs, customers, addresses" value="${esc(V.q)}" aria-label="Search jobs">
+ <div class="chips">${['All','Booked','In progress','Done'].map(s=>`<button class="${V.jf===s?'on':''}" data-act="jf" data-id="${s}">${s}</button>`).join('')}</div>
+ <div class="sh"><h2>Jobs</h2><button class="ghost" data-act="newJob">+ New job</button></div><div id="jlist">${jobCards()}</div>`}
+
+function rJob(j){return `<button class="ghost back" data-act="back">← All jobs</button>
+ <div class="card"><span class="pill ${pillCls(j.status)}">${esc(j.status)}</span><div class="big">${esc(j.title)}</div>
+ <dl class="kv"><dt>Customer</dt><dd>${esc(j.cust)||'-'}</dd><dt>Address</dt><dd>${esc(j.addr)||'-'}</dd>${j.phone?`<dt>Phone</dt><dd>${esc(j.phone)}</dd>`:''}<dt>When</dt><dd>${range(j)}</dd></dl>
+ <div class="acts"><button class="pri" data-act="editJob" data-id="${j.id}">Edit job</button><button data-act="jobQuote" data-id="${j.id}">Make quote</button></div></div>
+ <section><div class="sh"><h2>Daily log</h2><button class="ghost" data-act="jobLog" data-id="${j.id}">+ Add update</button></div>${j.log.length?[...j.log].sort((a,b)=>b.date.localeCompare(a.date)).map(l=>`<div class="card tap" data-act="editLog" data-id="${j.id}|${j.log.indexOf(l)}"><div class="sub" style="font-weight:600">${fmtD(l.date)}${span(j)>1&&l.date>=j.date&&l.date<=j.end?` · day ${Math.round((parse(l.date)-parse(j.date))/864e5)+1} of ${span(j)}`:''}</div><p class="notes">${esc(l.text)}</p></div>`).join(''):empty('Nothing logged yet. Add what got done each day.')}</section>
+ <section><div class="sh"><h2>Job notes</h2></div><div class="card">${j.notes?`<p class="notes">${esc(j.notes)}</p>`:'<span class="sub">No notes yet. Tap Edit job to add some.</span>'}</div></section>
+ <section><div class="sh"><h2>Photos</h2><button class="ghost" data-act="editJob" data-id="${j.id}">+ Add</button></div>${j.photos.length?`<div class="gal">${j.photos.map((p,i)=>`<img src="${safeImg(p)}" alt="Job photo ${i+1}" data-act="view" data-id="${i}">`).join('')}</div>`:empty('No photos yet.')}</section>`}
+
+const allEv=()=>[...S.diary.map(e=>({...e,act:'editDiary',lab:e.time||'Any'})),
+ ...S.jobs.filter(j=>j.date).flatMap(j=>{const n=Math.min(span(j),90);return Array.from({length:n},(_,k)=>({id:j.id,date:addDays(j.date,k),time:'',title:j.title,cust:j.cust,phone:j.phone,addr:j.addr,note:n>1?`Day ${k+1} of ${n}`:'',act:'openJobT',lab:'Job',pill:j.status,first:k===0}))}),
+ ...S.docs.filter(d=>d.due&&d.status!=='Paid'&&d.status!=='Accepted').map(d=>({id:d.id,date:d.due,time:'',title:(d.type==='invoice'?'Payment due: ':'Quote expires: ')+(d.cust||'customer'),note:money(tot(d).t),act:'viewDoc',lab:'Due',pill:isOver(d)?'Overdue':''}))];
+const evCard=(e,showDate)=>{const h=`<div class="card tap" data-act="${e.act}" data-id="${e.id}"><div class="ev"><time>${esc(e.lab)}</time><div class="grow"><b>${esc(e.title)}</b>${e.cust||e.phone?`<div class="sub">${esc(e.cust)}${e.cust&&e.phone?' · ':''}${e.phone?`<a data-act="call" href="tel:${esc(e.phone.replace(/[^\d+]/g,''))}" style="color:var(--acc)">${esc(e.phone)}</a>`:''}</div>`:''}${e.email?`<div class="sub">${esc(e.email)}</div>`:''}${e.addr?`<div class="sub">${esc(e.addr).replace(/\n/g,', ')}</div>`:''}${e.note?`<div class="sub">${esc(e.note)}</div>`:''}${showDate?`<div class="sub">${fmtD(e.date)}</div>`:''}</div>${e.pill?`<span class="pill ${pillCls(e.pill)}">${esc(e.pill)}</span>`:''}</div></div>`;return e.act==='editDiary'?swW('diary',e.id,h):h};
+function rDiary(){const t=today(),all=allEv(),has=new Set(all.map(e=>e.date));
+ const [y,m]=V.month.split('-').map(Number),first=new Date(y,m-1,1),off=(first.getDay()+6)%7,dim=new Date(y,m,0).getDate();
+ const cells=Array(off).fill('<span></span>').concat(Array.from({length:dim},(_,i)=>{const d=V.month+'-'+pad(i+1);return `<button class="cd ${d===V.day?'on':''} ${d===t?'tdy':''}" data-act="day" data-id="${d}" aria-label="${fmtD(d)}">${i+1}<i class="dot ${has.has(d)?'':'no'}"></i></button>`}));
+ const items=all.filter(e=>e.date===V.day).sort((a,b)=>(a.time||'99').localeCompare(b.time||'99'));
+ const up=all.filter(e=>e.date>V.day&&e.pill!=='Done'&&e.first!==false).sort((a,b)=>(a.date+(a.time||'99')).localeCompare(b.date+(b.time||'99')));
+ let lastM='';const upHTML=up.map(e=>{const mo=parse(e.date).toLocaleDateString('en-GB',{month:'long',year:'numeric'});const h=mo!==lastM?`<div class="sub" style="font-weight:600;margin:14px 0 6px">${mo}</div>`:'';lastM=mo;return h+evCard(e,1)}).join('');
+ return `<div class="calh"><button data-act="mon" data-id="-1" aria-label="Previous month">‹</button><b>${first.toLocaleDateString('en-GB',{month:'long',year:'numeric'})}</b><button data-act="mon" data-id="1" aria-label="Next month">›</button><button class="td" data-act="goToday">Today</button></div>
+ <div class="cal">${['M','T','W','T','F','S','S'].map(w=>`<span class="wd">${w}</span>`).join('')}${cells.join('')}</div>
+ <section><div class="sh"><h2>${V.day===t?'Today':fmtD(V.day)}</h2><button class="ghost" data-act="newDiary">+ Add entry</button></div>
+ ${items.map(e=>evCard(e)).join('')||empty('Nothing on this day. Tap + Add entry.')}</section>
+ ${up.length?`<section><div class="sh"><h2>Coming up</h2><span class="sub">${up.length} booked ahead</span></div>${upHTML}</section>`:''}`}
+
+function docHTML(d,ed){const b=S.biz||{},inv=d.type==='invoice',br=s=>esc(s).replace(/\n/g,'<br>');
+ const E=(f,v,ph)=>ed?`<span class="ed" contenteditable="true" spellcheck="false" data-f="${f}" data-ph="${ph||''}">${br(v)}</span>`:br(v);
+ const D=(f,v)=>ed?`<input type="date" class="pdate" data-f="${f}" value="${esc(v)}" aria-label="${f==='date'?'Date':'Due date'}">`:fmtL(v);
+ const contact=[b.phone,b.email].filter(Boolean);
+ return `<div class="paper">
+ <div class="p-top"><div><div class="p-bn">${E('b.name',b.name,'Business name')}</div><div class="p-sm">${ed?`${E('b.phone',b.phone,'Phone')} · ${E('b.email',b.email,'Email')}`:esc(contact.join(' · '))}</div></div><div class="p-r"><div class="p-ty">${inv?'Invoice':'Quote'}</div></div></div>
+ <div class="p-2"><div><div class="p-l">${inv?'Bill to':'For'}</div><b>${E('cust',d.cust,'Customer name')}</b><br>${E('addr',d.addr,'Customer address')}</div><div><div class="p-l">Date</div>${D('date',d.date)}<div class="p-l" style="margin-top:6px">${inv?'Due':'Valid until'}</div>${D('due',d.due)}</div></div>
+ <table class="p-t"><thead><tr><th>Item</th><th>Qty</th><th>Price</th><th>Total</th>${ed?'<th></th>':''}</tr></thead><tbody>${d.lines.map((l,i)=>`<tr><td>${E('l.'+i+'.d',l.d,'Item')}</td><td>${E('l.'+i+'.q',String(l.q))}</td><td>£${E('l.'+i+'.p',(+l.p||0).toFixed(2))}</td><td data-amt="${i}">${money(l.q*l.p)}</td>${ed?`<td><button class="pv-x" data-act="pvDel" data-id="${i}" aria-label="Remove line">×</button></td>`:''}</tr>`).join('')}</tbody></table>
+ ${ed?'<button class="pv-add" data-act="pvAdd">+ Add materials</button>':''}
+ <div class="p-tot" id="ptot">${totHTML(d)}</div>
+ ${d.notes||ed?`<div class="p-n">${E('notes',d.notes,'Note (optional)')}</div>`:''}
+ ${b.vatno&&d.vat?`<div class="p-sm" style="margin-top:12px">VAT no. ${E('b.vatno',b.vatno)}</div>`:''}
+ ${b.terms||ed?`<div class="p-sm" style="margin-top:12px">${E('b.terms',b.terms,'Terms (optional)')}</div>`:''}
+ ${inv?`<div class="p-bank"><div class="p-bh">Pay by bank transfer</div><div class="kvp"><span>Account name</span><b>${E('b.accName',b.accName,'Account name')}</b><span>Sort code</span><b>${E('b.sortCode',b.sortCode,'00-00-00')}</b><span>Account number</span><b>${E('b.accNo',b.accNo,'00000000')}</b><span>Reference</span><b>${esc(ref(d))}</b><span>Amount</span><b>${money(tot(d).t)}</b></div></div>`:''}
+ </div>`}
+const totHTML=d=>{const t=tot(d);return `${d.vat?`<div><span>Subtotal</span><span>${money(t.s)}</span></div><div><span>VAT 20%</span><span>${money(t.v)}</span></div>`:''}<div class="p-g"><span>Total</span><span>${money(t.t)}</span></div>`};
+const first=s=>{const w=(s||'').trim().split(/\s+/).filter(Boolean);if(!w.length)return 'there';if(/^(mr|mrs|ms|miss|dr)\.?$/i.test(w[0])&&w.length>1)return w[0]+' '+w[w.length-1];return w[0]};
+const W=d=>d.type==='invoice'?'Invoice':'Quote';
+const ref=d=>{const w=(d.cust||'').trim().split(/\s+/).filter(Boolean);return w.length?w[w.length-1]:'Your name'};
+const emSub=d=>`${d.type==='invoice'?'Invoice':'Quote'} from ${S.biz.name||'us'}`;
+const emMsg=d=>{const inv=d.type==='invoice',t=tot(d);return `Hi ${first(d.cust)},\n\n${inv?`Here's your invoice for ${money(t.t)}, due by ${fmtL(d.due)}.`:`Here's your quote for ${money(t.t)}${d.vat?' (inc. VAT)':''}, valid until ${fmtL(d.due)}.`}\n\n${docText(d,1)}\n\n${inv?'':'Just reply to this email to go ahead.\n\n'}Thanks,\n${[S.biz.name,S.biz.phone].filter(Boolean).join('\n')}`};
+let PV=null;
+function drawPreview(){const d=find('docs',PV);if(!d)return;const body=$('#shBody'),sc=body.scrollTop;
+ $('#shTitle').textContent=W(d)+(d.cust?' · '+d.cust:'');
+ body.innerHTML=`<p class="sub" style="margin:0">What your customer sees. Tap underlined text to change it.</p>
+ <div class="acts"><button class="pri" data-act="printDoc">Save as PDF / print</button><label class="chk" style="margin:0"><input type="checkbox" id="pvVat"${d.vat?' checked':''}>Add VAT 20%</label>${d.status==='Draft'?`<button data-act="markSent" data-id="${d.id}">Mark as sent</button>`:''}${d.type==='invoice'&&d.status!=='Paid'?`<button data-act="markPaid" data-id="${d.id}">Mark as paid</button>`:''}${d.type==='quote'?`<button data-act="toInv" data-id="${d.id}">Make invoice</button>`:''}<button data-act="editDoc" data-id="${d.id}">Status, type or delete</button></div>
+ ${d.type==='invoice'?qbDocHTML(d):''}
+ ${docHTML(d,1)}
+ <div class="card" style="margin-top:16px"><h2 style="font-size:18px;margin-bottom:4px">The email</h2><p class="sub" style="margin:0 0 12px">What your customer receives in their inbox. Change anything before sending.</p>
+ <label class="fld"><span class="lab">To</span><input id="emTo" type="email" value="${esc(d.email)}" placeholder="customer@email.com"></label>
+ <label class="fld"><span class="lab">Subject</span><input id="emSub" value="${esc(emSub(d))}"></label>
+ <label class="fld"><span class="lab">Message</span><textarea id="emMsg" style="min-height:300px">${esc(emMsg(d))}</textarea></label>
+ <h3 style="font-size:16px;margin:16px 0 8px">Send it</h3>
+ <button class="pri" data-act="shareEmail" style="width:100%;min-height:52px;font-size:17px">Choose an app to send it with</button>
+ <p class="sub" style="margin:6px 0 12px">Opens your phone's list of apps, so you can pick Mail.com, Gmail, Outlook, WhatsApp or anything else.</p>
+ <div class="mailapps"><a id="emGmail" class="btnlink" target="_blank" rel="noopener" data-act="sentVia">Gmail</a><a id="emOutlook" class="btnlink" target="_blank" rel="noopener" data-act="sentVia">Outlook</a><a id="emLink" class="btnlink" data-act="sentVia">Phone's mail app</a></div>
+ <h3 style="font-size:16px;margin:18px 0 4px">Or copy and paste</h3>
+ <p class="sub" style="margin:0 0 8px">Tap a button, then paste it into your email.</p>
+ <div class="copy3"><button data-act="cpTo"><b>1</b>Copy email address</button><button data-act="cpSub"><b>2</b>Copy subject</button><button data-act="cpMsg"><b>3</b>Copy message</button></div></div>`;
+ updMail();body.scrollTop=sc}
+function autoSent(){const d=PV&&find('docs',PV);if(!d||d.status!=='Draft')return;d.status='Sent';save();render();const b=document.querySelector('#shBody [data-act=markSent]');if(b)b.remove()}
+function updMail(){const a=$('#emLink');if(!a)return;const to=$('#emTo').value.trim(),su=$('#emSub').value,bo=$('#emMsg').value,e=encodeURIComponent;
+ a.href=`mailto:${e(to)}?subject=${e(su)}&body=${e(bo)}`;
+ $('#emGmail').href=`https://mail.google.com/mail/?view=cm&fs=1&to=${e(to)}&su=${e(su)}&body=${e(bo)}`;
+ $('#emOutlook').href=`https://outlook.live.com/mail/0/deeplink/compose?to=${e(to)}&subject=${e(su)}&body=${e(bo)}`}
+function applyEd(el){const d=find('docs',PV);if(!d)return;const f=el.dataset.f;let v=el.tagName==='INPUT'?el.value:el.innerText.replace(/\u00a0/g,' ').trim();
+ if(f.startsWith('b.')){S.biz[f.slice(2)]=v}
+ else if(f.startsWith('l.')){const [,i,k]=f.split('.'),l=d.lines[+i];if(!l)return;
+  if(k==='d')l.d=v;else{l[k]=parseFloat(v.replace(/[£,\s]/g,''))||0;el.textContent=k==='p'?l.p.toFixed(2):String(l.q)}
+  const c=document.querySelector(`[data-amt="${i}"]`);if(c)c.textContent=money(l.q*l.p);$('#ptot').innerHTML=totHTML(d)}
+ else d[f]=v;
+ save();if(el.tagName==='INPUT')drawPreview()}
+
+const addCat=n=>{n=(n||'').trim();if(!n||n==='Other')return;const l=stockCats().filter(x=>x!=='Other');if(!l.includes(n)){l.push(n);S.stockCats=l}};
+const catOf=s=>(s.cat||'Other').trim()||'Other';
+const stockCats=()=>{const all=[...new Set([...(S.stockCats||DEF_CATS),...S.stock.map(catOf)])];return all.filter(c=>c!=='Other').concat('Other')};
+function stockItem(s){const low=s.qty<=s.min;return swW('stock',s.id,`<div class="srow ${low?'low':''}"><button class="sname" data-act="editStock" data-id="${s.id}">${esc(s.name)}<span class="sub">${low?'Low stock · ':''}reorder at ${s.min}</span></button><div class="step"><button data-act="dec" data-id="${s.id}" aria-label="One less ${esc(s.name)}">−</button><span class="q">${s.qty}<small>${esc(s.unit)}</small></span><button data-act="inc" data-id="${s.id}" aria-label="One more ${esc(s.name)}">+</button></div></div>`)}
+function stockRows(){const q=V.sq.toLowerCase();
+ const items=S.stock.filter(s=>!q||s.name.toLowerCase().includes(q)||catOf(s).toLowerCase().includes(q));
+ const groups={};items.forEach(s=>{(groups[catOf(s)]=groups[catOf(s)]||[]).push(s)});
+ const cats=q?stockCats().filter(c=>groups[c]):stockCats();
+ if(!cats.length)return empty('Nothing matches.');
+ return cats.map(c=>{const list=groups[c]||[],low=list.filter(s=>s.qty<=s.min).length,open=!!q||V.sopen.includes(c);
+  return `<div class="scat ${open?'open':''}"><button class="schd" data-act="togCat" data-id="${esc(c)}" aria-expanded="${open}"><span class="scn">${esc(c)}</span><span class="scc">${list.length?`${list.length} item${list.length===1?'':'s'}`:'Empty'}${low?` · <b>${low} low</b>`:''}</span><svg class="chev" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+  ${open?`<div class="sbody">${list.length?'':'<p class="sub" style="margin:4px 6px 8px">Nothing in here yet.</p>'}${list.sort((a,b)=>(b.qty<=b.min)-(a.qty<=a.min)||a.name.localeCompare(b.name)).map(stockItem).join('')}<div class="acts" style="margin:2px 0 4px"><button class="ghost" data-act="newStockIn" data-id="${esc(c)}">+ Add to ${esc(c)}</button>${c==='Other'?'':`<button class="ghost" data-act="renCat" data-id="${esc(c)}">Rename</button><button class="ghost" data-act="delCat" data-id="${esc(c)}" style="color:var(--mut)">Remove</button>`}</div></div>`:''}</div>`}).join('')}
+
+function rStock(){const low=S.stock.filter(s=>s.qty<=s.min).length;
+ return `<div class="stats"><div class="stat ${low?'a':''}"><b>${low}</b><span>Running low</span></div><div class="stat"><b>${S.stock.length}</b><span>Items tracked</span></div><div class="stat"><b>${S.stock.reduce((a,s)=>a+(+s.qty||0),0)}</b><span>Units in van</span></div></div>
+ <div class="acts" style="margin:0 0 14px"><button class="pri" data-act="copyOrder" ${low?'':'disabled'}>Copy order list (${low})</button><button data-act="newStock">+ Add item</button><button data-act="newCat">+ Category</button></div>
+ <input class="search" id="sq" type="search" placeholder="Search stock" value="${esc(V.sq)}" aria-label="Search stock">
+ <div id="slist">${stockRows()}</div>`}
+
+const views={quotes:()=>rDocs('quote'),invoices:()=>rDocs('invoice'),jobs:rJobs,diary:rDiary,stock:rStock};
+function render(){
+ $('#main').innerHTML=banner()+views[V.tab]();
+ $('#hTitle').textContent=titles[V.tab];
+ document.querySelectorAll('nav button').forEach(b=>{const on=b.dataset.id===V.tab;b.classList.toggle('on',on);b.setAttribute('aria-current',on?'page':'false')});
+ if(V.tab==='diary'){const on=$('#strip .on');on&&on.scrollIntoView({block:'nearest',inline:'center'})}
+}
+
+/* forms */
+let spec=null,draft=null,delArm=0;
+const F={
+ pre:[{k:'name',label:'Preset name'},{k:'type',label:'Type',type:'select',opts:[['quote','Quote'],['invoice','Invoice']]},{k:'vat',label:'Add VAT at 20%',type:'check'},{k:'lines',label:'Materials',type:'lines'}],
+ doc:[{k:'type',label:'Type',type:'select',opts:[['quote','Quote'],['invoice','Invoice']]},{k:'cust',label:'Customer name'},{k:'email',label:'Customer email',type:'email'},{k:'addr',label:'Address',type:'textarea'},{k:'date',label:'Date',type:'date'},{k:'due',label:'Quote valid until, or invoice pay-by date',type:'date'},{k:'status',label:'Status',type:'select',opts:['Draft','Sent','Accepted','Declined','Paid'].map(s=>[s,s])},{k:'vat',label:'Add VAT at 20%',type:'check'},{k:'lines',label:'Materials',type:'lines'},{k:'notes',label:'Notes for customer',type:'textarea'}],
+ job:[{k:'title',label:'Job title'},{k:'cust',label:'Customer name'},{k:'addr',label:'Address'},{k:'phone',label:'Phone',type:'tel'},{k:'date',label:'Start date',type:'date'},{k:'end',label:'End date (same as start if it is one day)',type:'date'},{k:'status',label:'Status',type:'select',opts:['Booked','In progress','Done'].map(s=>[s,s])},{k:'notes',label:'Notes',type:'textarea'},{k:'photos',label:'Photos',type:'photos'}],
+ log:[{k:'text',label:'What got done',type:'textarea'},{k:'date',label:'Date',type:'date'}],
+ diary:[{k:'title',label:'What'},{k:'date',label:'Date',type:'date'},{k:'time',label:'Time',type:'time'},{k:'cust',label:'Customer name'},{k:'phone',label:'Customer phone',type:'tel'},{k:'email',label:'Customer email',type:'email'},{k:'addr',label:'Address',type:'textarea'},{k:'note',label:'Note',type:'textarea'},{type:'btn',label:'Turn into a job (multi-day, photos, log)',act:'diaryToJob'}],
+ biz:[{k:'name',label:'Business name'},{k:'trade',label:'What you do (one line)'},{k:'addr',label:'Business address',type:'textarea'},{k:'phone',label:'Phone',type:'tel'},{k:'email',label:'Email',type:'email'},{k:'vatno',label:'VAT number (leave blank if not VAT registered)'},{k:'accName',label:'Bank account name'},{k:'sortCode',label:'Sort code'},{k:'accNo',label:'Account number'},{k:'terms',label:'Terms (shown at the bottom)',type:'textarea'}],
+ stock:[{k:'name',label:'Item'},{k:'cat',label:'Category',type:'cat'},{k:'qty',label:'How many you have',type:'number'},{k:'unit',label:'Unit (rolls, each, boxes)'},{k:'min',label:'Reorder when at or below',type:'number'}]};
+
+const lineRow=(l,i)=>`<div class="ln"><input class="ld" placeholder="Description" value="${esc(l.d)}" aria-label="Description"><input class="lq" type="number" inputmode="decimal" step="any" value="${esc(l.q)}" aria-label="Quantity"><input class="lp" type="number" inputmode="decimal" step="any" value="${esc(l.p)}" aria-label="Price each in pounds"><button type="button" class="x" data-act="delLine" data-id="${i}" aria-label="Remove line">×</button></div>`;
+const photosHTML=()=>`<div class="pgal">${(draft.photos||[]).map((p,i)=>`<div><img src="${safeImg(p)}" alt="Photo ${i+1}"><button type="button" data-act="delPh" data-id="${i}" aria-label="Remove photo">×</button></div>`).join('')}</div>`;
+
+function fieldHTML(f){if(f.type==='btn')return spec.eid?`<button type="button" data-act="${f.act}" style="width:100%;margin-bottom:6px">${f.label}</button>`:'';const v=draft[f.k]??'',id='f_'+f.k;
+ if(f.type==='lines')return `<div class="fld"><span class="lab">${f.label}</span><div class="lh"><span>Item</span><span>Qty</span><span>£ each</span><span></span></div><div id="lines">${(draft.lines||[]).map(lineRow).join('')}</div><button type="button" class="ghost" data-act="addLine">+ Add materials</button><div id="tot" class="tot"></div></div>`;
+ if(f.type==='photos')return `<div class="fld"><span class="lab">${f.label}</span><div id="phs">${photosHTML()}</div><label class="ghost filebtn">+ Add photos<input type="file" accept="image/*" multiple id="phIn" hidden></label></div>`;
+ if(f.type==='cat'){const cs=stockCats();const cur=v||'Other';if(!cs.includes(cur))cs.unshift(cur);return `<label class="fld"><span class="lab">${f.label}</span><select id="${id}">${cs.map(c=>`<option value="${esc(c)}"${c===cur?' selected':''}>${esc(c)}</option>`).join('')}<option value="__new">+ New category…</option></select></label><label class="fld" id="catNewW" hidden><span class="lab">New category name</span><input id="f_catnew" placeholder="e.g. Containment" maxlength="40"></label>`}
+ if(f.type==='select')return `<label class="fld"><span class="lab">${f.label}</span><select id="${id}">${f.opts.map(o=>`<option value="${esc(o[0])}"${o[0]===v?' selected':''}>${esc(o[1])}</option>`).join('')}</select></label>`;
+ if(f.type==='textarea')return `<label class="fld"><span class="lab">${f.label}</span><textarea id="${id}">${esc(v)}</textarea></label>`;
+ if(f.type==='check')return `<label class="chk"><input type="checkbox" id="${id}"${v?' checked':''}>${f.label}</label>`;
+ return `<label class="fld"><span class="lab">${f.label}</span><input id="${id}" type="${f.type||'text'}" value="${esc(v)}"${f.type==='number'?' inputmode="decimal" step="any"':''}></label>`}
+
+const readLines=()=>[...document.querySelectorAll('#lines .ln')].map(r=>({d:r.querySelector('.ld').value.trim(),q:parseFloat(r.querySelector('.lq').value)||0,p:parseFloat(r.querySelector('.lp').value)||0}));
+function updTot(){const el=$('#tot');if(!el)return;const vat=$('#f_vat');const t=tot({lines:readLines(),vat:vat&&vat.checked});el.innerHTML=`<div><span>Subtotal</span><span>${money(t.s)}</span></div>${vat&&vat.checked?`<div><span>VAT 20%</span><span>${money(t.v)}</span></div>`:''}<div class="t"><span>Total</span><span>${money(t.t)}</span></div>`}
+
+let SP='main';
+const SETT_TITLES=['Settings','Account','QuickBooks','Appearance','Backup & data'];
+const sRow=(id,ic,t,sub)=>`<button class="srowb" data-act="${id==='biz'?'setBiz':'setPg'}" data-id="${id}"><span class="sic">${ic}</span><span class="stx"><b>${t}</b>${sub?`<small>${esc(sub)}</small>`:''}</span><span class="sch">›</span></button>`;
+function setPage(id){
+ const modeName={system:'Auto',light:'Light',dark:'Dark'}[S.mode||'system'];
+ if(id==='main'){const acc=acctHTML(),qb=qbHTML();
+  return ['Settings',`<div class="slist">${acc?sRow('account','👤','Account',acctSum()):''}${sRow('biz','🏷️','Business details',(S.biz&&S.biz.name)||'Add your name, phone and bank details')}${qb?sRow('quickbooks','📗','QuickBooks',qbSum()):''}${sRow('appearance','🌓','Appearance',modeName)}${sRow('backup','☁️','Backup & data','')}</div>
+  <p class="sub" style="margin:22px 0 0;text-align:center"><a href="/terms" target="_blank" rel="noopener" style="color:inherit">Terms of Service</a> · <a href="/privacy" target="_blank" rel="noopener" style="color:inherit">Privacy Policy</a></p><div class="acts" style="margin:18px 0 4px"><button class="pri" data-act="shClose" style="width:100%">Done</button></div>`]}
+ if(id==='account')return ['Account',acctHTML()];
+ if(id==='quickbooks')return ['QuickBooks',qbHTML()];
+ if(id==='appearance')return ['Appearance',`<p class="sub" style="margin:0 0 10px">Auto follows your phone's light or dark setting.</p><div class="chips">${[['system','Auto'],['light','Light'],['dark','Dark']].map(m=>`<button class="${(S.mode||'system')===m[0]?'on':''}" data-act="setMode" data-id="${m[0]}">${m[1]}</button>`).join('')}</div>`];
+ if(id==='backup')return ['Backup & data',`${syncHTML()}<h2 style="font-size:17px;margin:0 0 6px">Backup</h2><p class="sub" style="margin:0 0 10px">Your data backs up to your account automatically. You can also copy a backup to keep somewhere safe.</p>
+ <div class="acts" style="margin:0 0 10px"><button class="pri" data-act="backup">Copy backup</button></div>
+ <textarea id="rest" placeholder="Paste a backup here to restore it" aria-label="Paste backup"></textarea><div class="acts"><button data-act="restore">Restore backup</button></div>
+ <h2 style="font-size:17px;margin:22px 0 6px">Start again</h2><p class="sub" style="margin:0 0 10px">Deletes all your quotes, invoices, jobs, diary and stock.</p><div class="acts" style="margin:0"><button class="del" data-act="wipe" id="wipe">Delete everything</button></div>`];
+ return null}
+function openSheet(title,html,{save:sv=true,del=false}={}){$('#shTitle').textContent=title;$('#shBody').innerHTML=html;$('#shSave').hidden=!sv;$('#shDel').hidden=!del;$('#shFoot').hidden=!sv&&!del;delArm=0;$('#shDel').textContent='Delete';$('#sheet').hidden=false;document.body.classList.add('lock');$('#shBody').scrollTop=0}
+function closeSheet(){$('#sheet').hidden=true;document.body.classList.remove('lock');spec=null;PV=null}
+function openForm(s){spec=s;draft=clone(s.data||{});if(s.fields.some(f=>f.type==='photos'))draft.photos=draft.photos||[];openSheet(s.title,s.fields.map(fieldHTML).join(''),{del:!!s.onDelete});updTot()}
+function collect(){const o={};for(const f of spec.fields){if(f.type==='btn')continue;const e=$('#f_'+f.k);
+ if(f.type==='lines')o.lines=readLines().filter(l=>l.d||l.p);else if(f.type==='photos')o.photos=draft.photos;else if(f.type==='cat'){o[f.k]=e.value==='__new'?(($('#f_catnew').value||'').trim()||'Other'):e.value}else if(f.type==='check')o[f.k]=e.checked;else if(f.type==='number')o[f.k]=parseFloat(e.value)||0;else o[f.k]=e.value.trim()}return o}
+
+const nextNo=t=>t==='invoice'?'INV-'+String(S.n.i++).padStart(4,'0'):'Q-'+String(S.n.q++).padStart(4,'0');
+function docForm(data,title='New quote or invoice'){openForm({title,fields:F.doc,data,preview:1,onSave:o=>{o.no=nextNo(o.type);const id=uid();S.docs.push({id,...o});V.tab=tabFor(o.type);toast(W(o)+' saved');return id}})}
+const curType=()=>V.tab==='invoices'?'invoice':'quote';
+const tabFor=t=>t==='invoice'?'invoices':'quotes';
+const blankDoc=(type='quote')=>({type,cust:'',addr:'',date:today(),due:addDays(today(),type==='invoice'?14:30),status:'Draft',vat:true,lines:[{d:'',q:1,p:0}],notes:''});
+
+function docText(d,inEmail){const b=S.biz||{},t=tot(d),inv=d.type==='invoice';
+ const L=inEmail?[]:[`${inv?'Invoice':'Quote'} from ${b.name||''}`,`${inv?'Due':'Valid until'} ${fmtL(d.due)}`,''];
+ L.push(...d.lines.map(l=>`• ${l.d}${l.q!=1?` ×${l.q}`:''}: ${money(l.q*l.p)}`));
+ if(d.vat)L.push(`Subtotal: ${money(t.s)}`,`VAT 20%: ${money(t.v)}`);L.push(`Total: ${money(t.t)}`);
+ if(d.notes)L.push('',d.notes);
+ if(inv)L.push('','Pay by bank transfer:',`Account name: ${b.accName||''}`,`Sort code: ${b.sortCode||''}`,`Account number: ${b.accNo||''}`,`Reference: ${ref(d)}`);
+ return L.join('\n')}
+
+async function copy(text,ok){try{await navigator.clipboard.writeText(text);toast(ok||'Copied')}catch(e){openSheet('Copy this text',`<p class="sub">Select the text below and copy it.</p><textarea readonly style="min-height:260px">${esc(text)}</textarea>`,{save:false})}}
+
+function shrink(f){return new Promise(r=>{const u=URL.createObjectURL(f),i=new Image();i.onload=()=>{const s=Math.min(1,900/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=Math.round(i.width*s);c.height=Math.round(i.height*s);c.getContext('2d').drawImage(i,0,0,c.width,c.height);URL.revokeObjectURL(u);r(c.toDataURL('image/jpeg',.72))};i.onerror=()=>{URL.revokeObjectURL(u);r(null)};i.src=u})}
+
+const find=(arr,id)=>S[arr].find(x=>x.id===id);
+const A={
+ tab:id=>{V.tab=id;V.job=null;render();scrollTo(0,0)},
+ theme:()=>{S.mode={system:'light',light:'dark',dark:'system'}[S.mode||'system'];applyMode();save();toast('Theme: '+({system:'Auto',light:'Light',dark:'Dark'})[S.mode])},
+ clearSample:()=>{const m=S.mode;S={_sync:S._sync,mode:m,sample:false,biz:S.biz,n:{q:1,i:1},presets:[],docs:[],jobs:[],diary:[],stock:[]};save();render();toast('Cleared. Start adding your own.')},
+ keepSample:()=>{S.sample=false;save();render()},
+ newPre:()=>openForm({title:'New '+curType()+' preset',fields:F.pre,data:{name:'',type:curType(),vat:true,lines:[{d:'',q:1,p:0}]},onSave:o=>S.presets.push({id:uid(),...o})}),
+ editPre:id=>{const p=find('presets',id);openForm({title:'Edit preset',fields:F.pre,data:p,onSave:o=>Object.assign(p,o),onDelete:()=>S.presets=S.presets.filter(x=>x!==p)})},
+ usePre:id=>{const p=find('presets',id);docForm({...blankDoc(p.type),vat:p.vat,lines:clone(p.lines)},'New from: '+p.name)},
+ viewDoc:id=>{spec=null;PV=id;openSheet('','',{save:false});drawPreview()},
+ call:()=>{},
+ printDoc:()=>{document.activeElement&&document.activeElement.blur&&document.activeElement.blur();setTimeout(()=>{try{window.print()}catch(e){toast('Printing is not available here')}},50)},
+ diaryToJob:()=>{const e=find('diary',spec.eid);if(!e)return;const o=collect();const j={id:uid(),title:o.title||'New job',cust:o.cust,addr:o.addr,phone:o.phone,date:o.date||today(),end:o.date||today(),status:'Booked',notes:o.note,photos:[],log:[]};S.jobs.push(j);S.diary=S.diary.filter(x=>x!==e);save();closeSheet();V.tab='jobs';V.job=j.id;render();scrollTo(0,0);A.editJob(j.id);toast('Turned into a job. Set the end date if it runs over several days.')},
+ jobLog:id=>{const j=find('jobs',id);openForm({title:'Add update',fields:F.log,data:{text:'',date:today()},onSave:o=>{j.log.push(o)}})},
+ editLog:v=>{const [id,i]=v.split('|'),j=find('jobs',id),l=j.log[+i];openForm({title:'Edit update',fields:F.log,data:l,onSave:o=>Object.assign(l,o),onDelete:()=>j.log.splice(+i,1)})},
+ markPaid:id=>{find('docs',id).status='Paid';save();if(PV)drawPreview();render();toast('Marked as paid')},
+ pvAdd:()=>{find('docs',PV).lines.push({d:'',q:1,p:0});save();drawPreview();const r=document.querySelectorAll('.paper [data-f$=".d"]');r[r.length-1]?.focus()},
+ pvDel:i=>{find('docs',PV).lines.splice(+i,1);save();drawPreview()},
+ copyEmail:()=>{copy($('#emMsg').value,'Message copied. Paste it into your email.');autoSent()},
+ sentVia:()=>autoSent(),
+ markSent:id=>{const d=find('docs',id);if(!d)return;d.status='Sent';save();render();if(PV===id)drawPreview();toast('Marked as sent')},
+ cpTo:()=>{const v=$('#emTo').value.trim();if(!v){toast('Add the customer\'s email address first');$('#emTo').focus();return}copy(v,'Email address copied')},
+ cpSub:()=>copy($('#emSub').value,'Subject copied'),
+ cpMsg:()=>{copy($('#emMsg').value,'Message copied. Paste it into your email.');autoSent()},
+ shareEmail:async()=>{const to=$('#emTo').value.trim(),su=$('#emSub').value,bo=$('#emMsg').value;
+  if(navigator.share){try{if(to)try{await navigator.clipboard.writeText(to)}catch(e){}await navigator.share({title:su,text:bo});autoSent();if(to)toast('Their email address is copied, so paste it into the To box');return}catch(e){if(e&&e.name==='AbortError')return}}
+  autoSent();location.href=$('#emLink').href},
+ editBiz:()=>openForm({title:'Business details',fields:F.biz,data:S.biz,onSave:o=>{S.biz=o;toast('Business details saved')}}),
+ mon:n=>{const [y,m]=V.month.split('-').map(Number);const d=new Date(y,m-1+(+n),1);V.month=d.getFullYear()+'-'+pad(d.getMonth()+1);render()},
+ goToday:()=>{V.day=today();V.month=V.day.slice(0,7);render()},
+ newDoc:()=>docForm(blankDoc(curType()),'New '+curType()),
+ editDoc:id=>{const d=find('docs',id);openForm({title:'Edit '+W(d).toLowerCase(),fields:F.doc,data:d,preview:id,onSave:o=>{Object.assign(d,o);V.tab=tabFor(d.type)},onDelete:()=>S.docs=S.docs.filter(x=>x!==d)})},
+ copyDoc:id=>{const d=find('docs',id);copy(docText(d),'Copied. Paste it into a text or email.');if(d&&d.status==='Draft'){d.status='Sent';save();render()}},
+ toInv:id=>{const d=find('docs',id);const n={...clone(d),id:uid(),type:'invoice',no:nextNo('invoice'),date:today(),due:addDays(today(),14),status:'Draft'};if(d.status!=='Paid')d.status='Accepted';S.docs.push(n);save();closeSheet();V.tab='invoices';render();scrollTo(0,0);A.viewDoc(n.id);toast('Invoice created from the quote')},
+ jf:id=>{V.jf=id;render()},
+ newJob:()=>openForm({title:'New job',fields:F.job,data:{title:'',cust:'',addr:'',phone:'',date:today(),end:today(),status:'Booked',notes:'',photos:[]},onSave:o=>{const j={id:uid(),log:[],...fixJob(o)};S.jobs.push(j);V.job=j.id}}),
+ openJob:id=>{V.job=id;render();scrollTo(0,0)},
+ openJobT:id=>{V.tab='jobs';V.job=id;render();scrollTo(0,0)},
+ back:()=>{V.job=null;render()},
+ editJob:id=>{const j=find('jobs',id);openForm({title:'Edit job',fields:F.job,data:j,onSave:o=>Object.assign(j,fixJob(o)),onDelete:()=>{S.jobs=S.jobs.filter(x=>x!==j);V.job=null}})},
+ jobQuote:id=>{const j=find('jobs',id);docForm({...blankDoc(),cust:j.cust,addr:j.addr,notes:'Re: '+j.title},'Quote for '+(j.cust||j.title))},
+ jobDiary:id=>{const j=find('jobs',id);openForm({title:'Add to diary',fields:F.diary,data:{title:j.title,date:j.date||today(),time:'',cust:j.cust,phone:j.phone,email:'',addr:j.addr,note:''},onSave:o=>{S.diary.push({id:uid(),...o});toast('Added to diary')}})},
+ view:i=>{const j=find('jobs',V.job);$('#vImg').src=j.photos[+i];$('#viewer').hidden=false},
+ closeView:()=>{$('#viewer').hidden=true},
+ day:id=>{V.day=id;V.month=id.slice(0,7);render()},
+ newDiary:()=>openForm({title:'New diary entry',fields:F.diary,data:{title:'',date:V.day,time:'',cust:'',phone:'',email:'',addr:'',note:''},onSave:o=>{S.diary.push({id:uid(),...o});V.day=o.date||V.day}}),
+ editDiary:id=>{const e=find('diary',id);openForm({title:'Edit entry',eid:id,fields:F.diary,data:e,onSave:o=>Object.assign(e,o),onDelete:()=>S.diary=S.diary.filter(x=>x!==e)})},
+ newStock:()=>openForm({title:'Add stock item',fields:F.stock,data:{name:'',cat:V.sopen.length===1?V.sopen[0]:'Other',qty:0,unit:'each',min:1},onSave:o=>{addCat(o.cat);S.stock.push({id:uid(),...o});if(!V.sopen.includes(o.cat))V.sopen.push(o.cat)}}),
+ newStockIn:c=>openForm({title:'Add to '+c,fields:F.stock,data:{name:'',cat:c,qty:0,unit:'each',min:1},onSave:o=>{addCat(o.cat);S.stock.push({id:uid(),...o});if(!V.sopen.includes(o.cat))V.sopen.push(o.cat)}}),
+ togCat:c=>{const i=V.sopen.indexOf(c);if(i>=0)V.sopen.splice(i,1);else V.sopen.push(c);$('#slist').innerHTML=stockRows()},
+ renCat:c=>openForm({title:'Rename category',fields:[{k:'name',label:'Category name'}],data:{name:c},onSave:o=>{const n=o.name.trim();if(!n||n===c||n==='Other')return;S.stock.forEach(x=>{if(catOf(x)===c)x.cat=n});S.stockCats=stockCats().map(x=>x===c?n:x).filter((x,i,a)=>a.indexOf(x)===i&&x!=='Other');V.sopen=V.sopen.map(x=>x===c?n:x)}}),
+ newCat:()=>openForm({title:'New category',fields:[{k:'name',label:'Category name'}],data:{name:''},onSave:o=>{const n=o.name.trim();if(!n)return;addCat(n);if(!V.sopen.includes(n))V.sopen.push(n)}}),
+ delCat:(c,el)=>{if(el.dataset.arm!=='1'){el.dataset.arm='1';el.textContent=S.stock.some(x=>catOf(x)===c)?'Tap again: items move to Other':'Tap again to remove';el.style.color='var(--bad,#d33)';return}
+  S.stock.forEach(x=>{if(catOf(x)===c)x.cat='Other'});S.stockCats=stockCats().filter(x=>x!==c&&x!=='Other');V.sopen=V.sopen.filter(x=>x!==c);save();$('#slist').innerHTML=stockRows();toast('Category removed')},
+ editStock:id=>{const s=find('stock',id);openForm({title:'Edit stock item',fields:F.stock,data:s,onSave:o=>{addCat(o.cat);Object.assign(s,o)},onDelete:()=>S.stock=S.stock.filter(x=>x!==s)})},
+ inc:id=>{find('stock',id).qty++;save();render()},
+ dec:id=>{const s=find('stock',id);s.qty=Math.max(0,s.qty-1);save();render()},
+ copyOrder:()=>{const l=S.stock.filter(s=>s.qty<=s.min);copy('Order list\n'+l.map(s=>`- ${s.name}: have ${s.qty} ${s.unit}, reorder at ${s.min}`).join('\n'),'Order list copied')},
+ addLine:()=>{const l=readLines();l.push({d:'',q:1,p:0});$('#lines').innerHTML=l.map(lineRow).join('');updTot();const r=document.querySelectorAll('#lines .ld');r[r.length-1].focus()},
+ delLine:i=>{const l=readLines();l.splice(+i,1);$('#lines').innerHTML=l.map(lineRow).join('');updTot()},
+ delPh:i=>{draft.photos.splice(+i,1);$('#phs').innerHTML=photosHTML()},
+ shClose:closeSheet,
+ shSave:()=>{if(!spec){closeSheet();return}const o=collect();const first=spec.fields[0];if(first.type!=='select'&&!o[first.k]){toast('Add a '+first.label.toLowerCase()+' first');$('#f_'+first.k).focus();return}const pv=spec.preview;const nid=spec.onSave(o);save();closeSheet();render();if(pv)A.viewDoc(nid||pv)},
+ shDel:()=>{if(!spec||!spec.onDelete)return;if(!delArm){delArm=1;$('#shDel').textContent='Tap again to delete';setTimeout(()=>{delArm=0;const b=$('#shDel');if(b)b.textContent='Delete'},3000);return}spec.onDelete();save();closeSheet();render();toast('Deleted')},
+ help:()=>{spec=null;openSheet('Help',`<p style="margin:0 0 16px;font-size:17px">Stuck on something? Get in touch and we'll talk you through it.</p>
+ <div class="helpl"><a href="tel:+447577032522"><span class="hi">📞</span><span><b>Call us</b><small>07577 032522</small></span></a><a href="sms:+447577032522"><span class="hi">💬</span><span><b>Text us</b><small>07577 032522</small></span></a><a href="mailto:support@vanpad.co.uk"><span class="hi">✉️</span><span><b>Email us</b><small>support@vanpad.co.uk</small></span></a></div>
+ <p class="sub" style="margin:20px 0 0;text-align:center"><a href="/terms" target="_blank" rel="noopener" style="color:inherit">Terms of Service</a> · <a href="/privacy" target="_blank" rel="noopener" style="color:inherit">Privacy Policy</a></p>
+ <div class="acts" style="margin:20px 0 4px"><button class="pri" data-act="shClose" style="width:100%">Done</button></div>`,{save:false})},
+ more:()=>A.setPg('main'),
+ setPg:id=>{spec=null;SP=id;const pg=setPage(id);if(!pg)return;openSheet(pg[0],(id==='main'?'':'<button class="spback" data-act="setPg" data-id="main">‹ Settings</button>')+pg[1],{save:false})},
+ setBiz:()=>{SP='main';A.editBiz()},
+ setMode:id=>{S.mode=id;applyMode();save();document.querySelectorAll('#shBody .chips button').forEach(b=>b.classList.toggle('on',b.dataset.id===id))},
+ backup:()=>copy(JSON.stringify(S),'Backup copied'),
+ restore:()=>{try{const o=JSON.parse($('#rest').value);if(!o||!Array.isArray(o.jobs)||!Array.isArray(o.stock))throw 0;o.jobs.forEach(j=>{j.photos=(Array.isArray(j.photos)?j.photos:[]).filter(x=>safeImg(x));j.log=Array.isArray(j.log)?j.log:[]});['docs','presets','diary','stock'].forEach(k=>{if(!Array.isArray(o[k]))o[k]=[]});o._sync=S._sync;S=o;S.n=S.n||{q:1,i:1};migrate();save();applyMode();closeSheet();V.job=null;render();toast('Backup restored')}catch(e){toast("That doesn't look like a VanPad backup")}},
+ wipe:()=>{const b=$('#wipe');if(b.dataset.arm!=='1'){b.dataset.arm='1';b.textContent='Tap again to delete everything';return}A.clearSample();closeSheet()}
+};
+
+/* press feel + light haptic */
+const isIOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+let hapt=null;try{if(isIOS){hapt=document.createElement('label');hapt.style.cssText='position:fixed;left:-99px;width:1px;height:1px;overflow:hidden;opacity:0';hapt.setAttribute('aria-hidden','true');hapt.innerHTML='<input type="checkbox" switch tabindex="-1">';document.body.appendChild(hapt)}}catch(e){hapt=null}
+const buzz=()=>{try{if(navigator.vibrate)navigator.vibrate(8);else if(hapt)hapt.click()}catch(e){}};
+let pressed=null;const unpress=()=>{if(pressed){const p=pressed;pressed=null;setTimeout(()=>p.classList.remove('pressing'),70)}};
+document.addEventListener('pointerdown',e=>{const el=e.target.closest('button,.tap,.btnlink,.filebtn,[data-act]');if(!el||el.disabled||el.id==='sheet'||el.id==='viewer')return;pressed=el;el.classList.add('pressing');if(e.pointerType!=='mouse')buzz()},{passive:true});
+['pointerup','pointercancel','pointerleave','dragstart'].forEach(t=>document.addEventListener(t,unpress,{passive:true}));
+document.addEventListener('scroll',unpress,{passive:true,capture:true});
+/* swipe to delete */
+const SW=88,ARR={docs:'docs',presets:'presets',jobs:'jobs',diary:'diary',stock:'stock'};
+let swp=null,openSw=null,eat=false;
+const setX=(el,x,anim)=>{el.classList.toggle('anim',!!anim);el.style.transform=x?`translateX(${x}px)`:''};
+function closeSw(w){if(!w)return;const el=w.querySelector('.sw');if(el)setX(el,0,true);setTimeout(()=>{if(openSw!==w)w.classList.remove('act')},300);if(openSw===w)openSw=null}
+function doDelete(key){const [t,id]=key.split('|'),a=ARR[t];if(!a)return;const i=S[a].findIndex(x=>x.id===id);if(i<0)return;const it=S[a].splice(i,1)[0];if(t==='jobs'&&V.job===id)V.job=null;save();render();
+ const names={docs:it.type==='invoice'?'Invoice':'Quote',presets:'Preset',jobs:'Job',diary:'Diary entry',stock:'Stock item'};
+ toast(names[t]+' deleted',()=>{S[a].splice(i,0,it);save();render();toast('Restored')})}
+document.addEventListener('pointerdown',e=>{const el=e.target.closest('.sw');
+ if(openSw&&!e.target.closest('.swdel')&&(!el||el.parentNode!==openSw)){closeSw(openSw);eat=true;return}
+ if(!el||e.button>0)return;swp={el,w:el.parentNode,x0:e.clientX,y0:e.clientY,x:0,m:null,b:openSw===el.parentNode?-SW:0}},{passive:true});
+document.addEventListener('pointermove',e=>{if(!swp)return;const dx=e.clientX-swp.x0,dy=e.clientY-swp.y0;
+ if(!swp.m){if(Math.abs(dx)<8&&Math.abs(dy)<8)return;swp.m=Math.abs(dx)>Math.abs(dy)*1.2?'h':'v';if(swp.m==='h'){unpress();swp.w.classList.add('act')}else{swp=null;return}}
+ let x=swp.b+dx;if(x>0)x=x/5;if(x<-SW)x=-SW+(x+SW)/4;swp.x=x;setX(swp.el,x,false)},{passive:true});
+const swEnd=e=>{if(!swp)return;const s=swp;swp=null;if(s.m!=='h')return;eat=true;
+ if(s.x<-28&&e.type!=='pointercancel'){if(openSw&&openSw!==s.w)closeSw(openSw);setX(s.el,-SW,true);openSw=s.w}
+ else closeSw(s.w)};
+document.addEventListener('pointerup',e=>{swEnd(e);if(eat)setTimeout(()=>eat=false,80)},{passive:true});
+document.addEventListener('pointercancel',swEnd,{passive:true});
+A.swDel=key=>{openSw=null;doDelete(key)};
+A.undo=()=>{const f=undoFn;undoFn=null;$('#toast').hidden=true;if(f)f()};
+document.addEventListener('click',e=>{if(eat){eat=false;e.preventDefault();e.stopPropagation();return}const el=e.target.closest('[data-act]');if(!el||el.disabled)return;if(el.id==='sheet')return;A[el.dataset.act]?.(el.dataset.id,el,e)});
+$('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet')closeSheet()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('#viewer').hidden)A.closeView();else if(!$('#sheet').hidden)closeSheet()}});
+document.addEventListener('focusout',e=>{const t=e.target;if(PV&&t.classList&&t.classList.contains('ed'))applyEd(t)});
+document.addEventListener('keydown',e=>{const t=e.target;if(e.key==='Enter'&&t.classList&&t.classList.contains('ed')&&!/addr|pay|terms|notes/.test(t.dataset.f)){e.preventDefault();t.blur()}});
+document.addEventListener('input',e=>{const t=e.target;
+ if(/^em(To|Sub|Msg)$/.test(t.id)){updMail();if(t.id==='emTo'&&PV){find('docs',PV).email=t.value.trim();save()}return}
+ if(t.id==='jq'){V.q=t.value;$('#jlist').innerHTML=jobCards()}
+ else if(t.id==='sq'){V.sq=t.value;$('#slist').innerHTML=stockRows()}
+ else if(t.closest('#lines')||t.id==='f_vat')updTot()});
+document.addEventListener('change',async e=>{const t=e.target;if(t.id==='f_vat')updTot();if(t.id==='f_cat'){const w=$('#catNewW');w.hidden=t.value!=='__new';if(!w.hidden)$('#f_catnew').focus()}
+ if(PV&&t.classList.contains('pdate'))applyEd(t);
+ if(PV&&t.id==='pvVat'){find('docs',PV).vat=t.checked;save();drawPreview();render()}if(t.id==='phIn'&&t.files.length){toast('Adding photos…');for(const f of t.files){const d=await shrink(f);if(d)draft.photos.push(d)}t.value='';$('#phs').innerHTML=photosHTML()}});
+
+/* ---- VanPad cloud sync (Supabase) ---- */
+const SB_URL='https://dzrzibxjeulpqebmioni.supabase.co',SB_KEY='sb_publishable_AWOVgk5p4XfNSUrJk07ocA_4R8KmYuA';
+const KINDS=['presets','docs','jobs','diary','stock'];
+let sb=null,user=null,syncing=false,syncAgain=false,syncT=null,lastStatus='';
+try{if(window.supabase)sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}})}catch(e){sb=null}
+const canon=v=>Array.isArray(v)?'['+v.map(canon).join(',')+']':(v&&typeof v==='object')?'{'+Object.keys(v).filter(k=>v[k]!==undefined).sort().map(k=>JSON.stringify(k)+':'+canon(v[k])).join(',')+'}':JSON.stringify(v===undefined?null:v);
+const hsh=str=>{let h=2166136261;for(let i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619)}return (h>>>0).toString(36)+'.'+str.length.toString(36)};
+const meta=()=>{if(!S._sync||typeof S._sync!=='object')S._sync={};const m=S._sync;m.h=m.h||{};m.ph=m.ph||{};if(m.last===undefined)m.last=null;return m};
+const setStatus=t=>{lastStatus=t;const el=document.getElementById('syncStatus');if(el)el.textContent=t};
+const nowT=()=>new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
+const blobToData=b=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(b)});
+async function jobOut(j){const m=meta(),out={...j,photos:[]};
+ for(const p of (j.photos||[])){if(!safeImg(p))continue;const h=hsh(p);let path=m.ph[h];
+  if(!path){path=user.id+'/'+h.replace('.','-')+'.jpg';const blob=await (await fetch(p)).blob();
+   const {error}=await sb.storage.from('photos').upload(path,blob,{upsert:true,contentType:blob.type||'image/jpeg'});if(error)throw error;m.ph[h]=path}
+  out.photos.push('sp:'+path)}
+ return out}
+async function jobIn(d,local){const m=meta(),byHash={};(local&&local.photos||[]).forEach(p=>{byHash[hsh(p)]=p});
+ const rev={};for(const h in m.ph)rev[m.ph[h]]=h;const photos=[];
+ for(const p of (d.photos||[])){if(typeof p!=='string'||!p.startsWith('sp:'))continue;const path=p.slice(3);
+  if(rev[path]&&byHash[rev[path]]){photos.push(byHash[rev[path]]);continue}
+  try{const {data,error}=await sb.storage.from('photos').download(path);if(error)throw error;const url=await blobToData(data);if(safeImg(url)){m.ph[hsh(url)]=path;photos.push(url)}}catch(e){}}
+ return {...d,photos,log:Array.isArray(d.log)?d.log:[]}}
+const settingsOf=()=>({biz:S.biz,n:S.n,mode:S.mode,stockCats:S.stockCats,qb:S.qb||null});
+async function push(){const m=meta(),rows=[],cur={};
+ for(const k of KINDS)for(const it of S[k]){if(!it||!it.id)continue;const key=k+'|'+it.id;const data=k==='jobs'?await jobOut(it):it;const h=hsh(canon(data));cur[key]=h;if(m.h[key]!==h)rows.push({kind:k,id:String(it.id),data,deleted:false})}
+ const st=settingsOf(),sh=hsh(canon(st));cur['settings|main']=sh;if(m.h['settings|main']!==sh)rows.push({kind:'settings',id:'main',data:st,deleted:false});
+ for(const key in m.h)if(!(key in cur)){const i=key.indexOf('|');rows.push({kind:key.slice(0,i),id:key.slice(i+1),data:{},deleted:true})}
+ for(let i=0;i<rows.length;i+=100){const {error}=await sb.from('records').upsert(rows.slice(i,i+100).map(r=>({...r,user_id:user.id})),{onConflict:'user_id,kind,id'});if(error)throw error}
+ m.h=cur}
+async function pull(){const m=meta();let changed=false;
+ for(;;){let q=sb.from('records').select('kind,id,data,deleted,updated_at').order('updated_at',{ascending:true}).limit(500);if(m.last)q=q.gt('updated_at',m.last);
+  const {data,error}=await q;if(error)throw error;
+  for(const r of data){m.last=r.updated_at;const key=r.kind+'|'+r.id;
+   if(r.kind==='settings'){if(!r.deleted&&r.data){if(r.data.biz)S.biz=r.data.biz;if(r.data.n)S.n={q:Math.max(S.n.q||1,r.data.n.q||1),i:Math.max(S.n.i||1,r.data.n.i||1)};if(r.data.mode)S.mode=r.data.mode;if(Array.isArray(r.data.stockCats))S.stockCats=r.data.stockCats;if(r.data.qb&&typeof r.data.qb==='object')S.qb=r.data.qb;changed=true}m.h[key]=hsh(canon(settingsOf()));continue}
+   if(!KINDS.includes(r.kind))continue;const arr=S[r.kind],idx=arr.findIndex(x=>x.id===r.id);
+   if(r.deleted){if(idx>=0){arr.splice(idx,1);changed=true}delete m.h[key];continue}
+   if(m.h[key]===hsh(canon(r.data)))continue;
+   const item=r.kind==='jobs'?await jobIn(r.data,idx>=0?arr[idx]:null):r.data;
+   if(idx>=0)arr[idx]=item;else arr.push(item);changed=true;m.h[key]=hsh(canon(r.data))}
+  if(data.length<500)break}
+ return changed}
+let sync=async function(){if(!sb||!user)return;if(!navigator.onLine){setStatus('Offline: changes saved on this phone and will sync when you have signal');return}
+ if(syncing){syncAgain=true;return}syncing=true;setStatus('Syncing…');
+ try{await push();const ch=await pull();saveLocal();
+  if(ch){migrate();applyMode();const a=document.activeElement;if(!(a&&a.closest&&a.closest('#main')&&/INPUT|TEXTAREA/.test(a.tagName)))render()}
+  setStatus('Backed up '+nowT())}
+ catch(e){setStatus('Sync problem: '+(e&&e.message||'unknown')+'. Will retry.')}
+ syncing=false;if(syncAgain){syncAgain=false;sync()}}
+const queueSync=()=>{if(!user)return;clearTimeout(syncT);syncT=setTimeout(sync,1500)};
+afterSave=()=>{queueSync();try{qbQueue()}catch(e){}};
+function wipeLocal(){S.stockCats=DEF_CATS.slice();S.qb=null;qbs=null;S.presets=[];S.docs=[];S.jobs=[];S.diary=[];S.stock=[];S.sample=false;V.job=null}
+let unlocked=false,ent=null,gmode='in',gview='',gmsg='',gerr=false;
+async function onUser(){const m=meta();
+ if(m.uid&&m.uid!==user.id){wipeLocal();S.biz=blankBiz();S._sync={uid:user.id}}
+ else if(!m.uid){if(S.sample){wipeLocal();S.biz=blankBiz()}m.uid=user.id}
+ saveLocal();render();qbReturn();qbStatus();await sync()}
+const _sync0=sync;let initing=false;
+/* first sync on this phone: pull the account first (so nothing local overwrites it), and give brand-new accounts the starter templates only */
+sync=async()=>{if(!unlocked)return;const m=meta();
+ if(!m.init&&sb&&user&&navigator.onLine){if(initing)return;initing=true;
+  try{await pull();
+   if(!S.presets.length){const {data,error}=await sb.from('records').select('id').eq('kind','presets').limit(1);if(error)throw error;if(!data.length)S.presets=defPresets()}
+   meta().init=1;migrate();applyMode();saveLocal();render()}
+  catch(e){setStatus('Sync problem: '+(e&&e.message||'unknown')+'. Will retry.');initing=false;return}
+  initing=false}
+ return _sync0()};
+/* ---- gate: must sign in AND have an active trial/subscription (or be admin) ---- */
+const AK='vanpad.access';
+const gst=document.createElement('style');gst.textContent=`#gate.ishome{display:block;padding:0}
+.gback{position:absolute;top:calc(14px + env(safe-area-inset-top));left:14px;border:0;background:none;color:var(--mut);font-weight:600;min-height:44px}
+.home{--w:1040px;color:var(--ink)}
+.home section,.hnav,.hfoot{max-width:var(--w);margin:0 auto;padding:0 20px}
+.hnav{display:flex;align-items:center;justify-content:space-between;padding-top:calc(14px + env(safe-area-inset-top));padding-bottom:6px}
+.hlogo{display:flex;align-items:center;gap:10px;font-size:20px}.hlogo .glogo{width:40px;height:40px;border-radius:11px;margin:0}.hlogo .glogo svg{width:24px;height:24px}
+.hsec{background:var(--card);border:1px solid var(--line);font-weight:600}.hsec.sm{min-height:40px}
+.hhero{text-align:center;padding-top:34px!important;padding-bottom:10px!important}
+.hhero h1{font-size:clamp(32px,7.4vw,56px);line-height:1.08;letter-spacing:-.02em;margin:0 auto 16px;max-width:760px}.hhero h1 span{color:var(--acc)}
+.hlead{font-size:clamp(17px,2.4vw,20px);color:var(--mut);max-width:560px;margin:0 auto 24px}
+.hcta{display:flex;flex-direction:column;gap:10px;max-width:360px;margin:0 auto}.hcta button{min-height:56px;font-size:18px;font-weight:700;border-radius:14px}
+.hsmall{color:var(--mut);font-size:14px;margin:12px 0 0;text-align:center}
+.hshots{display:flex;gap:18px;overflow-x:auto;scroll-snap-type:x mandatory;padding:30px 20px 18px!important;max-width:none!important;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.hshots::-webkit-scrollbar{display:none}
+.hshots figure{margin:0;flex:none;width:min(70vw,250px);scroll-snap-align:center;text-align:center}
+.phone{border-radius:30px;padding:8px;background:#141517;box-shadow:0 18px 40px rgb(0 0 0/.18)}
+.phone img{display:block;width:100%;height:auto;border-radius:23px;aspect-ratio:1/2}
+@media(min-width:1000px){.hshots{justify-content:center}.hshots figure{width:190px}}
+.hshots figcaption{margin-top:12px}.hshots figcaption b{display:block;font-size:16px}.hshots figcaption span{font-size:14px;color:var(--mut)}
+.hfeat,.hprice,.hfaq,.hhelp{padding-top:44px!important}
+.home h2{font-size:clamp(24px,4.6vw,34px);line-height:1.15;text-align:center;margin:0 0 20px;letter-spacing:-.01em}
+.fgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}@media(min-width:760px){.fgrid{grid-template-columns:repeat(4,1fr);gap:12px}}@media(max-width:400px){.fcard{padding:13px}.fcard b{font-size:16px}.fcard p{font-size:14px}}
+.fcard{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+.fcard b{display:block;font-size:17px;margin:10px 0 4px}.fcard p{margin:0;color:var(--mut);font-size:15px}
+.fic{width:44px;height:44px;border-radius:12px;background:var(--accs);color:var(--acc);display:grid;place-items:center}
+.pcard{max-width:420px;margin:0 auto;background:var(--card);border:2px solid var(--acc);border-radius:22px;padding:26px 22px;text-align:center}
+.pcard h2{margin-bottom:8px}.pbig b{font-size:52px;letter-spacing:-.02em}.pbig span{color:var(--mut);margin-left:6px}
+.pcard ul{list-style:none;padding:0;margin:14px 0 20px;text-align:left}.pcard li{padding:8px 0 8px 30px;position:relative;border-top:1px solid var(--line)}
+.pcard li:before{content:'✓';position:absolute;left:4px;color:var(--acc);font-weight:800}
+.pcard button{width:100%;min-height:56px;font-size:18px;font-weight:700;border-radius:14px}
+.hfaq{max-width:720px!important}.hfaq details{background:var(--card);border:1px solid var(--line);border-radius:14px;margin-bottom:10px;padding:0 16px}
+.hfaq summary{cursor:pointer;font-weight:600;font-size:17px;padding:16px 0;list-style:none;display:flex;justify-content:space-between;gap:12px}
+.hfaq summary::-webkit-details-marker{display:none}.hfaq summary:after{content:'+';color:var(--acc);font-size:22px;line-height:1}.hfaq details[open] summary:after{content:'–'}
+.hfaq details p{margin:0 0 16px;color:var(--mut)}
+.hhelp{text-align:center}.hhelp p{font-size:18px;margin:0 0 20px}.hhelp a{color:var(--acc);font-weight:700;text-decoration:none}
+.hfoot{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 18px;padding-top:44px!important;padding-bottom:calc(36px + env(safe-area-inset-bottom))!important;color:var(--mut);font-size:14px}
+.hfoot a{color:var(--mut)}.hfoot span{width:100%;text-align:center}
+.qbinfo{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:0 12px;margin:0 0 12px;font-size:14px}.qbinfo summary{cursor:pointer;font-weight:600;color:var(--acc);padding:10px 0;min-height:24px}.qbinfo p{margin:0 0 8px}.qbinfo ul{margin:0 0 8px;padding-left:20px}.qbinfo li{margin:0 0 3px}
+.acard{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:14px}
+#gate .ghelp{text-align:center;margin:22px 0 0;font-size:15px}#gate .ghelp a{color:var(--acc);font-weight:600;text-decoration:none}#gate .glegal{display:flex;justify-content:center;gap:10px;margin:22px 0 0;font-size:14px;color:var(--mut)}#gate .glegal a{color:var(--mut);text-decoration:underline}#gate .gfine a{color:inherit;text-decoration:underline}#gate .gor{display:flex;align-items:center;gap:10px;color:var(--mut);font-size:13px;margin:14px 0}#gate .gor:before,#gate .gor:after{content:'';flex:1;height:1px;background:var(--line)}#gate .ggl{width:100%;display:flex;align-items:center;justify-content:center;gap:10px;background:#fff;color:#1f1f1f;border:1px solid #dadce0;font-weight:600}#gate .optin,.acmkt{display:flex;gap:10px;align-items:flex-start;font-size:14px;line-height:1.4;color:var(--mut,inherit);margin:4px 0 14px;text-align:left}#gate .optin input,.acmkt input{width:20px;height:20px;flex:none;margin:1px 0 0;accent-color:#ff4f00}#gate{position:fixed;inset:0;z-index:50;background:var(--bg);overflow-y:auto;display:flex;justify-content:center;padding:calc(28px + env(safe-area-inset-top)) 18px 36px}#gate[hidden]{display:none!important}.gw{width:100%;max-width:420px;margin:auto 0}.glogo{width:68px;height:68px;border-radius:18px;background:var(--acc);display:grid;place-items:center;color:#fff;margin:0 auto 14px}.glogo svg{width:38px;height:38px}.gw h1{text-align:center;font-size:30px;margin-bottom:6px}.gsub{text-align:center;color:var(--mut);margin:0 0 22px}.gcard{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px}.gw .pri{width:100%;margin-top:6px;min-height:50px;font-size:17px}.gw .gsec{width:100%;margin-top:8px}.gtabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--bg);padding:4px;border-radius:12px;margin-bottom:16px}.gtabs button{border:0;background:transparent;min-height:40px}.gtabs .on{background:var(--card);box-shadow:0 1px 3px rgb(0 0 0/.15)}.gprice{text-align:center;margin:2px 0 14px}.gprice b{font-size:38px;line-height:1.1;display:block}.gprice span{color:var(--mut);font-size:14px}.gl{margin:0 0 16px;padding:0;list-style:none}.gl li{padding:6px 0 6px 28px;position:relative}.gl li::before{content:'✓';position:absolute;left:2px;color:var(--acc);font-weight:800}.gmsg{min-height:22px;color:var(--mut);font-size:14px;text-align:center;margin-top:12px}.gmsg.err{color:#d92d20}.gfine{font-size:13px;color:var(--mut);text-align:center;margin:12px 0 0}.gwho{text-align:center;font-size:14px;color:var(--mut);margin-top:16px}.gspin{width:34px;height:34px;border:3px solid var(--line);border-top-color:var(--acc);border-radius:50%;margin:8px auto 14px;animation:gsp .8s linear infinite}@keyframes gsp{to{transform:rotate(360deg)}}`;document.head.appendChild(gst);
+const gate=document.createElement('div');gate.id='gate';gate.setAttribute('role','dialog');gate.setAttribute('aria-modal','true');gate.setAttribute('aria-label','Sign in to VanPad');document.body.appendChild(gate);
+const LOGO=(document.querySelector('.logo')||{}).innerHTML||'';
+const head=(t,sub)=>`<div class="glogo">${LOGO}</div><h1>${t}</h1><p class="gsub">${sub}</p>`;
+const spin=t=>`<div class="gcard" style="text-align:center"><div class="gspin"></div><p style="margin:0">${t}</p></div>`;
+let googleOn=false;
+fetch(SB_URL+'/auth/v1/settings',{headers:{apikey:SB_KEY}}).then(r=>r.json()).then(j=>{googleOn=!!(j&&j.external&&j.external.google);if(gview==='auth'&&!gate.hidden){const e=$('#gEmail'),p=$('#gPass'),ph=$('#gPhone'),v=[e&&e.value,p&&p.value,ph&&ph.value];drawGate();if(e)$('#gEmail').value=v[0]||'';if(p)$('#gPass').value=v[1]||'';if(ph&&$('#gPhone'))$('#gPhone').value=v[2]||''}}).catch(()=>{});
+const HOME_SHOTS=[['quotes','Quotes in seconds','Save your usual jobs as presets, then build a quote with one tap.'],['preview','See exactly what they get','Check and edit the quote or invoice before it goes out.'],['jobs','Every job in one place','Notes, photos and a daily log for jobs that last more than a day.'],['diary','Your diary, months ahead','Bookings with the customer\'s number and address ready to go.'],['stock','Know what\'s in the van','Count your stock and get a list of what to reorder.']];
+const ICON={q:'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/>',i:'<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>',j:'<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 10h6M9 14h4"/>',d:'<rect x="4" y="5" width="16" height="16" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>',s:'<path d="M3 7l9-4 9 4-9 4zM3 7v10l9 4 9-4V7M12 11v10"/>',c:'<path d="M17 18a4 4 0 0 0 0-8 6 6 0 0 0-11.5 2A3.5 3.5 0 0 0 6 18z"/>',e:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',b:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>'};
+const ico=k=>`<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[k]}</svg>`;
+function homeHTML(){const ctas=`<div class="hcta"><button class="pri" data-act="gStart">Start your 7-day free trial</button><button class="hsec" data-act="gSignIn">Sign in</button></div>`;
+ return `<div class="home">
+ <header class="hnav"><div class="hlogo"><span class="glogo">${LOGO}</span><b>VanPad</b></div><button class="hsec sm" data-act="gSignIn">Sign in</button></header>
+ <section class="hhero"><h1>Quotes, invoices, jobs and stock.<br><span>Sorted from the van.</span></h1>
+  <p class="hlead">The simple app for tradespeople. Send a proper quote before you've left the driveway, and get paid faster.</p>${ctas}
+  <p class="hsmall">7 days free, then £9.99 a month. Cancel any time.</p></section>
+ <section class="hshots" aria-label="Screens from the app">${HOME_SHOTS.map(([f,t,d])=>`<figure><div class="phone"><img src="img/${f}.webp" alt="${t}" loading="lazy" width="293" height="585"></div><figcaption><b>${t}</b><span>${d}</span></figcaption></figure>`).join('')}</section>
+ <section class="hfeat"><h2>Everything you need, nothing you don't</h2><div class="fgrid">
+  ${[['q','Quotes','Presets for the jobs you do all the time. Add VAT with one tap.'],['i','Invoices','Your bank details on every invoice, so customers can pay straight away.'],['e','Send it your way','Email, WhatsApp or text. Use whatever app you already use.'],['j','Jobs','Notes, photos and a daily log for every job.'],['d','Diary','Book work months ahead, with the customer\'s details to hand.'],['s','Van stock','Track cable, sockets and the rest, and copy an order list.'],['c','Backed up','Everything saves to your account, on every phone you use.'],['b','QuickBooks','Send your invoices to QuickBooks automatically. Coming soon.']].map(([k,t,d])=>`<div class="fcard"><span class="fic">${ico(k)}</span><b>${t}</b><p>${d}</p></div>`).join('')}</div></section>
+ <section class="hprice"><div class="pcard"><h2>One simple price</h2><div class="pbig"><b>£9.99</b><span>a month</span></div><ul><li>Try everything free for 7 days</li><li>No contract. Cancel any time in the app</li><li>All features included</li><li>Works on iPhone, Android and computer</li></ul><button class="pri" data-act="gStart">Start your free trial</button><p class="hsmall">Secure payments by Stripe.</p></div></section>
+ <section class="hfaq"><h2>Questions</h2>
+  ${[['I\'m not great with technology. Will I manage?','Yes. VanPad is built to be simple: big buttons, plain English, and no training needed. If you get stuck, call or text us and we\'ll talk you through it.'],['Do I need to download anything?','No. Open vanpad.co.uk on your phone and sign in. To put it on your home screen like an app, tap Share and then "Add to Home Screen" on iPhone, or the menu and then "Add to home screen" on Android.'],['How does the free trial work?','You get 7 days free with everything included. If you cancel before the 7 days are up, you won\'t be charged a penny. If you keep going, it\'s £9.99 a month.'],['How do I cancel?','In the app, go to Settings, then Manage subscription, then Cancel. Or just call or text us.'],['Is my information safe?','Yes. Everything is sent securely and backed up to your own private account. We never sell your details.']].map(([q,a])=>`<details><summary>${q}</summary><p>${a}</p></details>`).join('')}</section>
+ <section class="hhelp"><h2>Questions before you start?</h2><p>Call or text <a href="tel:+447577032522">07577 032522</a><br>or email <a href="mailto:support@vanpad.co.uk">support@vanpad.co.uk</a></p>${ctas}</section>
+ <footer class="hfoot"><a href="/terms" target="_blank" rel="noopener">Terms of Service</a><a href="/privacy" target="_blank" rel="noopener">Privacy Policy</a><span>© ${new Date().getFullYear()} VanPad · Hull, UK</span></footer></div>`}
+function drawGate(){let h='';
+ gate.classList.toggle('ishome',gview==='home');gate.setAttribute('aria-label',gview==='home'?'VanPad':'Sign in to VanPad');
+ if(gview==='home'){gate.innerHTML=homeHTML();return}
+ if(gview==='auth'){const up=gmode==='up';
+  h=`<button class="gback" data-act="gHome">← Back</button>`+head('VanPad','Quotes, invoices, jobs and stock. Sorted from the van.')+`<div class="gcard"><div class="gtabs"><button class="${up?'':'on'}" data-act="gTab" data-id="in">Sign in</button><button class="${up?'on':''}" data-act="gTab" data-id="up">Create account</button></div>
+  <label class="fld"><span class="lab">Email</span><input id="gEmail" type="email" autocomplete="email" inputmode="email" autocapitalize="off"></label>
+  ${up?'<label class="fld"><span class="lab">Mobile number</span><input id="gPhone" type="tel" autocomplete="tel" inputmode="tel" placeholder="07…"></label>':''}
+  <label class="fld"><span class="lab">Password${up?' (at least 8 characters)':''}</span><input id="gPass" type="password" autocomplete="${up?'new-password':'current-password'}"></label>
+  ${up?'<label class="optin"><input id="gMkt" type="checkbox"> <span>Send me VanPad news and offers by email and text. You can unsubscribe at any time.</span></label>':''}
+  <button class="pri" data-act="${up?'gUp':'gIn'}">${up?'Create account':'Sign in'}</button>
+  ${googleOn?`<div class="gor"><span>or</span></div>
+  <button class="ggl" data-act="gGoogle"><svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg><span>Continue with Google</span></button>`:''}
+  ${up?'<p class="gfine">Start with a <b>7-day free trial</b>, then £9.99 a month. Cancel any time.</p><p class="gfine">By continuing you agree to our <a href="/terms" target="_blank" rel="noopener">Terms of Service</a> and <a href="/privacy" target="_blank" rel="noopener">Privacy Policy</a>.</p>':'<button class="ghost" data-act="gForgot" style="display:block;margin:10px auto 0">Forgot password?</button>'}</div>`}
+ else if(gview==='pay'){const used=!!(ent&&ent.status&&ent.status!=='none');h=(used?head('Subscribe to VanPad','Pick up where you left off.'):head('Start your free trial','Try everything free for 7 days.'))+`<div class="gcard"><div class="gprice"><b>£9.99</b><span>${used?'a month':'a month after your 7-day free trial'}</span></div>
+  <ul class="gl"><li>Quotes and invoices in seconds, emailed to customers</li><li>Jobs with notes, photos and a daily log</li><li>Diary, customer details and van stock</li><li>Backed up to the cloud, on all your devices</li></ul>
+  <button class="pri" data-act="gPay">${used?'Subscribe – £9.99/month':'Start 7-day free trial'}</button>
+  <p class="gfine">Secure checkout by Stripe. ${used?'':"You won't be charged until the trial ends, and "}you can cancel any time.</p>
+  <button class="gsec" data-act="gCheck">I've already subscribed</button></div><p class="gwho">Signed in as ${esc(user&&user.email)} · <button class="ghost" data-act="gOut">Sign out</button></p>`}
+ else if(gview==='details')h=head('One more step','Add your mobile so we can help if you ever need support.')+`<div class="gcard"><label class="fld"><span class="lab">Mobile number</span><input id="gPhone" type="tel" autocomplete="tel" inputmode="tel" placeholder="07…"></label>
+  <label class="optin"><input id="gMkt" type="checkbox"> <span>Send me VanPad news and offers by email and text. You can unsubscribe at any time.</span></label>
+  <button class="pri" data-act="gDetails">Continue</button></div><p class="gwho">Signed in as ${esc(user&&user.email)} · <button class="ghost" data-act="gOut">Sign out</button></p>`;
+ else if(gview==='email')h=head('Check your email','Nearly there.')+`<div class="gcard"><p style="margin:0 0 12px">We've sent a link to <b>${esc(gmsg)}</b>. Tap it to confirm your account, then come back here and sign in.</p><p class="gfine" style="margin-bottom:10px">Can't see it? Check your junk folder.</p><button class="pri" data-act="gTab" data-id="in">Back to sign in</button></div>`;
+ else if(gview==='newpass')h=head('New password','Choose a new password for your account.')+`<div class="gcard"><label class="fld"><span class="lab">New password (at least 8 characters)</span><input id="acNew" type="password" autocomplete="new-password"></label><button class="pri" data-act="acNewPass">Save password</button></div>`;
+ else if(gview==='offline')h=head('No connection','Connect to the internet to sign in.')+`<div class="gcard"><p style="margin:0 0 12px">VanPad needs signal the first time you sign in on this device. After that it works offline.</p><button class="pri" data-act="gCheck">Try again</button></div>`;
+ else if(gview==='down')h=head('VanPad','Something went wrong loading the app.')+`<div class="gcard"><button class="pri" data-act="gReload">Reload</button></div>`;
+ else if(gview==='confirming')h=head('Thanks!','Setting up your account.')+spin('Confirming with Stripe…');
+ else h=head('VanPad','')+spin('Checking your account…');
+ const showMsg=gview==='auth'||gview==='pay'||gview==='newpass'||gview==='details';
+ gate.innerHTML=`<div class="gw">${h}${showMsg?`<p class="gmsg ${gerr?'err':''}" id="gMsg" aria-live="polite">${esc(gmsg)}</p>`:''}<p class="ghelp">Stuck? Call or text <a href="tel:+447577032522">07577 032522</a></p><p class="glegal"><a href="/terms" target="_blank" rel="noopener">Terms of Service</a><span>·</span><a href="/privacy" target="_blank" rel="noopener">Privacy Policy</a></p></div>`}
+function showGate(view,msg='',err=false){gview=view;gmsg=msg;gerr=err;unlocked=false;gate.hidden=false;document.body.classList.add('lock');drawGate()}
+const setGMsg=(t,err)=>{gmsg=t;gerr=!!err;const el=$('#gMsg');if(el){el.textContent=t;el.className='gmsg'+(err?' err':'')}};
+const accessFrom=e=>!!e&&(e.is_admin||(['active','trialing'].includes(e.status)&&(!e.current_period_end||new Date(e.current_period_end).getTime()>Date.now()-3*864e5)));
+const cachedAccess=()=>{try{const c=JSON.parse(localStorage.getItem(AK));return c&&user&&c.uid===user.id?c:null}catch(e){return null}};
+async function checkAccess(){const {data,error}=await sb.from('entitlements').select('is_admin,status,current_period_end').eq('user_id',user.id).maybeSingle();if(error)throw error;
+ ent=data;const ok=accessFrom(data);try{localStorage.setItem(AK,JSON.stringify({uid:user.id,ok,at:Date.now(),ent:data}))}catch(e){}return ok}
+function unlock(){const was=unlocked;unlocked=true;gate.hidden=true;document.body.classList.remove('lock');if(!was)onUser()}
+const paidReturn=/[?&]paid=1/.test(location.search);
+const cleanUrl=()=>{try{history.replaceState(null,'',location.pathname)}catch(e){}};
+async function evaluate(){
+ if(!sb){showGate('down');return}
+ if(gview==='newpass'&&!gate.hidden)return;
+ if(!user){const q=new URLSearchParams(location.search+'&'+location.hash.slice(1));const oe=q.get('error_description');if(oe){cleanUrl();showGate('auth',oe.replace(/\+/g,' '),true)}else showGate(gview==='auth'?'auth':'home');return}
+ if(navigator.onLine&&!(user.user_metadata&&user.user_metadata.phone_contact)){showGate('details');return}
+ const c=cachedAccess();
+ if(c&&c.ok){ent=c.ent;unlock()}
+ if(!navigator.onLine){if(!(c&&c.ok&&Date.now()-c.at<14*864e5))showGate('offline');return}
+ if(!unlocked)showGate(paidReturn?'confirming':'check');
+ try{let ok=await checkAccess();
+  if(!ok&&paidReturn){for(let i=0;i<20&&!ok;i++){await new Promise(r=>setTimeout(r,2000));ok=await checkAccess()}}
+  if(paidReturn)cleanUrl();
+  if(ok){unlock();if(paidReturn)toast('Welcome to VanPad! Your free trial has started.')}
+  else showGate('pay',paidReturn?'Your payment is still being confirmed. Tap "I\'ve already subscribed" in a minute.':'')}
+ catch(e){if(!(c&&c.ok))showGate('auth','Could not check your account. Please try again.',true)}}
+const gCreds=()=>({email:(($('#gEmail')||{}).value||'').trim(),password:($('#gPass')||{}).value||''});
+A.gTab=id=>{gmode=id==='up'?'up':'in';showGate('auth')};
+A.gStart=()=>{gmode='up';showGate('auth');gate.scrollTop=0};
+A.gSignIn=()=>{gmode='in';showGate('auth');gate.scrollTop=0};
+A.gHome=()=>{showGate('home');gate.scrollTop=0};
+A.gIn=async()=>{const c=gCreds();if(!c.email||!c.password){setGMsg('Enter your email and password',true);return}setGMsg('Signing in…');
+ const {error}=await sb.auth.signInWithPassword(c);if(error)setGMsg(error.message,true)};
+A.gUp=async()=>{const c=gCreds();if(!/^\S+@\S+\.\S+$/.test(c.email)){setGMsg('Enter a valid email',true);return}
+ const phone=(($('#gPhone')||{}).value||'').replace(/[^\d+]/g,'');if(!/^(\+44|0)7\d{9}$/.test(phone)&&!/^\+\d{8,15}$/.test(phone)){setGMsg('Enter a valid mobile number',true);return}if(c.password.length<8){setGMsg('Password must be at least 8 characters',true);return}setGMsg('Creating your account…');
+ const {data,error}=await sb.auth.signUp({...c,options:{emailRedirectTo:location.origin+'/',data:{phone_contact:phone,marketing:!!(($('#gMkt')||{}).checked),marketing_at:(($('#gMkt')||{}).checked)?new Date().toISOString():null}}});if(error){setGMsg(error.message,true);return}
+ if(!data.session)showGate('email',c.email)};
+A.gGoogle=async()=>{setGMsg('Opening Google…');const {error}=await sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+'/'}});if(error)setGMsg(error.message,true)};
+A.gDetails=async()=>{const phone=(($('#gPhone')||{}).value||'').replace(/[^\d+]/g,'');if(!/^(\+44|0)7\d{9}$/.test(phone)&&!/^\+\d{8,15}$/.test(phone)){setGMsg('Enter a valid mobile number',true);return}
+ const mk=!!(($('#gMkt')||{}).checked);setGMsg('Saving…');const {data,error}=await sb.auth.updateUser({data:{phone_contact:phone,marketing:mk,marketing_at:mk?new Date().toISOString():null}});
+ if(error){setGMsg(error.message,true);return}if(data&&data.user)user=data.user;evaluate()};
+A.gForgot=async()=>{const c=gCreds();if(!c.email){setGMsg('Type your email above first',true);return}
+ const {error}=await sb.auth.resetPasswordForEmail(c.email,{redirectTo:location.origin+'/'});setGMsg(error?error.message:'Password reset email sent. Check your inbox.',!!error)};
+A.gPay=async()=>{setGMsg('Opening secure checkout…');
+ const {data,error}=await sb.functions.invoke('create-checkout',{body:{}});
+ if(error){let m='Could not start checkout. Please try again.';try{const j=await error.context.json();if(j&&j.error)m=j.error}catch(e){}setGMsg(m,true);return}
+ if(data&&data.already){evaluate();return}if(data&&data.url)location.href=data.url;else setGMsg('Could not start checkout. Please try again.',true)};
+A.gCheck=()=>{if(user)evaluate();else showGate('auth')};
+A.gReload=()=>location.reload();
+A.gOut=async()=>{await sb.auth.signOut()};
+A.acManage=async()=>{toast('Opening billing…');const {data,error}=await sb.functions.invoke('billing-portal',{body:{}});
+ if(error){let m='Could not open billing';try{const j=await error.context.json();if(j&&j.error)m=j.error}catch(e){}toast(m);return}if(data&&data.url)location.href=data.url};
+const planLine=()=>{if(!ent)return '';if(ent.is_admin)return 'Admin account: full access';const d=ent.current_period_end?new Date(ent.current_period_end).toLocaleDateString('en-GB',{day:'numeric',month:'long'}):'';
+ if(ent.status==='trialing')return 'Free trial'+(d?' until '+d:'');if(ent.status==='active')return '£9.99/month'+(d?', renews '+d:'');return 'Subscription: '+ent.status};
+acctHTML=()=>!user?'':`<div class="acard"><p class="sub" style="margin:0 0 2px">Signed in as</p><p style="margin:0 0 10px;font-weight:700;font-size:17px;word-break:break-all">${esc(user.email)}</p><p class="sub" style="margin:0">${esc(planLine())}</p></div>
+ ${ent&&ent.is_admin?'':`<h2 style="font-size:17px;margin:18px 0 6px">Subscription</h2><p class="sub" style="margin:0 0 10px">Change your card, see receipts or cancel.</p><div class="acts" style="margin:0"><button class="pri" data-act="acManage">Manage subscription</button></div>`}
+ <h2 style="font-size:17px;margin:18px 0 8px">News and offers</h2><label class="optin acmkt"><input type="checkbox" data-act="acMkt" ${user.user_metadata&&user.user_metadata.marketing?'checked':''}> <span>Send me VanPad news and offers by email and text</span></label>
+ <div class="acts" style="margin:18px 0 0"><button data-act="acOut">Sign out</button></div>`;
+acctSum=()=>user?user.email:'';
+syncHTML=()=>!user?'':`<h2 style="font-size:17px;margin:0 0 6px">Cloud backup</h2><p class="sub" style="margin:0 0 4px">Your data backs up to your account automatically.</p><p class="sub" id="syncStatus" style="margin:0 0 10px">${esc(lastStatus||'Ready')}</p><div class="acts" style="margin:0 0 20px"><button data-act="acSync">Sync now</button></div>`;
+const refreshMore=()=>{if(!$('#sheet').hidden&&SETT_TITLES.includes($('#shTitle').textContent)&&(SP==='main'||SP==='account'||SP==='quickbooks'))A.setPg(SP)};
+A.acSync=()=>sync();
+A.acMkt=async(_,el)=>{const box=el&&el.type==='checkbox'?el:document.querySelector('[data-act=acMkt]');const on=!!box.checked;
+ const {data,error}=await sb.auth.updateUser({data:{marketing:on,marketing_at:new Date().toISOString()}});
+ if(error){box.checked=!on;toast('Could not update. Check your signal.');return}if(data&&data.user)user=data.user;toast(on?'Subscribed to news and offers':'Unsubscribed from news and offers')};
+A.acOut=async()=>{await sync();closeSheet();await sb.auth.signOut()};
+A.acNewPass=async()=>{const p=($('#acNew')||{}).value||'';if(p.length<8){setGMsg('At least 8 characters',true);return}const {error}=await sb.auth.updateUser({password:p});if(error){setGMsg(error.message,true);return}gview='';toast('Password updated');evaluate()};
+if(sb){showGate('check');
+ sb.auth.onAuthStateChange((ev,session)=>{const was=user&&user.id;user=session&&session.user||null;
+  if(ev==='PASSWORD_RECOVERY'){showGate('newpass');return}
+  if(!user){if(was){wipeLocal();S._sync={};saveLocal();render();try{localStorage.removeItem(AK)}catch(e){}}ent=null;setStatus('');unlocked=false;closeSheet();showGate('home');return}
+  if(user.id!==was||ev==='INITIAL_SESSION')setTimeout(evaluate,0);setTimeout(refreshMore,0)});
+ addEventListener('online',()=>{if(!unlocked)evaluate();else sync()});
+ const recheck=()=>{if(user&&navigator.onLine)checkAccess().then(ok=>{if(!ok&&unlocked)showGate('pay')}).catch(()=>{})};
+ document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){sync();recheck()}});
+ setInterval(()=>{if(document.visibilityState==='visible')sync()},60000);setInterval(recheck,300000)}
+else showGate('down');
+
+/* ---- QuickBooks ---- */
+let qbs=null,qbBusy=false,qbT=null;
+const QBK='vanpad.qb';
+try{const c=JSON.parse(localStorage.getItem(QBK));if(c&&c.uid)qbs=c}catch(e){}
+const qbFields=d=>({cust:d.cust||'',email:d.email||'',addr:d.addr||'',date:d.date||'',due:d.due||'',vat:!!d.vat,notes:d.notes||'',lines:(d.lines||[]).map(l=>({d:l.d||'',q:+l.q||0,p:+l.p||0}))});
+const qbHash=d=>hsh(canon(qbFields(d)));
+const qbOn=()=>!!(qbs&&user&&qbs.uid===user.id&&qbs.configured&&qbs.connected);
+const qbCfg=()=>{if(!S.qb||typeof S.qb!=='object')S.qb={auto:true,old:[]};if(!Array.isArray(S.qb.old))S.qb.old=[];return S.qb};
+async function qbCall(body){const {data,error}=await sb.functions.invoke('quickbooks',{body});
+ if(error){let j=null;try{j=await error.context.json()}catch(e){}const err=new Error((j&&j.error)||'Could not reach QuickBooks. Check your signal.');err.reconnect=!!(j&&j.reconnect);throw err}
+ return data}
+async function qbStatus(){if(!sb||!user||!navigator.onLine)return;try{const j=await qbCall({action:'status'});qbs={...j,uid:user.id};try{localStorage.setItem(QBK,JSON.stringify(qbs))}catch(e){}refreshMore();if(qbOn())qbQueue()}catch(e){}}
+function qbReturn(){const p=new URLSearchParams(location.search),r=p.get('qb');if(!r)return;try{history.replaceState(null,'',location.pathname)}catch(e){}
+ if(r==='connected'){const c=qbCfg();c.auto=c.auto!==false;c.old=S.docs.filter(d=>d.type==='invoice'&&!(d.qb&&d.qb.id)).map(d=>d.id);save();toast('QuickBooks connected');setTimeout(()=>A.setPg('quickbooks'),400)}
+ else if(r==='cancelled')toast('QuickBooks not connected');
+ else toast(p.get('msg')||'Could not connect QuickBooks')}
+async function qbPush(d,manual){if(!d||d.type!=='invoice')return false;const h=qbHash(d);
+ try{const j=await qbCall({action:'push',doc:{id:d.id,type:'invoice',...qbFields(d)}});
+  d.qb={id:j.qbId,no:j.docNumber||'',h,at:new Date().toISOString(),warn:j.warning||''};const c=qbCfg();c.old=c.old.filter(x=>x!==d.id);save();
+  if(manual)toast(j.warning?j.warning:'Sent to QuickBooks');return true}
+ catch(e){d.qb={...(d.qb||{}),err:e.message,errH:h};save();if(e.reconnect){qbs={...(qbs||{}),connected:false};try{localStorage.setItem(QBK,JSON.stringify(qbs))}catch(x){}}if(manual)toast(e.message);return false}
+ finally{if(typeof PV!=='undefined'&&PV===d.id)drawPreview();render()}}
+const qbWants=d=>{if(d.type!=='invoice')return false;const h=qbHash(d);if(d.qb&&d.qb.errH===h)return false;
+ if(d.qb&&d.qb.id)return d.qb.h!==h;return d.status!=='Draft'&&!qbCfg().old.includes(d.id)};
+function qbQueue(){if(!qbOn()||!qbCfg().auto)return;clearTimeout(qbT);qbT=setTimeout(qbRun,2500)}
+async function qbRun(){if(qbBusy||!qbOn()||!navigator.onLine)return;qbBusy=true;
+ try{for(const d of S.docs.filter(qbWants).slice(0,10)){if(!qbOn())break;await qbPush(d,false)}}finally{qbBusy=false}
+ if(S.docs.some(qbWants)&&qbOn())qbQueue()}
+qbBadge=d=>d.qb&&d.qb.id?(d.qb.h===qbHash(d)?' · <span class="qbok">In QuickBooks ✓</span>':' · <span class="qbok" style="opacity:.7">QuickBooks: update due</span>'):'';
+qbDocHTML=d=>{if(!qbOn())return '';const h=qbHash(d),inQb=d.qb&&d.qb.id,same=inQb&&d.qb.h===h,err=d.qb&&d.qb.err&&d.qb.errH===h,c=qbCfg(),auto=c.auto!==false,older=c.old.includes(d.id)&&!inQb;
+ let msg,btn='';
+ if(err){msg=`<span class="err">Couldn't send to QuickBooks: ${esc(d.qb.err)}</span>`;btn=inQb?'Try again':'Try again'}
+ else if(same)msg=`<b>In QuickBooks</b>${d.qb.no?' as invoice '+esc(d.qb.no):''}${d.qb.warn?`<div class="sub">${esc(d.qb.warn)}</div>`:''}`;
+ else if(older){msg='Made before you connected QuickBooks.';btn='Send to QuickBooks'}
+ else if(!auto){msg=inQb?'Changed since it went to QuickBooks.':'Not in QuickBooks. Automatic sending is off.';btn=inQb?'Update QuickBooks':'Send to QuickBooks'}
+ else if(d.status==='Draft'&&!inQb)msg='Goes to QuickBooks automatically when you send it.';
+ else msg=navigator.onLine?'Sending to QuickBooks…':'Goes to QuickBooks when you have signal.';
+ return `<div class="qbbox"><span class="qbmark">qb</span><div class="grow">${msg}</div>${btn?`<button data-act="qbSend" data-id="${d.id}">${btn}</button>`:''}</div>`};
+const qbInfo=`<details class="qbinfo"><summary>What gets sent to QuickBooks?</summary>
+ <p><b>Only your invoices</b>, once you've sent them:</p>
+ <ul><li>Customer name, and their email and address if you added them</li><li>Invoice date and due date</li><li>Each line: description, quantity and price</li><li>VAT (20% or no VAT)</li><li>Your invoice notes</li></ul>
+ <p><b>Never sent:</b> whether an invoice is paid, payments, quotes, draft invoices, jobs, photos, diary, stock, or your bank details.</p>
+ <p>If you change an invoice, the same invoice is updated in QuickBooks. You can turn automatic sending off or disconnect at any time.</p></details>`;
+qbSum=()=>!qbs||!qbs.configured?'Coming soon':qbs.connected?'Connected to '+(qbs.company||'QuickBooks'):'Not connected';
+qbHTML=()=>{if(!user)return '';
+ const intro=`<p class="sub" style="margin:0 0 10px">Sends a copy of every invoice you make to QuickBooks, so your books are always up to date. Optional: only if you use QuickBooks.</p>${qbInfo}`;
+ if(!qbs||!qbs.configured)return intro+`<div class="acts" style="margin:0 0 18px"><button data-act="qbSoon">Connect QuickBooks</button><span class="sub" style="align-self:center">Coming soon</span></div>`;
+ const c=qbCfg(),pend=S.docs.filter(d=>d.type==='invoice'&&c.old.includes(d.id)&&!(d.qb&&d.qb.id)).length;
+ if(!qbs.connected)return `<p class="sub" style="margin:0 0 10px">Sends a copy of every invoice you make to QuickBooks, so your books are always up to date. Optional: only if you use QuickBooks.</p>${qbInfo}<div class="acts" style="margin:0 0 18px"><button class="pri" data-act="qbConnect">Connect QuickBooks</button></div>`;
+ return `<p class="sub" style="margin:0 0 4px">Sends a copy of every invoice you make to QuickBooks.</p>${qbInfo}<p class="sub" style="margin:0 0 8px">Connected to <b>${esc(qbs.company||'your QuickBooks')}</b>${qbs.sandbox?' (test company)':''}</p>
+ <label class="chk" style="margin:0 0 6px"><input type="checkbox" data-act="qbAuto"${c.auto!==false?' checked':''}>Send invoices to QuickBooks automatically when I send them</label>
+ <div class="acts" style="margin:4px 0 18px">${pend?`<button class="pri" data-act="qbOld">Send ${pend} older invoice${pend===1?'':'s'}</button>`:''}<button data-act="qbOff" id="qbOff">Disconnect</button></div>`};
+A.qbSoon=()=>toast('QuickBooks connection is coming soon');
+A.qbConnect=async()=>{if(!navigator.onLine){toast('You need signal to connect QuickBooks');return}toast('Opening QuickBooks…');
+ try{const j=await qbCall({action:'connect',origin:location.origin});await sync();location.href=j.url}catch(e){toast(e.message)}};
+A.qbAuto=(_,el)=>{const c=qbCfg();c.auto=!!el.checked;save();toast(c.auto?'Invoices will go to QuickBooks automatically':'Automatic sending off');if(c.auto)qbQueue()};
+A.qbSend=async(id,el)=>{const d=find('docs',id);if(!d)return;if(el){el.disabled=true;el.textContent='Sending…'}if(d.qb)delete d.qb.errH;await qbPush(d,true)};
+A.qbOld=async(_,el)=>{const c=qbCfg();const list=S.docs.filter(d=>d.type==='invoice'&&c.old.includes(d.id));if(el){el.disabled=true;el.textContent='Sending…'}let n=0,bad=0;
+ for(const d of list){if(!qbOn())break;if(await qbPush(d,false))n++;else bad++}c.old=c.old.filter(id=>S.docs.some(d=>d.id===id&&!(d.qb&&d.qb.id)));save();refreshMore();toast(bad?`${n} sent, ${bad} couldn't be sent. Open them to see why.`:`${n} invoice${n===1?'':'s'} sent to QuickBooks`)};
+A.qbOff=async(_,el)=>{if(el.dataset.arm!=='1'){el.dataset.arm='1';el.textContent='Tap again to disconnect';return}
+ try{await qbCall({action:'disconnect'});qbs={...qbs,connected:false,company:''};try{localStorage.setItem(QBK,JSON.stringify(qbs))}catch(e){}refreshMore();toast('QuickBooks disconnected')}catch(e){toast(e.message)}};
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&unlocked)qbStatus()});
+
+const start=()=>{applyMode();render()};
+start();
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
