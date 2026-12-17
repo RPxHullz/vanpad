@@ -123,6 +123,7 @@ h2{font-size:19px;font-weight:600}
 .trtile .tre{font-size:26px;line-height:1;margin-bottom:4px}.trtile b{font-size:15.5px}.trtile small{font-size:12px;color:var(--mut);font-weight:500;line-height:1.3}
 .trtile .trtick{position:absolute;top:10px;right:10px;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:800;color:#fff;background:var(--acc);opacity:0;transform:scale(.6);transition:all .15s ease}
 .trtile.on{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 9%,var(--card))}.trtile.on .trtick{opacity:1;transform:none}
+.trchips{flex-wrap:wrap;overflow:visible}.trchips .trdel{border-color:transparent;background:none;color:var(--mut)}.trchips .trdel.arm{color:var(--bad,#d33);border-color:currentColor}
 .trchips .on{background:var(--acc);border-color:var(--acc);color:#fff}
 .scat{background:var(--card);border:1px solid var(--line);border-radius:16px;margin-bottom:10px;overflow:hidden}
 .schd{width:100%;display:flex;align-items:center;gap:10px;border:0;border-radius:0;background:none;min-height:58px;padding:0 14px;text-align:left}
@@ -441,7 +442,7 @@ function tradeTiles(sel){return `<div class="trgrid">${TRADES.map(t=>`<button cl
 function rStock(){
  if(!(S.trades||[]).length)return `<div class="trpick"><h2>What's your trade?</h2><p class="sub">Pick one or more. We'll set up stock categories to match, like cable and sockets for sparkies, or pipe and fittings for plumbers. You can change them any time.</p>${tradeTiles(V.pick)}<div class="acts" style="margin:14px 0 4px"><button class="pri" data-act="saveTrades" ${V.pick.length?'':'disabled'} style="width:100%">${V.pick.length?'Set up my stock':'Pick your trade above'}</button></div></div>`;
  const t=curTrade(),its=tItems(t),low=its.filter(s=>s.qty<=s.min).length;
- return `<div class="chips trchips">${S.trades.map(id=>{const r=TR(id);return `<button class="${id===t?'on':''}" data-act="trade" data-id="${id}">${r.e} ${esc(r.n)}</button>`}).join('')}<button data-act="editTrades">${S.trades.length>1?'Edit trades':'+ Add trade'}</button></div>
+ return `<div class="chips trchips">${S.trades.map(id=>{const r=TR(id);return `<button class="${id===t?'on':''}" data-act="trade" data-id="${id}">${r.e} ${esc(r.n)}</button>`}).join('')}<button data-act="editTrades">${S.trades.length>1?'Edit trades':'+ Add trade'}</button><button class="trdel" data-act="delTrade" data-id="${t}">Remove ${esc(TR(t).n)}</button></div>
  <div class="stats"><div class="stat ${low?'a':''}"><b>${low}</b><span>Running low</span></div><div class="stat"><b>${its.length}</b><span>Items tracked</span></div><div class="stat"><b>${its.reduce((a,s)=>a+(+s.qty||0),0)}</b><span>Units in van</span></div></div>
  <div class="acts" style="margin:0 0 14px"><button class="pri" data-act="copyOrder" ${low?'':'disabled'}>Copy order list (${low})</button><button data-act="newStock">+ Add item</button><button data-act="newCat">+ Category</button></div>
  <input class="search" id="sq" type="search" placeholder="Search stock" value="${esc(V.sq)}" aria-label="Search stock">
@@ -579,8 +580,10 @@ const A={
  inc:id=>{find('stock',id).qty++;save();render()},
  dec:id=>{const s=find('stock',id);s.qty=Math.max(0,s.qty-1);save();render()},
  trade:id=>{V.trade=id;V.sq='';render()},
- pickTrade:(id,el)=>{const sh=el.closest('#shBody');const l=sh?(S.trades=S.trades||[]):V.pick;const i=l.indexOf(id);if(i>=0){if(sh&&l.length===1){toast('Keep at least one trade');return}l.splice(i,1)}else{l.push(id);if(sh){V.trade=id;if(!S.tradeCats[id])S.tradeCats[id]=TR(id).c.slice()}}
+ pickTrade:(id,el)=>{const sh=el.closest('#shBody');const l=sh?(S.trades=S.trades||[]):V.pick;const i=l.indexOf(id);if(i>=0){l.splice(i,1)}else{l.push(id);if(sh){V.trade=id;if(!S.tradeCats[id])S.tradeCats[id]=TR(id).c.slice()}}
   el.classList.toggle('on',i<0);el.setAttribute('aria-pressed',i<0);if(sh){save();render()}else{const b=document.querySelector('[data-act=saveTrades]');if(b){b.disabled=!V.pick.length;b.textContent=V.pick.length?'Set up my stock':'Pick your trade above'}}},
+ delTrade:(id,el)=>{const n=tItems(id).length;if(el.dataset.arm!=='1'){el.dataset.arm='1';el.textContent='Tap again to remove';el.classList.add('arm');return}
+  S.trades=S.trades.filter(x=>x!==id);if(V.trade===id)V.trade=S.trades[0]||null;V.sopen=V.sopen.filter(k=>!k.startsWith(id+'|'));save();render();toast(TR(id).n+' removed'+(n?'. Add it back any time to get its items back.':''))},
  saveTrades:()=>{if(!V.pick.length)return;S.trades=V.pick.slice();S.tradeCats=S.tradeCats||{};S.trades.forEach(id=>{if(!S.tradeCats[id])S.tradeCats[id]=TR(id).c.slice()});V.trade=S.trades[0];V.pick=[];save();render();toast('Stock set up for '+S.trades.map(id=>TR(id).n).join(' and '))},
  editTrades:()=>openSheet('Your trades',`<p class="sub" style="margin:0 0 14px;font-size:15px">Tap to add or remove a trade. Each one gets its own stock categories. If you remove one, its items are kept and come back if you add it again.</p>${tradeTiles(S.trades)}<div class="acts" style="margin:16px 0 4px"><button class="pri" data-act="shClose" style="width:100%">Done</button></div>`,{save:false}),
  copyOrder:()=>{const l=tItems().filter(s=>s.qty<=s.min);copy('Order list\n'+l.map(s=>`- ${s.name}: have ${s.qty} ${s.unit}, reorder at ${s.min}`).join('\n'),'Order list copied')},
