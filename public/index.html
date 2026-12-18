@@ -53,9 +53,16 @@ h1{font-size:22px;font-weight:700;letter-spacing:-.01em}
 .hb{padding:0 12px;font-size:14px;display:flex;align-items:center;gap:6px}.hbi{padding:0;width:44px;justify-content:center}
 @media(max-width:460px){.brand>div:not(.logo){display:none}.brand{flex:none}.hd .hb{padding:0 11px}}
 @media(max-width:350px){.hd .hb{padding:0 8px;font-size:13px}.hd .hb svg{display:none}}
+html.big body{zoom:1.15}html.big .brand>div:not(.logo){display:none}html.big .hd .hb{padding:0 9px}@media(max-width:420px){html.big .hd .hb svg{display:none}}
 .cu{display:flex;gap:12px;align-items:center}.cu .av{flex:none;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-weight:800;background:color-mix(in srgb,var(--acc) 14%,var(--card));color:var(--acc)}
 .acts a.hrow{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);text-decoration:none;font-weight:600}
 button.card{font:inherit;color:inherit;border:1px solid var(--line)}button.card:not(.cu){display:block}
+.fld>span{display:block;font-size:15px;font-weight:600;margin-bottom:6px}
+.wzq{font-size:24px;margin:0 0 14px;letter-spacing:-.01em}
+.wzbtns{display:flex;gap:10px;margin-top:18px}.wzbtns button{min-height:54px;font-size:17px}.wzbtns .big1{flex:1}
+.wz2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+button.wzpre{display:flex!important;width:100%;justify-content:space-between;align-items:center;text-align:left;min-height:58px;font-size:16px}
+.wztot{display:flex;justify-content:space-between;align-items:baseline;padding:12px 2px;border-top:2px solid var(--line)}.wztot span{font-weight:700}.wztot b{font-size:28px}
 .rh{font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin:18px 0 8px}
 .cstats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}.cstats div{background:var(--bg);border-radius:12px;padding:10px}.cstats b{display:block;font-size:17px}.cstats span{font-size:12px;color:var(--mut)}
 </style>
@@ -324,26 +331,26 @@ const titles={quotes:'Quotes',invoices:'Invoices',jobs:'Jobs',diary:'Diary',stoc
 let tT,undoFn=null;function toast(m,undo){const t=$('#toast');undoFn=undo||null;t.innerHTML=esc(m)+(undo?'<button class="undo" data-act="undo">Undo</button>':'');t.hidden=false;clearTimeout(tT);tT=setTimeout(()=>{t.hidden=true;undoFn=null},undo?4500:2600)}
 const swW=(type,id,html)=>`<div class="swr" data-del="${type}|${id}"><button class="swdel" data-act="swDel" data-id="${type}|${id}" tabindex="-1">Delete</button>${html.replace('class="','class="sw ')}</div>`;
 
-function applyMode(){if(!S.modeSet){S.mode='light';S.modeSet=true}const m=S.mode||'light';if(m==='system')delete document.documentElement.dataset.mode;else document.documentElement.dataset.mode=m;}
+function applyMode(){if(!S.modeSet){S.mode='light';S.modeSet=true}document.documentElement.classList.toggle('big',!!S.big);const m=S.mode||'light';if(m==='system')delete document.documentElement.dataset.mode;else document.documentElement.dataset.mode=m;}
 
 const pillCls=s=>({Paid:'g',Done:'g',Accepted:'g','In progress':'a',Sent:'a',Overdue:'a',Booked:''}[s]||'');
 
 function banner(){return (!S.sample&&!(S.biz&&S.biz.name)&&!(S.docs||[]).length)?`<div class="note"><b>Add your business details.</b> Your name, contact details and bank details go on every quote and invoice.<div class="acts"><button class="pri" data-act="editBiz">Add details</button></div></div>`:S.sample?`<div class="note"><b>Sample data loaded.</b> These jobs, quotes and stock show how it works. Edit them, or clear them and start fresh.<div class="acts"><button class="pri" data-act="clearSample">Clear sample data</button><button data-act="keepSample">Keep for now</button></div></div>`:''}
 
 function rDocs(type){const inv=type==='invoice',W=inv?'Invoice':'Quote';
- const pre=S.presets.filter(p=>(p.type||'quote')===type).map(p=>swW('presets',p.id,`<div class="card"><div class="row"><div class="grow"><b>${esc(p.name)}</b><div class="sub">${p.lines.length} line${p.lines.length==1?'':'s'}${p.vat?' · +VAT':''}</div></div><div class="amt">${money(tot(p).t)}</div></div><div class="acts"><button class="pri" data-act="usePre" data-id="${p.id}">Use preset</button><button data-act="editPre" data-id="${p.id}">Edit</button></div></div>`)).join('')||empty(`No ${W.toLowerCase()} presets yet. Save the ones you use often.`);
+ const pre=S.presets.filter(p=>(p.type||'quote')===type).map(p=>swW('presets',p.id,`<div class="card"><div class="row"><div class="grow"><b>${esc(p.name)}</b><div class="sub">${p.lines.length} line${p.lines.length==1?'':'s'}${p.vat?' · +VAT':''}</div></div><div class="amt">${money(tot(p).t)}</div></div><div class="acts"><button class="pri" data-act="usePre" data-id="${p.id}">Use this</button><button data-act="editPre" data-id="${p.id}">Edit</button></div></div>`)).join('')||empty(`No saved jobs yet. Save jobs you do a lot, like "Box room skim", and quote them in one tap.`);
  const list=S.docs.filter(d=>d.type===type);
  const FL=inv?[['All',()=>true],['Overdue',isOver],['Unpaid',d=>d.status!=='Paid'],['Paid',d=>d.status==='Paid']]:[['All',()=>true],['Waiting',d=>d.status==='Draft'||d.status==='Sent'],['Accepted',d=>d.status==='Accepted']];
  const cur=inv?V.if:V.qf,fn=(FL.find(f=>f[0]===cur)||FL[0])[1];
  const chips=list.length?`<div class="chips" role="group" aria-label="Filter ${W.toLowerCase()}s">${FL.map(f=>`<button class="${cur===f[0]?'on':''}" data-act="docf" data-id="${type}|${f[0]}" aria-pressed="${cur===f[0]}">${f[0]} ${list.filter(f[1]).length}</button>`).join('')}</div>`:'';
  const shown=list.filter(fn);
- const docs=[...shown].sort((a,b)=>(b.date||'').localeCompare(a.date||'')).map(d=>swW('docs',d.id,`<div class="card tap" data-act="viewDoc" data-id="${d.id}"><div class="row"><div class="grow"><b>${esc(d.cust||'No customer')}</b><div class="sub">${fmtD(d.date)} · ${inv?'pay by':'valid until'} ${fmtD(d.due)}${inv?qbBadge(d):''}</div></div><div style="text-align:right"><div class="amt">${money(tot(d).t)}</div><span class="pill ${pillCls(stat(d))}">${esc(stat(d))}</span></div></div><div class="acts"><button class="pri" data-act="viewDoc" data-id="${d.id}">Preview &amp; email</button><button data-act="copyDoc" data-id="${d.id}">Copy</button>${inv?(d.status!=='Paid'?`<button data-act="markPaid" data-id="${d.id}">Mark paid</button>`:''):`<button data-act="toInv" data-id="${d.id}">Make invoice</button>`}</div></div>`)).join('')||empty(list.length?`No ${cur.toLowerCase()} ${W.toLowerCase()}s.`:`No ${W.toLowerCase()}s yet. Tap + New ${W.toLowerCase()}.`);
+ const docs=[...shown].sort((a,b)=>(b.date||'').localeCompare(a.date||'')).map(d=>swW('docs',d.id,`<div class="card tap" data-act="viewDoc" data-id="${d.id}"><div class="row"><div class="grow"><b>${esc(d.cust||'No customer')}</b><div class="sub">${fmtD(d.date)} · ${inv?'pay by':'valid until'} ${fmtD(d.due)}${inv?qbBadge(d):''}</div></div><div style="text-align:right"><div class="amt">${money(tot(d).t)}</div><span class="pill ${pillCls(stat(d))}">${esc(stat(d))}</span></div></div><div class="acts"><button class="pri" data-act="viewDoc" data-id="${d.id}">See &amp; send</button><button data-act="copyDoc" data-id="${d.id}">Copy text</button>${inv?(d.status!=='Paid'?`<button data-act="markPaid" data-id="${d.id}">I've been paid</button>`:''):`<button data-act="toInv" data-id="${d.id}">Make invoice</button>`}</div></div>`)).join('')||empty(list.length?`No ${cur.toLowerCase()} ${W.toLowerCase()}s.`:`No ${W.toLowerCase()}s yet. Tap + New ${W.toLowerCase()}.`);
  const sum=a=>a.reduce((x,d)=>x+tot(d).t,0),r=n=>money(n).replace(/\.\d\d$/,''),mon=today().slice(0,7);
  const stats=inv?[[r(sum(list.filter(d=>d.status!=='Paid'))),'Unpaid','a'],[list.filter(isOver).length,'Overdue',list.some(isOver)?'a':''],[r(sum(list.filter(d=>d.status==='Paid'&&(d.date||'').startsWith(mon)))),'Paid this month','']]
   :[[list.filter(d=>d.status==='Draft'||d.status==='Sent').length,'Waiting on customer',''],[list.filter(d=>d.status==='Accepted').length,'Accepted',''],[r(sum(list.filter(d=>d.status==='Draft'||d.status==='Sent'))),'Open quote value','a']];
  return `<div class="stats">${stats.map(x=>`<div class="stat ${x[2]}"><b>${x[0]}</b><span>${x[1]}</span></div>`).join('')}</div>
  <section><div class="sh"><h2>${W}s</h2><button class="ghost" data-act="newDoc">+ New ${W.toLowerCase()}</button></div>${chips}${docs}</section>
- <section><div class="sh"><h2>${W} presets</h2><button class="ghost" data-act="newPre">+ New preset</button></div>${pre}</section>`}
+ <section><div class="sh"><h2>Saved jobs</h2><button class="ghost" data-act="newPre">+ Save a job</button></div>${pre}</section>`}
 
 function jobCards(){const q=V.q.toLowerCase();
  const l=S.jobs.filter(j=>(V.jf==='All'||j.status===V.jf)&&(!q||[j.title,j.cust,j.addr,j.notes].join(' ').toLowerCase().includes(q))).sort((a,b)=>(a.status==='Done')-(b.status==='Done')||(a.date||'9').localeCompare(b.date||'9'));
@@ -471,7 +478,7 @@ function render(){
 /* forms */
 let spec=null,draft=null,delArm=0;
 const F={
- pre:[{k:'name',label:'Preset name'},{k:'type',label:'Type',type:'select',opts:[['quote','Quote'],['invoice','Invoice']]},{k:'vat',label:'Add VAT at 20%',type:'check'},{k:'lines',label:'Materials',type:'lines'}],
+ pre:[{k:'name',label:'Job name (e.g. Box room skim)'},{k:'type',label:'Type',type:'select',opts:[['quote','Quote'],['invoice','Invoice']]},{k:'vat',label:'Add VAT at 20%',type:'check'},{k:'lines',label:'Materials',type:'lines'}],
  doc:[{k:'type',label:'Type',type:'select',opts:[['quote','Quote'],['invoice','Invoice']]},{k:'cust',label:'Customer name'},{k:'email',label:'Customer email',type:'email'},{k:'addr',label:'Address',type:'textarea'},{k:'date',label:'Date',type:'date'},{k:'due',label:'Quote valid until, or invoice pay-by date',type:'date'},{k:'status',label:'Status',type:'select',opts:['Draft','Sent','Accepted','Declined','Paid'].map(s=>[s,s])},{k:'vat',label:'Add VAT at 20%',type:'check'},{k:'lines',label:'Materials',type:'lines'},{k:'notes',label:'Notes for customer',type:'textarea'}],
  job:[{k:'title',label:'Job title'},{k:'cust',label:'Customer name'},{k:'addr',label:'Address'},{k:'phone',label:'Phone',type:'tel'},{k:'date',label:'Start date',type:'date'},{k:'end',label:'End date (same as start if it is one day)',type:'date'},{k:'status',label:'Status',type:'select',opts:['Booked','In progress','Done'].map(s=>[s,s])},{k:'notes',label:'Notes',type:'textarea'},{k:'photos',label:'Photos',type:'photos'}],
  log:[{k:'text',label:'What got done',type:'textarea'},{k:'date',label:'Date',type:'date'}],
@@ -504,7 +511,7 @@ function setPage(id){
   <p class="sub" style="margin:22px 0 0;text-align:center"><a href="/terms" target="_blank" rel="noopener" style="color:inherit">Terms of Service</a> · <a href="/privacy" target="_blank" rel="noopener" style="color:inherit">Privacy Policy</a></p><div class="acts" style="margin:18px 0 4px"><button class="pri" data-act="shClose" style="width:100%">Done</button></div>`]}
  if(id==='account')return ['Account',acctHTML()];
  if(id==='quickbooks')return ['QuickBooks',qbHTML()];
- if(id==='appearance')return ['Appearance',`<p class="sub" style="margin:0 0 10px">Auto follows your phone's light or dark setting.</p><div class="chips">${[['system','Auto'],['light','Light'],['dark','Dark']].map(m=>`<button class="${(S.mode||'light')===m[0]?'on':''}" data-act="setMode" data-id="${m[0]}">${m[1]}</button>`).join('')}</div>`];
+ if(id==='appearance')return ['Appearance',`<p class="rh" style="margin-top:0">Text size</p><p class="sub" style="margin:0 0 10px">Large makes all the words and buttons bigger and easier to tap.</p><div class="chips">${[['0','Normal'],['1','Large']].map(m=>`<button class="${(S.big?'1':'0')===m[0]?'on':''}" data-act="setBig" data-id="${m[0]}" aria-pressed="${(S.big?'1':'0')===m[0]}">${m[1]}</button>`).join('')}</div><p class="rh">Light or dark</p><p class="sub" style="margin:0 0 10px">Auto follows your phone's light or dark setting.</p><div class="chips">${[['system','Auto'],['light','Light'],['dark','Dark']].map(m=>`<button class="${(S.mode||'light')===m[0]?'on':''}" data-act="setMode" data-id="${m[0]}">${m[1]}</button>`).join('')}</div>`];
  if(id==='backup')return ['Backup & data',`${syncHTML()}<h2 style="font-size:17px;margin:0 0 6px">Backup</h2><p class="sub" style="margin:0 0 10px">Your data backs up to your account automatically. You can also copy a backup to keep somewhere safe.</p>
  <div class="acts" style="margin:0 0 10px"><button class="pri" data-act="backup">Copy backup</button></div>
  <textarea id="rest" placeholder="Paste a backup here to restore it" aria-label="Paste backup"></textarea><div class="acts"><button data-act="restore">Restore backup</button></div>
@@ -540,9 +547,9 @@ const A={
  theme:()=>{S.modeSet=true;S.mode={system:'light',light:'dark',dark:'system'}[S.mode||'light'];applyMode();save();toast('Theme: '+({system:'Auto',light:'Light',dark:'Dark'})[S.mode])},
  clearSample:()=>{const m=S.mode;S={_sync:S._sync,mode:m,modeSet:true,sample:false,biz:S.biz,n:{q:1,i:1},presets:[],docs:[],jobs:[],diary:[],stock:[],trades:[],tradeCats:{},stockCats:DEF_CATS.slice()};save();render();toast('Cleared. Start adding your own.')},
  keepSample:()=>{S.sample=false;save();render()},
- newPre:()=>openForm({title:'New '+curType()+' preset',fields:F.pre,data:{name:'',type:curType(),vat:true,lines:[{d:'',q:1,p:0}]},onSave:o=>S.presets.push({id:uid(),...o})}),
- editPre:id=>{const p=find('presets',id);openForm({title:'Edit preset',fields:F.pre,data:p,onSave:o=>Object.assign(p,o),onDelete:()=>S.presets=S.presets.filter(x=>x!==p)})},
- usePre:id=>{const p=find('presets',id);docForm({...blankDoc(p.type),vat:p.vat,lines:clone(p.lines)},'New from: '+p.name)},
+ newPre:()=>openForm({title:'Save a job',fields:F.pre,data:{name:'',type:curType(),vat:true,lines:[{d:'',q:1,p:0}]},onSave:o=>S.presets.push({id:uid(),...o})}),
+ editPre:id=>{const p=find('presets',id);openForm({title:'Edit saved job',fields:F.pre,data:p,onSave:o=>Object.assign(p,o),onDelete:()=>S.presets=S.presets.filter(x=>x!==p)})},
+ usePre:id=>wzStart(curType(),id),
  viewDoc:id=>{spec=null;PV=id;openSheet('','',{save:false});drawPreview()},
  call:()=>{},
  printDoc:()=>{document.activeElement&&document.activeElement.blur&&document.activeElement.blur();setTimeout(()=>{try{window.print()}catch(e){toast('Printing is not available here')}},50)},
@@ -564,11 +571,21 @@ const A={
  editBiz:()=>openForm({title:'Business details',fields:F.biz,data:S.biz,onSave:o=>{S.biz=o;toast('Business details saved')}}),
  mon:n=>{const [y,m]=V.month.split('-').map(Number);const d=new Date(y,m-1+(+n),1);V.month=d.getFullYear()+'-'+pad(d.getMonth()+1);render()},
  goToday:()=>{V.day=today();V.month=V.day.slice(0,7);render()},
- newDoc:()=>docForm(blankDoc(curType()),'New '+curType()),
+ newDoc:()=>wzStart(curType()),
  editDoc:id=>{const d=find('docs',id);openForm({title:'Edit '+W(d).toLowerCase(),fields:F.doc,data:d,preview:id,onSave:o=>{Object.assign(d,o);V.tab=tabFor(d.type)},onDelete:()=>S.docs=S.docs.filter(x=>x!==d)})},
  copyDoc:id=>{const d=find('docs',id);copy(docText(d),'Copied. Paste it into a text or email.');if(d&&d.status==='Draft'){d.status='Sent';save();render()}},
  toInv:id=>{const d=find('docs',id);const n={...clone(d),id:uid(),type:'invoice',no:nextNo('invoice'),date:today(),due:addDays(today(),14),status:'Draft'};if(d.status!=='Paid')d.status='Accepted';S.docs.push(n);save();closeSheet();V.tab='invoices';render();scrollTo(0,0);A.viewDoc(n.id);toast('Invoice created from the quote')},
  jf:id=>{V.jf=id;render()},
+ wzNext:()=>{wzRead();const w=WZ;
+  if(w.step===1&&!w.cust){toast("Put the customer's name in first");$('#wzCust').focus();return}
+  if(w.step===2){w.pre=null;if(!num(w.mat)&&!num(w.lab)){toast('Put a price in for materials or labour');$('#wzMat').focus();return}}
+  w.step=w.pre&&w.step===1?3:w.step+1;wzShow()},
+ wzBack:()=>{wzRead();WZ.step=WZ.step===3&&WZ.pre?1:WZ.step-1;if(WZ.step===2)WZ.pre=null;wzShow()},
+ wzWho:id=>{const c=customers().find(x=>x.key===id);if(!c)return;wzRead();WZ.cust=c.name;WZ.addr=c.addr||WZ.addr;WZ.email=c.email||WZ.email;wzShow()},
+ wzPre:id=>{WZ.pre=id;const p=find('presets',id);if(p)WZ.vat=!!p.vat;WZ.step=3;wzShow()},
+ wzFull:()=>{wzRead();const w=WZ;const d=blankDoc(w.type);d.cust=w.cust;d.addr=w.addr;if(w.email)d.email=w.email;WZ=null;closeSheet();setTimeout(()=>docForm(d,'New '+w.type),200)},
+ wzSave:()=>{wzRead();const w=WZ,L=wzLines();if(!L.length){toast('Add a price first');return}
+  const d={...blankDoc(w.type),cust:w.cust,addr:w.addr,vat:w.vat,lines:L};if(w.email)d.email=w.email;d.no=nextNo(w.type);const id=uid();S.docs.push({id,...d});V.tab=tabFor(w.type);WZ=null;save();closeSheet();render();toast((w.type==='invoice'?'Invoice':'Quote')+' saved');A.viewDoc(id)},
  docf:id=>{const [t,f]=id.split('|');if(t==='invoice')V.if=f;else V.qf=f;render()},
  people:()=>{CUR=null;spec=null;PV=null;openSheet('Customers & search',`<input class="search" id="cq" type="search" placeholder="Search customers, addresses or items" value="${esc(V.cq)}" autocomplete="off" aria-label="Search customers, addresses or items"><div id="cres">${searchHTML(V.cq)}</div>`,{save:false})},
  cust:id=>{const c=customers().find(x=>x.key===id);if(!c)return;CUR=c.key;openSheet(c.name,custHTML(c),{save:false})},
@@ -620,6 +637,7 @@ const A={
  more:()=>A.setPg('main'),
  setPg:id=>{spec=null;SP=id;const pg=setPage(id);if(!pg)return;openSheet(pg[0],(id==='main'?'':'<button class="spback" data-act="setPg" data-id="main">‹ Settings</button>')+pg[1],{save:false})},
  setBiz:()=>{SP='main';A.editBiz()},
+ setBig:id=>{S.big=id==='1';applyMode();save();document.querySelectorAll('#shBody [data-act=setBig]').forEach(b=>{const on=b.dataset.id===id;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});toast(S.big?'Large text on':'Normal text')},
  setMode:id=>{S.mode=id;S.modeSet=true;applyMode();save();document.querySelectorAll('#shBody .chips button').forEach(b=>b.classList.toggle('on',b.dataset.id===id))},
  backup:()=>copy(JSON.stringify(S),'Backup copied'),
  restore:()=>{try{const o=JSON.parse($('#rest').value);if(!o||!Array.isArray(o.jobs)||!Array.isArray(o.stock))throw 0;o.jobs.forEach(j=>{j.photos=(Array.isArray(j.photos)?j.photos:[]).filter(x=>safeImg(x));j.log=Array.isArray(j.log)?j.log:[]});['docs','presets','diary','stock'].forEach(k=>{if(!Array.isArray(o[k]))o[k]=[]});o._sync=S._sync;S=o;S.n=S.n||{q:1,i:1};migrate();save();applyMode();closeSheet();V.job=null;render();toast('Backup restored')}catch(e){toast("That doesn't look like a VanPad backup")}},
@@ -640,7 +658,7 @@ let swp=null,openSw=null,eat=false;
 const setX=(el,x,anim)=>{el.classList.toggle('anim',!!anim);el.style.transform=x?`translateX(${x}px)`:''};
 function closeSw(w){if(!w)return;const el=w.querySelector('.sw');if(el)setX(el,0,true);setTimeout(()=>{if(openSw!==w)w.classList.remove('act')},300);if(openSw===w)openSw=null}
 function doDelete(key){const [t,id]=key.split('|'),a=ARR[t];if(!a)return;const i=S[a].findIndex(x=>x.id===id);if(i<0)return;const it=S[a].splice(i,1)[0];if(t==='jobs'&&V.job===id)V.job=null;save();render();
- const names={docs:it.type==='invoice'?'Invoice':'Quote',presets:'Preset',jobs:'Job',diary:'Diary entry',stock:'Stock item'};
+ const names={docs:it.type==='invoice'?'Invoice':'Quote',presets:'Saved job',jobs:'Job',diary:'Diary entry',stock:'Stock item'};
  toast(names[t]+' deleted',()=>{S[a].splice(i,0,it);save();render();toast('Restored')})}
 document.addEventListener('pointerdown',e=>{const el=e.target.closest('.sw');
  if(openSw&&!e.target.closest('.swdel')&&(!el||el.parentNode!==openSw)){closeSw(openSw);eat=true;return}
@@ -665,6 +683,7 @@ document.addEventListener('input',e=>{const t=e.target;
  if(t.id==='jq'){V.q=t.value;$('#jlist').innerHTML=jobCards()}
  else if(t.id==='sq'){V.sq=t.value;$('#slist').innerHTML=stockRows()}
  else if(t.id==='cq'){V.cq=t.value;$('#cres').innerHTML=searchHTML(V.cq)}
+ else if(t.id==='wzVat'&&WZ){WZ.vat=t.checked;$('#wzTot').textContent=money(tot({vat:WZ.vat,lines:wzLines()}).t)}
  else if(t.closest('#lines')||t.id==='f_vat')updTot()});
 document.addEventListener('change',async e=>{const t=e.target;if(t.id==='f_vat')updTot();if(t.id==='f_cat'){const w=$('#catNewW');w.hidden=t.value!=='__new';if(!w.hidden)$('#f_catnew').focus()}
  if(PV&&t.classList.contains('pdate'))applyEd(t);
@@ -674,8 +693,8 @@ document.addEventListener('change',async e=>{const t=e.target;if(t.id==='f_vat')
 const TOUR=[
  {e:'👋',t:'Welcome to VanPad',x:'This quick tour shows you around in about a minute. Tap Next to go through it, Back to go back, or Skip if you want to explore on your own.'},
  {tab:'quotes',sel:'nav [data-id=quotes]',t:'Quotes',x:'This is where your quotes live. You can see who\'s waiting on a quote and how much work is out there.'},
- {tab:'quotes',sel:'[data-act=newDoc]',t:'Make a quote',x:'Tap + New quote, add the customer and your materials and prices. VAT is just one tick.'},
- {tab:'quotes',sel:'[data-act=newPre]',t:'Save time with presets',x:'Do the same jobs a lot? Save them as presets, like "Consumer unit upgrade", and build a full quote with one tap.'},
+ {tab:'quotes',sel:'[data-act=newDoc]',t:'Make a quote',x:'Tap + New quote and it walks you through it step by step: who it\'s for, what the job is, and the price.'},
+ {tab:'quotes',sel:'[data-act=newPre]',t:'Saved jobs',x:'Do the same jobs a lot? Save them once, like "Consumer unit upgrade", and quote them in one tap next time.'},
  {tab:'invoices',sel:'nav [data-id=invoices]',t:'Invoices',x:'Turn an accepted quote into an invoice with Make invoice, or start a new one here. Your bank details go at the bottom so customers can pay you straight away.'},
  {tab:'invoices',sel:'#main .swr, #main [data-act=newDoc]',t:'Preview and send',x:'Tap Preview & email on any invoice to see exactly what your customer gets. Change anything you like, then send it with Gmail, WhatsApp, text or any app you use.'},
  {tab:'jobs',sel:'nav [data-id=jobs]',t:'Jobs',x:'For work that takes more than a day. Keep notes, photos and a daily log so you never forget what was done.'},
@@ -741,6 +760,40 @@ function custHTML(c){const tel=(c.phone||'').replace(/[^\d+]/g,'');
  ${c.diary.length?`<p class="rh">Diary</p>${c.diary.map(diaRow).join('')}`:''}
  <div class="acts" style="margin-top:14px"><button data-act="people">All customers</button></div>`}
 let CUR=null;
+/* ---------- Step-by-step new quote / invoice ---------- */
+let WZ=null;
+const num=v=>{const n=parseFloat(String(v||'').replace(/[£,\s]/g,''));return isFinite(n)?n:0};
+function wzStart(type,preId){const pre=preId?find('presets',preId):null;WZ={type:pre?(pre.type||type):type,step:1,cust:'',addr:'',email:'',pre:pre?pre.id:null,desc:'',mat:'',lab:'',vat:pre?!!pre.vat:!!(S.biz&&S.biz.vatno)};spec=null;PV=null;wzShow()}
+function wzLines(){if(WZ.pre){const p=find('presets',WZ.pre);if(p)return clone(p.lines)}const L=[],d=WZ.desc.trim();if(num(WZ.mat))L.push({d:d?d+': materials':'Materials',q:1,p:num(WZ.mat)});if(num(WZ.lab))L.push({d:d?d+': labour':'Labour',q:1,p:num(WZ.lab)});return L}
+function wzShow(){const w=WZ,Wd=w.type==='invoice'?'invoice':'quote',head=`<p class="rh" style="margin-top:0">Step ${w.step} of 3</p>`;let h='';
+ if(w.step===1){const cs=customers().slice(0,8);
+  h=`${head}<h3 class="wzq">Who's it for?</h3>
+  <label class="fld"><span>Customer's name</span><input id="wzCust" value="${esc(w.cust)}" autocomplete="off" placeholder="e.g. John Smith"></label>
+  ${cs.length?`<p class="sub" style="margin:-4px 0 8px">Or tap someone you've worked for before:</p><div class="chips" style="flex-wrap:wrap">${cs.map(c=>`<button data-act="wzWho" data-id="${esc(c.key)}">${esc(c.name)}</button>`).join('')}</div>`:''}
+  <label class="fld"><span>Their address</span><textarea id="wzAddr" rows="2" placeholder="Where the job is">${esc(w.addr)}</textarea></label>
+  <label class="fld"><span>Their email (optional)</span><input id="wzEmail" type="email" inputmode="email" value="${esc(w.email)}" placeholder="So you can email it to them"></label>
+  <div class="wzbtns"><button class="pri big1" data-act="wzNext">Next</button></div>
+  <p class="sub" style="text-align:center;margin:14px 0 0"><button class="ghost" data-act="wzFull">Use the full form instead</button></p>`}
+ else if(w.step===2){const ps=S.presets.filter(p=>(p.type||'quote')===w.type);
+  h=`${head}<h3 class="wzq">What's the job?</h3>
+  ${ps.length?`<p class="sub" style="margin:0 0 8px">Tap a saved job:</p>${ps.map(p=>`<button class="card tap wzpre" data-act="wzPre" data-id="${p.id}"><b>${esc(p.name)}</b><span class="amt">${money(tot(p).t)}</span></button>`).join('')}<p class="sub" style="margin:14px 0 8px">Or type it in:</p>`:''}
+  <label class="fld"><span>What are you doing?</span><input id="wzDesc" value="${esc(w.desc)}" placeholder="e.g. Fit 4 double sockets"></label>
+  <div class="wz2"><label class="fld"><span>Materials £</span><input id="wzMat" inputmode="decimal" value="${esc(w.mat)}" placeholder="0"></label><label class="fld"><span>Labour £</span><input id="wzLab" inputmode="decimal" value="${esc(w.lab)}" placeholder="0"></label></div>
+  <div class="wzbtns"><button data-act="wzBack">Back</button><button class="pri big1" data-act="wzNext">Next</button></div>`}
+ else{const L=wzLines(),d={vat:w.vat,lines:L},t=tot(d);
+  h=`${head}<h3 class="wzq">Check it over</h3>
+  <div class="card"><b>${esc(w.cust)}</b>${w.addr?`<div class="sub" style="white-space:pre-line">${esc(w.addr)}</div>`:''}
+  <div style="margin-top:10px">${L.map(l=>`<div class="row"><span class="grow">${esc(l.d)}${l.q>1?` × ${l.q}`:''}</span><span>${money(l.q*l.p)}</span></div>`).join('')}</div></div>
+  <label class="chk" style="margin:4px 0 10px"><input type="checkbox" id="wzVat"${w.vat?' checked':''}>Add VAT 20%</label>
+  <div class="wztot"><span>Total</span><b id="wzTot">${money(t.t)}</b></div>
+  <div class="wzbtns"><button data-act="wzBack">Back</button><button class="pri big1" data-act="wzSave">Save and send</button></div>
+  <p class="sub" style="text-align:center;margin:10px 0 0">Next you'll see exactly what they get, and can send it by email, WhatsApp or text.</p>`}
+ openSheet('New '+Wd,h,{save:false});const f=$('#shBody input');if(f&&w.step<3&&!f.value)setTimeout(()=>f.focus(),250)}
+function wzRead(){const v=id=>{const e=$('#'+id);return e?e.value:null};const w=WZ;
+ if(w.step===1){w.cust=v('wzCust').trim();w.addr=v('wzAddr').trim();w.email=v('wzEmail').trim()}
+ if(w.step===2){w.desc=v('wzDesc');w.mat=v('wzMat');w.lab=v('wzLab')}
+ if(w.step===3){const c=$('#wzVat');if(c)w.vat=c.checked}}
+
 /* ---- VanPad cloud sync (Supabase) ---- */
 const SB_URL='https://dzrzibxjeulpqebmioni.supabase.co',SB_KEY='sb_publishable_AWOVgk5p4XfNSUrJk07ocA_4R8KmYuA';
 const KINDS=['presets','docs','jobs','diary','stock'];
@@ -764,7 +817,7 @@ async function jobIn(d,local){const m=meta(),byHash={};(local&&local.photos||[])
   if(rev[path]&&byHash[rev[path]]){photos.push(byHash[rev[path]]);continue}
   try{const {data,error}=await sb.storage.from('photos').download(path);if(error)throw error;const url=await blobToData(data);if(safeImg(url)){m.ph[hsh(url)]=path;photos.push(url)}}catch(e){}}
  return {...d,photos,log:Array.isArray(d.log)?d.log:[]}}
-const settingsOf=()=>({biz:S.biz,n:S.n,mode:S.mode,modeSet:!!S.modeSet,stockCats:S.stockCats,trades:S.trades||[],tradeCats:S.tradeCats||{},qb:S.qb||null,tutDone:!!S.tutDone});
+const settingsOf=()=>({biz:S.biz,n:S.n,mode:S.mode,modeSet:!!S.modeSet,big:!!S.big,stockCats:S.stockCats,trades:S.trades||[],tradeCats:S.tradeCats||{},qb:S.qb||null,tutDone:!!S.tutDone});
 async function push(){const m=meta(),rows=[],cur={};
  for(const k of KINDS)for(const it of S[k]){if(!it||!it.id)continue;const key=k+'|'+it.id;const data=k==='jobs'?await jobOut(it):it;const h=hsh(canon(data));cur[key]=h;if(m.h[key]!==h)rows.push({kind:k,id:String(it.id),data,deleted:false})}
  const st=settingsOf(),sh=hsh(canon(st));cur['settings|main']=sh;if(m.h['settings|main']!==sh)rows.push({kind:'settings',id:'main',data:st,deleted:false});
@@ -775,7 +828,7 @@ async function pull(){const m=meta();let changed=false;
  for(;;){let q=sb.from('records').select('kind,id,data,deleted,updated_at').order('updated_at',{ascending:true}).limit(500);if(m.last)q=q.gt('updated_at',m.last);
   const {data,error}=await q;if(error)throw error;
   for(const r of data){m.last=r.updated_at;const key=r.kind+'|'+r.id;
-   if(r.kind==='settings'){if(!r.deleted&&r.data){if(r.data.biz)S.biz=r.data.biz;if(r.data.n)S.n={q:Math.max(S.n.q||1,r.data.n.q||1),i:Math.max(S.n.i||1,r.data.n.i||1)};if(r.data.mode&&r.data.modeSet)S.mode=r.data.mode;if(Array.isArray(r.data.stockCats))S.stockCats=r.data.stockCats;if(Array.isArray(r.data.trades)&&r.data.trades.length)S.trades=r.data.trades;if(r.data.tradeCats&&typeof r.data.tradeCats==='object')S.tradeCats=r.data.tradeCats;if(r.data.qb&&typeof r.data.qb==='object')S.qb=r.data.qb;if(r.data.tutDone)S.tutDone=true;changed=true}m.h[key]=hsh(canon(settingsOf()));continue}
+   if(r.kind==='settings'){if(!r.deleted&&r.data){if(r.data.biz)S.biz=r.data.biz;if(r.data.n)S.n={q:Math.max(S.n.q||1,r.data.n.q||1),i:Math.max(S.n.i||1,r.data.n.i||1)};if(r.data.mode&&r.data.modeSet)S.mode=r.data.mode;if(Array.isArray(r.data.stockCats))S.stockCats=r.data.stockCats;if(Array.isArray(r.data.trades)&&r.data.trades.length)S.trades=r.data.trades;if(r.data.tradeCats&&typeof r.data.tradeCats==='object')S.tradeCats=r.data.tradeCats;if(r.data.qb&&typeof r.data.qb==='object')S.qb=r.data.qb;if(typeof r.data.big==='boolean')S.big=r.data.big;if(r.data.tutDone)S.tutDone=true;changed=true}m.h[key]=hsh(canon(settingsOf()));continue}
    if(!KINDS.includes(r.kind))continue;const arr=S[r.kind],idx=arr.findIndex(x=>x.id===r.id);
    if(r.deleted){if(idx>=0){arr.splice(idx,1);changed=true}delete m.h[key];continue}
    if(m.h[key]===hsh(canon(r.data)))continue;
