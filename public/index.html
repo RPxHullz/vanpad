@@ -50,10 +50,16 @@ header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px so
 .logo{width:34px;height:34px;border-radius:9px;background:var(--acc);display:grid;place-items:center;color:#fff}
 .brand small{display:block;color:var(--mut);font-size:13px}
 h1{font-size:22px;font-weight:700;letter-spacing:-.01em}
-.hb{padding:0 12px;font-size:14px;display:flex;align-items:center;gap:6px}
+.hb{padding:0 12px;font-size:14px;display:flex;align-items:center;gap:6px}.hbi{padding:0;width:44px;justify-content:center}
+.cu{display:flex;gap:12px;align-items:center}.cu .av{flex:none;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-weight:800;background:color-mix(in srgb,var(--acc) 14%,var(--card));color:var(--acc)}
+.acts a.hrow{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);text-decoration:none;font-weight:600}
+button.card{font:inherit;color:inherit;border:1px solid var(--line)}button.card:not(.cu){display:block}
+.rh{font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin:18px 0 8px}
+.cstats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}.cstats div{background:var(--bg);border-radius:12px;padding:10px}.cstats b{display:block;font-size:17px}.cstats span{font-size:12px;color:var(--mut)}
 </style>
 <header><div class="hd">
   <div class="brand"><div class="logo"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M2 6.5A1.5 1.5 0 0 1 3.5 5h9A1.5 1.5 0 0 1 14 6.5V9h3.2a1.5 1.5 0 0 1 1.2.6l2.3 3.1c.2.3.3.6.3.9v2.9a1.5 1.5 0 0 1-1.5 1.5H19a2.5 2.5 0 0 1-5 0H9.5a2.5 2.5 0 0 1-5 0h-1A1.5 1.5 0 0 1 2 16.5zM15.5 10.5v3h4l-2.2-3z"/><circle cx="7" cy="18" r="1.6" fill="var(--acc)"/><circle cx="16.5" cy="18" r="1.6" fill="var(--acc)"/></svg></div><div><h1 id="hTitle">Quotes</h1><small>VanPad</small></div></div>
+  <button class="hb hbi" data-act="people" aria-label="Customers and search"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button>
   <button class="hb" data-act="help" aria-label="Help">Help</button>
   <button class="hb" data-act="more" aria-label="Settings">Settings</button>
 </div></header>
@@ -310,7 +316,7 @@ let afterSave=()=>{},acctHTML=()=>'',acctSum=()=>'',syncHTML=()=>'',qbSum=()=>''
 const saveLocal=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
 const save=()=>{try{localStorage.setItem(K,JSON.stringify(S));afterSave();return true}catch(e){toast('Could not save on this device. Storage may be full: remove some photos.');return false}};
 
-const V={tab:'quotes',job:null,day:today(),month:today().slice(0,7),q:'',jf:'All',sq:'',sopen:[],trade:null,pick:[]};
+const V={tab:'quotes',job:null,day:today(),month:today().slice(0,7),q:'',jf:'All',sq:'',sopen:[],trade:null,pick:[],if:'All',qf:'All',cq:''};
 const titles={quotes:'Quotes',invoices:'Invoices',jobs:'Jobs',diary:'Diary',stock:'Stock'};
 
 let tT,undoFn=null;function toast(m,undo){const t=$('#toast');undoFn=undo||null;t.innerHTML=esc(m)+(undo?'<button class="undo" data-act="undo">Undo</button>':'');t.hidden=false;clearTimeout(tT);tT=setTimeout(()=>{t.hidden=true;undoFn=null},undo?4500:2600)}
@@ -325,12 +331,16 @@ function banner(){return (!S.sample&&!(S.biz&&S.biz.name)&&!(S.docs||[]).length)
 function rDocs(type){const inv=type==='invoice',W=inv?'Invoice':'Quote';
  const pre=S.presets.filter(p=>(p.type||'quote')===type).map(p=>swW('presets',p.id,`<div class="card"><div class="row"><div class="grow"><b>${esc(p.name)}</b><div class="sub">${p.lines.length} line${p.lines.length==1?'':'s'}${p.vat?' · +VAT':''}</div></div><div class="amt">${money(tot(p).t)}</div></div><div class="acts"><button class="pri" data-act="usePre" data-id="${p.id}">Use preset</button><button data-act="editPre" data-id="${p.id}">Edit</button></div></div>`)).join('')||empty(`No ${W.toLowerCase()} presets yet. Save the ones you use often.`);
  const list=S.docs.filter(d=>d.type===type);
- const docs=[...list].sort((a,b)=>(b.date||'').localeCompare(a.date||'')).map(d=>swW('docs',d.id,`<div class="card tap" data-act="viewDoc" data-id="${d.id}"><div class="row"><div class="grow"><b>${esc(d.cust||'No customer')}</b><div class="sub">${fmtD(d.date)} · ${inv?'pay by':'valid until'} ${fmtD(d.due)}${inv?qbBadge(d):''}</div></div><div style="text-align:right"><div class="amt">${money(tot(d).t)}</div><span class="pill ${pillCls(stat(d))}">${esc(stat(d))}</span></div></div><div class="acts"><button class="pri" data-act="viewDoc" data-id="${d.id}">Preview &amp; email</button><button data-act="copyDoc" data-id="${d.id}">Copy</button>${inv?(d.status!=='Paid'?`<button data-act="markPaid" data-id="${d.id}">Mark paid</button>`:''):`<button data-act="toInv" data-id="${d.id}">Make invoice</button>`}</div></div>`)).join('')||empty(`No ${W.toLowerCase()}s yet. Tap + New ${W.toLowerCase()}.`);
+ const FL=inv?[['All',()=>true],['Overdue',isOver],['Unpaid',d=>d.status!=='Paid'],['Paid',d=>d.status==='Paid']]:[['All',()=>true],['Waiting',d=>d.status==='Draft'||d.status==='Sent'],['Accepted',d=>d.status==='Accepted']];
+ const cur=inv?V.if:V.qf,fn=(FL.find(f=>f[0]===cur)||FL[0])[1];
+ const chips=list.length?`<div class="chips" role="group" aria-label="Filter ${W.toLowerCase()}s">${FL.map(f=>`<button class="${cur===f[0]?'on':''}" data-act="docf" data-id="${type}|${f[0]}" aria-pressed="${cur===f[0]}">${f[0]} ${list.filter(f[1]).length}</button>`).join('')}</div>`:'';
+ const shown=list.filter(fn);
+ const docs=[...shown].sort((a,b)=>(b.date||'').localeCompare(a.date||'')).map(d=>swW('docs',d.id,`<div class="card tap" data-act="viewDoc" data-id="${d.id}"><div class="row"><div class="grow"><b>${esc(d.cust||'No customer')}</b><div class="sub">${fmtD(d.date)} · ${inv?'pay by':'valid until'} ${fmtD(d.due)}${inv?qbBadge(d):''}</div></div><div style="text-align:right"><div class="amt">${money(tot(d).t)}</div><span class="pill ${pillCls(stat(d))}">${esc(stat(d))}</span></div></div><div class="acts"><button class="pri" data-act="viewDoc" data-id="${d.id}">Preview &amp; email</button><button data-act="copyDoc" data-id="${d.id}">Copy</button>${inv?(d.status!=='Paid'?`<button data-act="markPaid" data-id="${d.id}">Mark paid</button>`:''):`<button data-act="toInv" data-id="${d.id}">Make invoice</button>`}</div></div>`)).join('')||empty(list.length?`No ${cur.toLowerCase()} ${W.toLowerCase()}s.`:`No ${W.toLowerCase()}s yet. Tap + New ${W.toLowerCase()}.`);
  const sum=a=>a.reduce((x,d)=>x+tot(d).t,0),r=n=>money(n).replace(/\.\d\d$/,''),mon=today().slice(0,7);
  const stats=inv?[[r(sum(list.filter(d=>d.status!=='Paid'))),'Unpaid','a'],[list.filter(isOver).length,'Overdue',list.some(isOver)?'a':''],[r(sum(list.filter(d=>d.status==='Paid'&&(d.date||'').startsWith(mon)))),'Paid this month','']]
   :[[list.filter(d=>d.status==='Draft'||d.status==='Sent').length,'Waiting on customer',''],[list.filter(d=>d.status==='Accepted').length,'Accepted',''],[r(sum(list.filter(d=>d.status==='Draft'||d.status==='Sent'))),'Open quote value','a']];
  return `<div class="stats">${stats.map(x=>`<div class="stat ${x[2]}"><b>${x[0]}</b><span>${x[1]}</span></div>`).join('')}</div>
- <section><div class="sh"><h2>${W}s</h2><button class="ghost" data-act="newDoc">+ New ${W.toLowerCase()}</button></div>${docs}</section>
+ <section><div class="sh"><h2>${W}s</h2><button class="ghost" data-act="newDoc">+ New ${W.toLowerCase()}</button></div>${chips}${docs}</section>
  <section><div class="sh"><h2>${W} presets</h2><button class="ghost" data-act="newPre">+ New preset</button></div>${pre}</section>`}
 
 function jobCards(){const q=V.q.toLowerCase();
@@ -557,6 +567,12 @@ const A={
  copyDoc:id=>{const d=find('docs',id);copy(docText(d),'Copied. Paste it into a text or email.');if(d&&d.status==='Draft'){d.status='Sent';save();render()}},
  toInv:id=>{const d=find('docs',id);const n={...clone(d),id:uid(),type:'invoice',no:nextNo('invoice'),date:today(),due:addDays(today(),14),status:'Draft'};if(d.status!=='Paid')d.status='Accepted';S.docs.push(n);save();closeSheet();V.tab='invoices';render();scrollTo(0,0);A.viewDoc(n.id);toast('Invoice created from the quote')},
  jf:id=>{V.jf=id;render()},
+ docf:id=>{const [t,f]=id.split('|');if(t==='invoice')V.if=f;else V.qf=f;render()},
+ people:()=>{CUR=null;spec=null;PV=null;openSheet('Customers & search',`<input class="search" id="cq" type="search" placeholder="Search customers, addresses or items" value="${esc(V.cq)}" autocomplete="off" aria-label="Search customers, addresses or items"><div id="cres">${searchHTML(V.cq)}</div>`,{save:false})},
+ cust:id=>{const c=customers().find(x=>x.key===id);if(!c)return;CUR=c.key;openSheet(c.name,custHTML(c),{save:false})},
+ custNew:t=>{const c=customers().find(x=>x.key===CUR);if(!c)return;const d=blankDoc(t);d.cust=c.name;d.addr=c.addr;if(c.email)d.email=c.email;closeSheet();setTimeout(()=>docForm(d,'New '+t+' for '+c.name),200)},
+ custJob:id=>{closeSheet();V.tab='jobs';V.job=id;render();scrollTo(0,0)},
+ custDay:id=>{closeSheet();V.tab='diary';V.day=id;V.month=id.slice(0,7);V.job=null;render();scrollTo(0,0)},
  newJob:()=>openForm({title:'New job',fields:F.job,data:{title:'',cust:'',addr:'',phone:'',date:today(),end:today(),status:'Booked',notes:'',photos:[]},onSave:o=>{const j={id:uid(),log:[],...fixJob(o)};S.jobs.push(j);V.job=j.id}}),
  openJob:id=>{V.job=id;render();scrollTo(0,0)},
  openJobT:id=>{V.tab='jobs';V.job=id;render();scrollTo(0,0)},
@@ -646,6 +662,7 @@ document.addEventListener('input',e=>{const t=e.target;
  if(/^em(To|Sub|Msg)$/.test(t.id)){updMail();if(t.id==='emTo'&&PV){find('docs',PV).email=t.value.trim();save()}return}
  if(t.id==='jq'){V.q=t.value;$('#jlist').innerHTML=jobCards()}
  else if(t.id==='sq'){V.sq=t.value;$('#slist').innerHTML=stockRows()}
+ else if(t.id==='cq'){V.cq=t.value;$('#cres').innerHTML=searchHTML(V.cq)}
  else if(t.closest('#lines')||t.id==='f_vat')updTot()});
 document.addEventListener('change',async e=>{const t=e.target;if(t.id==='f_vat')updTot();if(t.id==='f_cat'){const w=$('#catNewW');w.hidden=t.value!=='__new';if(!w.hidden)$('#f_catnew').focus()}
  if(PV&&t.classList.contains('pdate'))applyEd(t);
@@ -663,6 +680,7 @@ const TOUR=[
  {tab:'diary',sel:'nav [data-id=diary]',t:'Diary',x:'Book visits weeks or months ahead, with the customer\'s phone number and address ready to tap.'},
  {tab:'stock',sel:'nav [data-id=stock]',t:'Van stock',x:'Pick your trade and you get ready-made categories to match. Tap a category to open it, use + and − to count, and see what\'s running low.'},
  {tab:'quotes',sel:'header [data-act=more]',t:'Settings',x:'Start here: add your business name, phone and bank details. They go on every quote and invoice you send.'},
+ {tab:'quotes',sel:'header [data-act=people]',t:'Customers & search',x:'Tap the magnifying glass to find anything: a customer, an address or an item. Every customer gets their own page showing what they owe and their whole history.'},
  {tab:'quotes',sel:'header [data-act=help]',t:'Need a hand?',x:'Tap Help any time to call, text or email us. We\'ll talk you through it.'},
  {e:'✅',t:'You\'re all set',x:'That\'s everything. You can replay this tour from Help whenever you like.',last:true}
 ];
@@ -686,6 +704,41 @@ function drawTour(){const st=TOUR[TI];if(!st){endTour(true);return}
 const tourGo=a=>{if(a==='skip')endTour(false);else if(a==='back'){TI=Math.max(0,TI-1);drawTour()}else if(TOUR[TI].last)endTour(true);else{TI++;drawTour()}};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-tour]');if(!b)return;e.stopPropagation();e.preventDefault();if(typeof buzz==='function')buzz();tourGo(b.dataset.tour)},true);
 document.addEventListener('keydown',e=>{if(!document.getElementById('tour'))return;if(e.key==='Escape')tourGo('skip');else if(e.key==='ArrowRight')tourGo('next');else if(e.key==='ArrowLeft')tourGo('back')});
+
+/* ---------- Customers & search ---------- */
+const ckey=n=>(n||'').trim().toLowerCase().replace(/\s+/g,' ');
+function customers(){const m=new Map();const g=n=>{const k=ckey(n);if(!k)return null;if(!m.has(k))m.set(k,{key:k,name:n.trim(),addr:'',phone:'',email:'',docs:[],jobs:[],diary:[],last:''});return m.get(k)};
+ const up=(c,o,d)=>{if(!c)return;if(o.addr&&(!c.addr||(d||'')>=c.last))c.addr=o.addr;if(o.phone)c.phone=c.phone||o.phone;if(o.email)c.email=c.email||o.email;if((d||'')>c.last)c.last=d||''};
+ S.docs.forEach(d=>{const c=g(d.cust);if(c){c.docs.push(d);up(c,d,d.date)}});
+ S.jobs.forEach(j=>{const c=g(j.cust);if(c){c.jobs.push(j);up(c,j,j.date)}});
+ S.diary.forEach(e=>{const c=g(e.cust);if(c){c.diary.push(e);up(c,e,e.date)}});
+ return [...m.values()].map(c=>{const inv=c.docs.filter(d=>d.type==='invoice');c.owed=inv.filter(d=>d.status!=='Paid').reduce((a,d)=>a+tot(d).t,0);c.over=inv.filter(isOver).length;c.paid=inv.filter(d=>d.status==='Paid').reduce((a,d)=>a+tot(d).t,0);return c}).sort((a,b)=>(b.over-a.over)||(b.owed-a.owed)||b.last.localeCompare(a.last))}
+const ini=n=>(n||'?').trim().split(/\s+/).map(w=>w[0]).slice(0,2).join('').toUpperCase();
+function custRow(c){return `<button class="card tap cu" data-act="cust" data-id="${esc(c.key)}" style="width:100%;text-align:left"><span class="av" aria-hidden="true">${esc(ini(c.name))}</span><span class="grow"><b>${esc(c.name)}</b><span class="sub" style="display:block">${esc(c.addr||c.phone||'')}</span></span><span style="text-align:right">${c.owed?`<span class="amt" style="display:block">${money(c.owed)}</span><span class="pill ${c.over?'a':''}">${c.over?'Overdue':'Owes'}</span>`:`<span class="sub">${c.docs.length+c.jobs.length+c.diary.length} item${c.docs.length+c.jobs.length+c.diary.length===1?'':'s'}</span>`}</span></button>`}
+function searchHTML(q){q=(q||'').trim().toLowerCase();const cs=customers();
+ if(!q){return cs.length?`<p class="rh">Customers (${cs.length})</p>${cs.map(custRow).join('')}`:empty('No customers yet. They appear here automatically when you add a quote, invoice, job or diary entry.')}
+ const hit=(...a)=>a.join(' ').toLowerCase().includes(q);let h='';
+ const C=cs.filter(c=>hit(c.name,c.addr,c.phone,c.email));if(C.length)h+=`<p class="rh">Customers</p>${C.map(custRow).join('')}`;
+ const D=S.docs.filter(d=>hit(d.cust,d.addr,d.notes,(d.lines||[]).map(l=>l.d).join(' ')));if(D.length)h+=`<p class="rh">Quotes &amp; invoices</p>${D.map(docRow).join('')}`;
+ const J=S.jobs.filter(j=>hit(j.title,j.cust,j.addr,j.notes));if(J.length)h+=`<p class="rh">Jobs</p>${J.map(jobRow).join('')}`;
+ const E=S.diary.filter(e=>hit(e.title,e.cust,e.addr,e.note));if(E.length)h+=`<p class="rh">Diary</p>${E.map(diaRow).join('')}`;
+ const K=S.stock.filter(x=>hit(x.name,x.cat));if(K.length)h+=`<p class="rh">Stock</p>${K.map(x=>`<div class="card"><div class="row"><div class="grow"><b>${esc(x.name)}</b><div class="sub">${esc(catOf(x))}</div></div><div class="amt">${x.qty} ${esc(x.unit||'')}</div></div></div>`).join('')}`;
+ return h||empty('Nothing found for "'+esc(q)+'".')}
+const docRow=d=>`<button class="card tap" data-act="viewDoc" data-id="${d.id}" style="width:100%;text-align:left"><div class="row"><div class="grow"><b>${d.type==='invoice'?'Invoice':'Quote'} · ${esc(d.cust||'No customer')}</b><div class="sub">${fmtD(d.date)}</div></div><div style="text-align:right"><div class="amt">${money(tot(d).t)}</div><span class="pill ${pillCls(stat(d))}">${esc(stat(d))}</span></div></div></button>`;
+const jobRow=j=>`<button class="card tap" data-act="custJob" data-id="${j.id}" style="width:100%;text-align:left"><div class="row"><div class="grow"><b>${esc(j.title)}</b><div class="sub">${fmtD(j.date)}${j.addr?' · '+esc(j.addr):''}</div></div><span class="pill ${pillCls(j.status)}">${esc(j.status)}</span></div></button>`;
+const diaRow=e=>`<button class="card tap" data-act="custDay" data-id="${e.date}" style="width:100%;text-align:left"><div class="row"><div class="grow"><b>${esc(e.title||'Diary entry')}</b><div class="sub">${fmtD(e.date)}${e.time?' · '+esc(e.time):''}</div></div></div></button>`;
+function custHTML(c){const tel=(c.phone||'').replace(/[^\d+]/g,'');
+ const contact=[c.phone?`<a class="hrow" href="tel:${esc(tel)}">Call ${esc(c.phone)}</a>`:'',c.phone?`<a class="hrow" href="sms:${esc(tel)}">Text</a>`:'',c.email?`<a class="hrow" href="mailto:${esc(c.email)}">Email ${esc(c.email)}</a>`:'',c.addr?`<a class="hrow" href="https://maps.google.com/?q=${encodeURIComponent(c.addr)}" target="_blank" rel="noopener">Directions</a>`:''].filter(Boolean).join('');
+ const docs=[...c.docs].sort((a,b)=>(b.date||'').localeCompare(a.date||''));
+ return `<div class="cu" style="margin-bottom:6px"><span class="av" aria-hidden="true">${esc(ini(c.name))}</span><div><b style="font-size:19px">${esc(c.name)}</b>${c.addr?`<div class="sub" style="white-space:pre-line">${esc(c.addr)}</div>`:''}</div></div>
+ <div class="cstats"><div><b style="${c.over?'color:var(--acc)':''}">${money(c.owed)}</b><span>${c.over?c.over+' overdue':'Owed'}</span></div><div><b>${money(c.paid)}</b><span>Paid</span></div><div><b>${c.jobs.length}</b><span>Job${c.jobs.length===1?'':'s'}</span></div></div>
+ ${contact?`<div class="acts" style="flex-wrap:wrap">${contact}</div>`:''}
+ <div class="acts" style="margin-top:10px"><button class="pri" data-act="custNew" data-id="quote">New quote</button><button data-act="custNew" data-id="invoice">New invoice</button></div>
+ ${docs.length?`<p class="rh">Quotes &amp; invoices</p>${docs.map(docRow).join('')}`:''}
+ ${c.jobs.length?`<p class="rh">Jobs</p>${c.jobs.map(jobRow).join('')}`:''}
+ ${c.diary.length?`<p class="rh">Diary</p>${c.diary.map(diaRow).join('')}`:''}
+ <div class="acts" style="margin-top:14px"><button data-act="people">All customers</button></div>`}
+let CUR=null;
 /* ---- VanPad cloud sync (Supabase) ---- */
 const SB_URL='https://dzrzibxjeulpqebmioni.supabase.co',SB_KEY='sb_publishable_AWOVgk5p4XfNSUrJk07ocA_4R8KmYuA';
 const KINDS=['presets','docs','jobs','diary','stock'];
