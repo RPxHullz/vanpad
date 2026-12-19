@@ -44,6 +44,12 @@ nav button svg{transition:transform .16s cubic-bezier(.2,.9,.3,1.4)}nav button.p
 .duesec{margin-bottom:18px}.duec{border-left:4px solid var(--acc)}
 .qnew{display:inline-block;margin-top:6px;font-size:12px;font-weight:700;padding:3px 8px;border-radius:999px;background:var(--acc);color:#fff}.qnew.ok{background:#1d7a3d}
 .qthread{display:flex;flex-direction:column;gap:8px;margin:10px 0}.qmsg{padding:10px 12px;border-radius:14px;max-width:88%;white-space:pre-wrap;line-height:1.4}.qmsg small{display:block;font-size:12px;color:var(--mut);margin-bottom:3px;font-weight:600}.qmsg.c{background:var(--bg);align-self:flex-start}.qmsg.me{background:color-mix(in srgb,var(--acc) 14%,var(--card));align-self:flex-end}
+.newbig{width:100%;min-height:56px;font-size:18px;margin:2px 0 12px}.dsum{margin:0 0 12px;color:var(--mut);font-size:15px}.dsum b{color:var(--ink)}.dsum .ovr{color:#c0392b}.dsum .ghost{padding:0;min-height:0;font-size:15px}
+.dcard .row{align-items:center}.chev{font-size:24px;color:var(--mut);margin-left:6px}.prerow{margin-top:18px;width:100%;background:var(--card);border:1px solid var(--line);border-radius:16px}
+.sendbig{width:100%;min-height:58px;font-size:19px;margin:0 0 10px}.pv2{display:flex;gap:8px;margin-bottom:10px}.pv2 button{flex:1;min-height:50px}.pvchk{display:flex;gap:18px;flex-wrap:wrap;margin-bottom:4px}
+.sendl{display:flex;flex-direction:column;gap:10px;margin-bottom:16px}.sendb{display:flex;align-items:center;gap:14px;min-height:64px;padding:8px 14px;border:1px solid var(--line);border-radius:16px;background:var(--card);color:var(--ink);text-decoration:none;font:inherit;font-size:18px;text-align:left;width:100%}.sbi{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;color:#fff;font-weight:800;font-size:20px;flex:none}
+.sdet{border:1px solid var(--line);border-radius:14px;padding:4px 14px;margin-bottom:10px;background:var(--card)}.sdet summary{font-weight:600;padding:12px 0;cursor:pointer;list-style:none}.sdet summary::after{content:' ›';color:var(--mut)}.sdet[open] summary::after{content:' ˅'}.sdet[open]{padding-bottom:14px}
+.duerow{display:flex;align-items:center;gap:12px;width:100%;text-align:left;font:inherit;color:var(--ink);margin-bottom:14px;border-left:4px solid var(--acc)}
 </style>
 </head>
 <body>
@@ -74,7 +80,6 @@ button.wzpre{display:flex!important;width:100%;justify-content:space-between;ali
 <header><div class="hd">
   <div class="brand"><div class="logo"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M2 6.5A1.5 1.5 0 0 1 3.5 5h9A1.5 1.5 0 0 1 14 6.5V9h3.2a1.5 1.5 0 0 1 1.2.6l2.3 3.1c.2.3.3.6.3.9v2.9a1.5 1.5 0 0 1-1.5 1.5H19a2.5 2.5 0 0 1-5 0H9.5a2.5 2.5 0 0 1-5 0h-1A1.5 1.5 0 0 1 2 16.5zM15.5 10.5v3h4l-2.2-3z"/><circle cx="7" cy="18" r="1.6" fill="var(--acc)"/><circle cx="16.5" cy="18" r="1.6" fill="var(--acc)"/></svg></div><div><h1 id="hTitle">Quotes</h1><small>VanPad</small></div></div>
   <button class="hb" data-act="people" aria-label="Customers and search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>Customers</button>
-  <button class="hb" data-act="help" aria-label="Help">Help</button>
   <button class="hb" data-act="more" aria-label="Settings">Settings</button>
 </div></header>
 
@@ -353,20 +358,22 @@ const pillCls=s=>({Paid:'g',Done:'g',Accepted:'g','In progress':'a',Sent:'a',Ove
 
 function banner(){if(TEAM)return '';return (!S.sample&&!(S.biz&&S.biz.name)&&!(S.docs||[]).length)?`<div class="note"><b>Add your business details.</b> Your name, contact details and bank details go on every quote and invoice.<div class="acts"><button class="pri" data-act="editBiz">Add details</button></div></div>`:S.sample?`<div class="note"><b>Sample data loaded.</b> These jobs, quotes and stock show how it works. Edit them, or clear them and start fresh.<div class="acts"><button class="pri" data-act="clearSample">Clear sample data</button><button data-act="keepSample">Keep for now</button></div></div>`:''}
 
-function rDocs(type){const inv=type==='invoice',W=inv?'Invoice':'Quote';
- const pre=S.presets.filter(p=>(p.type||'quote')===type).map(p=>swW('presets',p.id,`<div class="card"><div class="row"><div class="grow"><b>${esc(p.name)}</b><div class="sub">${p.lines.length} line${p.lines.length==1?'':'s'}${p.vat?' · +VAT':''}</div></div><div class="amt">${money(tot(p).t)}</div></div><div class="acts"><button class="pri" data-act="usePre" data-id="${p.id}">Use this</button><button data-act="editPre" data-id="${p.id}">Edit</button></div></div>`)).join('')||empty(`No saved jobs yet. Save jobs you do a lot, like "Box room skim", and quote them in one tap.`);
- const list=S.docs.filter(d=>d.type===type);
+function rDocs(type){const inv=type==='invoice',W=inv?'Invoice':'Quote',w=W.toLowerCase();
+ const list=S.docs.filter(d=>d.type===type),npre=S.presets.filter(p=>(p.type||'quote')===type).length;
  const FL=inv?[['All',()=>true],['Overdue',isOver],['Unpaid',d=>d.status!=='Paid'],['Paid',d=>d.status==='Paid']]:[['All',()=>true],['Waiting',d=>d.status==='Draft'||d.status==='Sent'],['Accepted',d=>d.status==='Accepted']];
- const cur=inv?V.if:V.qf,fn=(FL.find(f=>f[0]===cur)||FL[0])[1];
- const chips=list.length?`<div class="chips" role="group" aria-label="Filter ${W.toLowerCase()}s">${FL.map(f=>`<button class="${cur===f[0]?'on':''}" data-act="docf" data-id="${type}|${f[0]}" aria-pressed="${cur===f[0]}">${f[0]} ${list.filter(f[1]).length}</button>`).join('')}</div>`:'';
+ const many=list.length>6,cur=many?(inv?V.if:V.qf):'All',fn=(FL.find(f=>f[0]===cur)||FL[0])[1];
+ const chips=many?`<div class="chips" role="group" aria-label="Filter ${w}s">${FL.map(f=>`<button class="${cur===f[0]?'on':''}" data-act="docf" data-id="${type}|${f[0]}" aria-pressed="${cur===f[0]}">${f[0]} ${list.filter(f[1]).length}</button>`).join('')}</div>`:'';
  const shown=list.filter(fn);
- const docs=[...shown].sort((a,b)=>(b.date||'').localeCompare(a.date||'')).map(d=>swW('docs',d.id,`<div class="card tap" data-act="viewDoc" data-id="${d.id}"><div class="row"><div class="grow"><b>${esc(d.cust||'No customer')}</b><div class="sub">${fmtD(d.date)} · ${inv?'pay by':'valid until'} ${fmtD(d.due)}${inv?qbBadge(d):''}</div></div><div style="text-align:right"><div class="amt">${money(tot(d).t)}</div><span class="pill ${pillCls(stat(d))}">${esc(stat(d))}</span>${inv?'':qBadge(d)}${inv&&d.status!=='Paid'&&paidAmt(d)>0?`<div class="sub">${money(bal(d))} left</div>`:''}</div></div>${inv&&d.reminded?`<div class="sub" style="margin-top:4px">Reminder sent ${fmtD(d.reminded)}</div>`:''}<div class="acts"><button class="pri" data-act="viewDoc" data-id="${d.id}">See &amp; send</button><button data-act="copyDoc" data-id="${d.id}">Copy text</button>${inv?(d.status!=='Paid'?`<button data-act="markPaid" data-id="${d.id}">I've been paid</button>${d.status!=='Draft'?`<button data-act="remind" data-id="${d.id}">Send reminder</button>`:''}`:''):`<button data-act="toInv" data-id="${d.id}">Make invoice</button>`}</div></div>`)).join('')||empty(list.length?`No ${cur.toLowerCase()} ${W.toLowerCase()}s.`:`No ${W.toLowerCase()}s yet. Tap + New ${W.toLowerCase()}.`);
- const sum=a=>a.reduce((x,d)=>x+tot(d).t,0),r=n=>money(n).replace(/\.\d\d$/,''),mon=today().slice(0,7);
- const stats=inv?[[r(list.reduce((a,d)=>a+bal(d),0)),'Unpaid','a'],[list.filter(isOver).length,'Overdue',list.some(isOver)?'a':''],[r(list.reduce((a,d)=>a+paidEvents(d).filter(e=>(e.date||'').startsWith(mon)).reduce((x,e)=>x+e.amt,0),0)),'Paid this month','']]
-  :[[list.filter(d=>d.status==='Draft'||d.status==='Sent').length,'Waiting on customer',''],[list.filter(d=>d.status==='Accepted').length,'Accepted',''],[r(sum(list.filter(d=>d.status==='Draft'||d.status==='Sent'))),'Open quote value','a']];
- return `${inv?'':qBanner()}<div class="stats">${stats.map(x=>`<div class="stat ${x[2]}"><b>${x[0]}</b><span>${x[1]}</span></div>`).join('')}</div>${inv&&list.length?'<button class="ghost" data-act="money" style="margin:-4px 0 14px;padding-left:0">See money summary ›</button>':''}
- <section><div class="sh"><h2>${W}s</h2><button class="ghost" data-act="newDoc">+ New ${W.toLowerCase()}</button></div>${chips}${docs}</section>
- <section><div class="sh"><h2>Saved jobs</h2><button class="ghost" data-act="newPre">+ Save a job</button></div>${pre}</section>`}
+ const docs=[...shown].sort((a,b)=>(b.date||'').localeCompare(a.date||'')).map(d=>swW('docs',d.id,`<div class="card tap dcard" data-act="viewDoc" data-id="${d.id}"><div class="row"><div class="grow"><b>${esc(d.cust||'No customer')}</b><div class="sub">${fmtD(d.date)}${inv&&d.status!=='Paid'?' · pay by '+fmtD(d.due):''}</div></div><div style="text-align:right"><div class="amt">${money(inv&&d.status!=='Paid'&&paidAmt(d)>0?bal(d):tot(d).t)}</div><span class="pill ${pillCls(stat(d))}">${esc(stat(d))}</span>${inv?'':qBadge(d)}</div><span class="chev" aria-hidden="true">›</span></div></div>`)).join('')||empty(list.length?`No ${cur.toLowerCase()} ${w}s.`:`No ${w}s yet.`);
+ const r=n=>money(n).replace(/\.\d\d$/,'');let sum='';
+ if(inv){const owed=list.reduce((a,d)=>a+bal(d),0),ov=list.filter(isOver).length;if(list.length)sum=`<p class="dsum">${owed>0?`<b>${r(owed)}</b> owed to you`:'Nothing owed to you'}${ov?` · <b class="ovr">${ov} overdue</b>`:''} · <button class="ghost" data-act="money">Money summary ›</button></p>`}
+ else{const wt=list.filter(d=>d.status==='Draft'||d.status==='Sent');if(list.length)sum=`<p class="dsum">${wt.length?`<b>${wt.length}</b> waiting for an answer, worth <b>${r(wt.reduce((a,d)=>a+tot(d).t,0))}</b>`:'No quotes waiting for an answer'}</p>`}
+ return `${inv?'':qBanner()}<button class="pri newbig" data-act="newDoc">+ New ${w}</button>${sum}${chips}${docs}
+ <button class="srowb prerow" data-act="presets" data-id="${type}"><span class="sic">⭐</span><span class="stx"><b>Saved jobs${npre?` (${npre})`:''}</b><small>${npre?`${W} the jobs you do a lot in one tap`:`Save jobs you do a lot, then ${w} them in one tap`}</small></span><span class="sch">›</span></button>`}
+function presetsHTML(type){const W=type==='invoice'?'Invoice':'Quote';
+ return `<p class="sub" style="margin:0 0 12px">Jobs you do a lot, like “Box room skim”. When you make a new ${W.toLowerCase()}, tap one and it's filled in for you.</p>
+ ${S.presets.filter(p=>(p.type||'quote')===type).map(p=>`<div class="card"><div class="row"><div class="grow"><b>${esc(p.name)}</b><div class="sub">${p.lines.length} line${p.lines.length==1?'':'s'}${p.vat?' · +VAT':''}</div></div><div class="amt">${money(tot(p).t)}</div></div><div class="acts"><button class="pri" data-act="usePre" data-id="${p.id}">Use this</button><button data-act="editPre" data-id="${p.id}">Change</button></div></div>`).join('')||empty('No saved jobs yet.')}
+ <button class="pri" data-act="newPre" style="width:100%;min-height:52px;margin-top:6px">+ Save a job</button>`}
 
 function jobCards(){const q=V.q.toLowerCase();
  const l=S.jobs.filter(j=>(V.jf==='All'||j.status===V.jf)&&(!q||[j.title,j.cust,j.addr,j.notes].join(' ').toLowerCase().includes(q))).sort((a,b)=>(a.status==='Done')-(b.status==='Done')||(a.date||'9').localeCompare(b.date||'9'));
@@ -409,7 +416,7 @@ function docHTML(d,ed){const b=S.biz||{},inv=d.type==='invoice',br=s=>esc(s).rep
  return `<div class="paper">
  <div class="p-top"><div>${safeImg(b.logo)?`<img class="p-logo" src="${safeImg(b.logo)}" alt="${esc(b.name||"Logo")}">`:""}<div class="p-bn">${E('b.name',b.name,'Business name')}</div><div class="p-sm">${ed?`${E('b.phone',b.phone,'Phone')} · ${E('b.email',b.email,'Email')}`:esc(contact.join(' · '))}</div></div><div class="p-r"><div class="p-ty">${inv?'Invoice':'Quote'}</div></div></div>
  <div class="p-2"><div><div class="p-l">${inv?'Bill to':'For'}</div><b>${E('cust',d.cust,'Customer name')}</b><br>${E('addr',d.addr,'Customer address')}</div><div><div class="p-l">Date</div>${D('date',d.date)}<div class="p-l" style="margin-top:6px">${inv?'Due':'Valid until'}</div>${D('due',d.due)}</div></div>
- <table class="p-t"><thead><tr><th>Item</th><th>Qty</th><th>Price</th><th>Total</th>${ed?'<th></th>':''}</tr></thead><tbody>${d.lines.map((l,i)=>`<tr><td>${E('l.'+i+'.d',l.d,'Item')}</td><td>${E('l.'+i+'.q',String(l.q))}</td><td>£${E('l.'+i+'.p',(+l.p||0).toFixed(2))}</td><td data-amt="${i}">${money(l.q*l.p)}</td>${ed?`<td><button class="pv-x" data-act="pvDel" data-id="${i}" aria-label="Remove line">×</button></td>`:''}</tr>`).join('')}</tbody></table>
+ <table class="p-t"><thead><tr><th>Item</th><th>Qty</th><th>Price</th><th>Total</th>${ed?'<th></th>':''}</tr></thead><tbody>${d.one?(()=>{const s0=d.lines.reduce((a,l)=>a+l.q*l.p,0);return `<tr><td>${E('oneDesc',d.oneDesc||'Labour and materials','What it\'s for')}</td><td>1</td><td>${money(s0)}</td><td>${money(s0)}</td>${ed?'<td></td>':''}</tr>`})():d.lines.map((l,i)=>`<tr><td>${E('l.'+i+'.d',l.d,'Item')}</td><td>${E('l.'+i+'.q',String(l.q))}</td><td>£${E('l.'+i+'.p',(+l.p||0).toFixed(2))}</td><td data-amt="${i}">${money(l.q*l.p)}</td>${ed?`<td><button class="pv-x" data-act="pvDel" data-id="${i}" aria-label="Remove line">×</button></td>`:''}</tr>`).join('')}</tbody></table>${d.one&&ed?`<p class="p-sm" style="margin:8px 0 0">Your customer sees one price. Only you see the breakdown: ${d.lines.map(l=>esc(l.d)+' '+money(l.q*l.p)).join(', ')}. To change it, untick “One price” above.</p>`:''}
  ${ed?'<button class="pv-add" data-act="pvAdd">+ Add materials</button>':''}
  <div class="p-tot" id="ptot">${totHTML(d)}</div>
  ${d.notes||ed?`<div class="p-n">${E('notes',d.notes,'Note (optional)')}</div>`:''}
@@ -424,26 +431,46 @@ const ref=d=>{const w=(d.cust||'').trim().split(/\s+/).filter(Boolean);return w.
 const emSub=d=>`${d.type==='invoice'?'Invoice':'Quote'} from ${S.biz.name||'us'}`;
 const emMsg=d=>{const inv=d.type==='invoice',t=tot(d);return `Hi ${first(d.cust)},\n\n${inv?`Here's your invoice for ${money(t.t)}, due by ${fmtL(d.due)}.`:`Here's your quote for ${money(t.t)}${d.vat?' (inc. VAT)':''}, valid until ${fmtL(d.due)}.`}\n\n${docText(d,1)}\n\n${inv?'':(d.qt?`See the full quote, accept it or ask a question here:\n${qUrl(d)}\n\n`:'Just reply to this email to go ahead.\n\n')}Thanks,\n${[S.biz.name,S.biz.phone].filter(Boolean).join('\n')}`};
 let PV=null;
-function drawPreview(){const d=find('docs',PV);if(!d)return;const body=$('#shBody'),sc=body.scrollTop;
+let PVmode='doc';
+function drawPreview(){const d=find('docs',PV);if(!d)return;PVmode='doc';const body=$('#shBody'),sc=body.scrollTop;const inv=d.type==='invoice',unpaid=inv&&d.status!=='Paid';
  $('#shTitle').textContent=W(d)+(d.cust?' · '+d.cust:'');
- body.innerHTML=`<p class="sub" style="margin:0">What your customer sees. Tap underlined text to change it.</p>
- <div class="acts"><button class="pri" data-act="printDoc">Save as PDF / print</button><label class="chk" style="margin:0"><input type="checkbox" id="pvVat"${d.vat?' checked':''}>Add VAT 20%</label>${d.status==='Draft'?`<button data-act="markSent" data-id="${d.id}">Mark as sent</button>`:''}${d.type==='invoice'&&d.status!=='Paid'?`<button data-act="markPaid" data-id="${d.id}">I've been paid</button><button data-act="payPart" data-id="${d.id}">Part payment</button>${d.status!=='Draft'?`<button data-act="remind" data-id="${d.id}">Send reminder</button>`:''}`:''}<button data-act="dupDoc" data-id="${d.id}">Copy for someone new</button>${d.type==='invoice'&&!TEAM?nextBtn('docs',d):''}${d.type==='quote'?`<button data-act="toInv" data-id="${d.id}">Make invoice</button>`:''}<button data-act="editDoc" data-id="${d.id}">Status, type or delete</button></div>
- ${d.type==='invoice'?qbDocHTML(d):''}${d.type==='quote'?qPanel(d):''}
+ body.innerHTML=`<button class="pri sendbig" data-act="sendDoc" data-id="${d.id}">${d.status==='Draft'?'Send':'Send again'}${d.cust?' to '+esc(first(d.cust)):''}</button>
+ <div class="pv2">${inv?(unpaid?`<button data-act="markPaid" data-id="${d.id}">✓ I've been paid</button>`:''):`<button data-act="toInv" data-id="${d.id}">Make invoice</button>`}<button data-act="pvMore" data-id="${d.id}">More…</button></div>
+ <div class="pvchk"><label class="chk" style="margin:0"><input type="checkbox" id="pvVat"${d.vat?' checked':''}>Add VAT 20%</label>${d.lines.length>1?`<label class="chk" style="margin:0"><input type="checkbox" id="pvOne"${d.one?' checked':''}>One price</label>`:''}</div>
+ ${d.type==='quote'?qPanel(d):''}
+ <p class="sub" style="margin:14px 0 0">This is what your customer sees. Tap any underlined bit to change it.</p>
  ${docHTML(d,1)}
- <div class="card" style="margin-top:16px"><h2 style="font-size:18px;margin-bottom:4px">The email</h2><p class="sub" style="margin:0 0 12px">What your customer receives in their inbox. Change anything before sending.</p>
- <label class="fld"><span class="lab">To</span><input id="emTo" type="email" value="${esc(d.email)}" placeholder="customer@email.com"></label>
- <label class="fld"><span class="lab">Subject</span><input id="emSub" value="${esc(emSub(d))}"></label>
- <label class="fld"><span class="lab">Message</span><textarea id="emMsg" style="min-height:300px">${esc(emMsg(d))}</textarea></label>
- <h3 style="font-size:16px;margin:16px 0 8px">Send it</h3>
- <button class="pri" data-act="shareEmail" style="width:100%;min-height:52px;font-size:17px">Choose an app to send it with</button>
- <p class="sub" style="margin:6px 0 12px">Opens your phone's list of apps, so you can pick Mail.com, Gmail, Outlook, WhatsApp or anything else.</p>
- <div class="mailapps"><a id="emGmail" class="btnlink" target="_blank" rel="noopener" data-act="sentVia">Gmail</a><a id="emOutlook" class="btnlink" target="_blank" rel="noopener" data-act="sentVia">Outlook</a><a id="emLink" class="btnlink" data-act="sentVia">Phone's mail app</a></div>
- <h3 style="font-size:16px;margin:18px 0 4px">Or copy and paste</h3>
- <p class="sub" style="margin:0 0 8px">Tap a button, then paste it into your email.</p>
- <div class="copy3"><button data-act="cpTo"><b>1</b>Copy email address</button><button data-act="cpSub"><b>2</b>Copy subject</button><button data-act="cpMsg"><b>3</b>Copy message</button></div></div>`;
- updMail();body.scrollTop=sc;if(d.type==='quote')qEnsure(d)}
+ `;
+ body.scrollTop=sc;if(d.type==='quote')qEnsure(d)}
 function autoSent(){const d=PV&&find('docs',PV);if(!d||d.status!=='Draft')return;d.status='Sent';save();render();const b=document.querySelector('#shBody [data-act=markSent]');if(b)b.remove()}
-function updMail(){const a=$('#emLink');if(!a)return;const to=$('#emTo').value.trim(),su=$('#emSub').value,bo=$('#emMsg').value,e=encodeURIComponent;
+function drawSend(){const d=find('docs',PV);if(!d)return;PVmode='send';const c=customers().find(x=>x.key===ckey(d.cust))||{};const wd=W(d).toLowerCase();
+ openSheet(`Send to ${d.cust||'your customer'}`,`<button class="spback" data-act="viewDoc" data-id="${d.id}">‹ Back to the ${wd}</button>
+ <p style="margin:0 0 14px;font-size:17px">Pick how to send it. The message is written for you${d.type==='quote'&&d.qt?', with a link so they can accept it':''}.</p>
+ <div class="sendl"><a id="sdWa" class="sendb" target="_blank" rel="noopener" data-act="sentVia"><span class="sbi" style="background:#25d366">💬</span><span><b>WhatsApp</b></span></a>
+ <a id="sdSms" class="sendb" data-act="sentVia"><span class="sbi" style="background:#34a853">✉︎</span><span><b>Text message</b></span></a>
+ <button class="sendb" data-act="shareEmail"><span class="sbi" style="background:#2f7cf6">@</span><span><b>Email or another app</b></span></button></div>
+ <details class="sdet"><summary>See or change the message</summary>
+ <label class="fld"><span class="lab">Their mobile</span><input id="sdPhone" type="tel" inputmode="tel" value="${esc(c.phone||'')}" placeholder="For WhatsApp or text (optional)"></label>
+ <label class="fld"><span class="lab">Their email</span><input id="emTo" type="email" value="${esc(d.email||'')}" placeholder="customer@email.com"></label>
+ <label class="fld"><span class="lab">Subject</span><input id="emSub" value="${esc(emSub(d))}"></label>
+ <label class="fld"><span class="lab">Message</span><textarea id="emMsg" style="min-height:260px">${esc(emMsg(d))}</textarea></label></details>
+ <details class="sdet"><summary>Other ways to send</summary>
+ <div class="mailapps"><a id="emGmail" class="btnlink" target="_blank" rel="noopener" data-act="sentVia">Gmail</a><a id="emOutlook" class="btnlink" target="_blank" rel="noopener" data-act="sentVia">Outlook</a><a id="emLink" class="btnlink" data-act="sentVia">Phone's mail app</a></div>
+ <p class="sub" style="margin:12px 0 8px">Or copy and paste it:</p>
+ <div class="copy3"><button data-act="cpTo"><b>1</b>Copy email address</button><button data-act="cpSub"><b>2</b>Copy subject</button><button data-act="cpMsg"><b>3</b>Copy message</button></div></details>`,{save:false});updMail()}
+function drawMore(){const d=find('docs',PV);if(!d)return;PVmode='more';const inv=d.type==='invoice',unpaid=inv&&d.status!=='Paid',wd=W(d).toLowerCase();
+ const row=(act,ic,t,sub)=>`<button class="srowb" data-act="${act}" data-id="${d.id}"><span class="sic">${ic}</span><span class="stx"><b>${t}</b>${sub?`<small>${sub}</small>`:''}</span><span class="sch">›</span></button>`;
+ openSheet('More',`<button class="spback" data-act="viewDoc" data-id="${d.id}">‹ Back to the ${wd}</button><div class="slist">
+ ${unpaid?row('payPart','💷','Part payment','They\'ve paid some of it, or a deposit'):''}
+ ${unpaid&&d.status!=='Draft'?row('remind','🔔','Chase payment','Send a friendly reminder'):''}
+ ${d.status==='Draft'?row('markSent','📤','Mark as sent','If you sent it another way'):''}
+ ${inv&&!TEAM?row('nextSet" data-id="docs|'+d.id+'" data-x="','🔁','Remind me to come back',d.next&&!d.next.done?'Due again '+fmtD(d.next.date):'For yearly services and checks'):''}
+ ${row('dupDoc','📄','Copy for someone new','Same '+wd+', different customer')}
+ ${row('printDoc','🖨️','Save as PDF or print','')}${row('copyDoc','📋','Copy the text','To paste into a message')}
+ ${row('editDoc','✏️','Change status, type or delete','')}</div>
+ ${inv?qbDocHTML(d):''}`,{save:false})}
+function updMail(){const sw=$('#sdWa'),ss=$('#sdSms');if(sw){const ph=($('#sdPhone')||{}).value||'',bo=$('#emMsg').value,e=encodeURIComponent,n=ph.replace(/[^\d+]/g,''),intl=n.startsWith('+')?n.slice(1):n.startsWith('0')?'44'+n.slice(1):n;sw.href=`https://wa.me/${intl}?text=${e(bo)}`;ss.href=`sms:${n}${/iPhone|iPad/.test(navigator.userAgent)?'&':'?'}body=${e(bo)}`}
+ const a=$('#emLink');if(!a)return;const to=$('#emTo').value.trim(),su=$('#emSub').value,bo=$('#emMsg').value,e=encodeURIComponent;
  a.href=`mailto:${e(to)}?subject=${e(su)}&body=${e(bo)}`;
  $('#emGmail').href=`https://mail.google.com/mail/?view=cm&fs=1&to=${e(to)}&su=${e(su)}&body=${e(bo)}`;
  $('#emOutlook').href=`https://outlook.live.com/mail/0/deeplink/compose?to=${e(to)}&subject=${e(su)}&body=${e(bo)}`}
@@ -526,7 +553,7 @@ const sRow=(id,ic,t,sub)=>`<button class="srowb" data-act="${id==='biz'?'setBiz'
 function setPage(id){
  const modeName={system:'Auto',light:'Light',dark:'Dark'}[S.mode||'light'];
  if(id==='main'){const acc=acctHTML(),qb=qbHTML();
-  return ['Settings',`<div class="slist">${acc?sRow('account','👤','Account',acctSum()):''}${teamSum()?sRow('team','👷',TEAM?'Your team':'Your workers',teamSum()):''}${TEAM?'':sRow('biz','🏷️','Business details',(S.biz&&S.biz.name)||'Add your name, phone and bank details')+sRow('logo','🖼️','Your logo',S.biz&&safeImg(S.biz.logo)?'On your quotes and invoices':'Add your logo')}${qb&&!TEAM?sRow('quickbooks','📗','QuickBooks',qbSum()):''}${sRow('appearance','🌓','Appearance',modeName)}${TEAM?'':sRow('backup','☁️','Backup & data','')}</div>
+  return ['Settings',`<div class="slist"><button class="srowb" data-act="help"><span class="sic">🙋</span><span class="stx"><b>Help</b><small>Call, text or email us, or see the tour again</small></span><span class="sch">›</span></button>${acc?sRow('account','👤','Account',acctSum()):''}${teamSum()?sRow('team','👷',TEAM?'Your team':'Your workers',teamSum()):''}${TEAM?'':sRow('biz','🏷️','Business details',(S.biz&&S.biz.name)||'Add your name, phone and bank details')+sRow('logo','🖼️','Your logo',S.biz&&safeImg(S.biz.logo)?'On your quotes and invoices':'Add your logo')}${qb&&!TEAM?sRow('quickbooks','📗','QuickBooks',qbSum()):''}${sRow('appearance','🌓','Appearance',modeName)}${TEAM?'':sRow('backup','☁️','Backup & data','')}</div>
   <p class="sub" style="margin:22px 0 0;text-align:center"><a href="/terms" target="_blank" rel="noopener" style="color:inherit">Terms of Service</a> · <a href="/privacy" target="_blank" rel="noopener" style="color:inherit">Privacy Policy</a></p><div class="acts" style="margin:18px 0 4px"><button class="pri" data-act="shClose" style="width:100%">Done</button></div>`]}
  if(id==='account')return ['Account',acctHTML()];
  if(id==='quickbooks')return ['QuickBooks',qbHTML()];
@@ -555,7 +582,7 @@ const blankDoc=(type='quote')=>({type,cust:'',addr:'',date:today(),due:addDays(t
 
 function docText(d,inEmail){const b=S.biz||{},t=tot(d),inv=d.type==='invoice';
  const L=inEmail?[]:[`${inv?'Invoice':'Quote'} from ${b.name||''}`,`${inv?'Due':'Valid until'} ${fmtL(d.due)}`,''];
- L.push(...d.lines.map(l=>`• ${l.d}${l.q!=1?` ×${l.q}`:''}: ${money(l.q*l.p)}`));
+ if(d.one)L.push(`• ${d.oneDesc||'Labour and materials'}: ${money(d.lines.reduce((a,l)=>a+l.q*l.p,0))}`);else L.push(...d.lines.map(l=>`• ${l.d}${l.q!=1?` ×${l.q}`:''}: ${money(l.q*l.p)}`));
  if(d.vat)L.push(`Subtotal: ${money(t.s)}`,`VAT 20%: ${money(t.v)}`);L.push(`Total: ${money(t.t)}`);if(inv&&paidAmt(d)>0&&d.status!=='Paid')L.push(`Paid so far: ${money(paidAmt(d))}`,`Left to pay: ${money(bal(d))}`);
  if(d.notes)L.push('',d.notes);
  if(!inv&&d.qt&&!inEmail)L.push('','Accept it or ask a question here:',qUrl(d));
@@ -576,8 +603,11 @@ const A={
  editPre:id=>{const p=find('presets',id);openForm({title:'Edit saved job',fields:F.pre,data:p,onSave:o=>Object.assign(p,o),onDelete:()=>S.presets=S.presets.filter(x=>x!==p)})},
  usePre:id=>wzStart(curType(),id),
  viewDoc:id=>{spec=null;PV=id;openSheet('','',{save:false});drawPreview()},
+ sendDoc:id=>{PV=id;drawSend()},
+ pvMore:id=>{PV=id;drawMore()},
+ presets:t=>{PV=null;spec=null;V.preT=t;openSheet('Saved jobs',presetsHTML(t),{save:false})},
  call:()=>{},
- printDoc:()=>{document.activeElement&&document.activeElement.blur&&document.activeElement.blur();setTimeout(()=>{try{window.print()}catch(e){toast('Printing is not available here')}},50)},
+ printDoc:id=>{if(id&&PVmode!=='doc')A.viewDoc(id);document.activeElement&&document.activeElement.blur&&document.activeElement.blur();setTimeout(()=>{try{window.print()}catch(e){toast('Printing is not available here')}},50)},
  diaryToJob:()=>{const e=find('diary',spec.eid);if(!e)return;const o=collect();const j={id:uid(),title:o.title||'New job',cust:o.cust,addr:o.addr,phone:o.phone,date:o.date||today(),end:o.date||today(),status:'Booked',notes:o.note,photos:[],log:[],who:o.who||e.who||[]};S.jobs.push(j);S.diary=S.diary.filter(x=>x!==e);save();closeSheet();V.tab='jobs';V.job=j.id;render();scrollTo(0,0);A.editJob(j.id);toast('Turned into a job. Set the end date if it runs over several days.')},
  jobLog:id=>{const j=find('jobs',id);openForm({title:'Add update',fields:F.log,data:{text:'',date:today()},onSave:o=>{j.log.push(o)}})},
  editLog:v=>{const [id,i]=v.split('|'),j=find('jobs',id),l=j.log[+i];openForm({title:'Edit update',fields:F.log,data:l,onSave:o=>Object.assign(l,o),onDelete:()=>j.log.splice(+i,1)})},
@@ -610,7 +640,7 @@ const A={
  wzPre:id=>{WZ.pre=id;const p=find('presets',id);if(p)WZ.vat=!!p.vat;WZ.step=3;wzShow()},
  wzFull:()=>{wzRead();const w=WZ;const d=blankDoc(w.type);d.cust=w.cust;d.addr=w.addr;if(w.email)d.email=w.email;WZ=null;closeSheet();setTimeout(()=>docForm(d,'New '+w.type),200)},
  wzSave:()=>{wzRead();const w=WZ,L=wzLines();if(!L.length){toast('Add a price first');return}
-  const d={...blankDoc(w.type),cust:w.cust,addr:w.addr,vat:w.vat,lines:L};if(w.email)d.email=w.email;d.no=nextNo(w.type);const id=uid();S.docs.push({id,...d});V.tab=tabFor(w.type);WZ=null;save();closeSheet();render();toast((w.type==='invoice'?'Invoice':'Quote')+' saved');A.viewDoc(id)},
+  const one=!!($('#wzOne')&&$('#wzOne').checked)&&L.length>1;const pn=w.pre&&find('presets',w.pre);const d={...blankDoc(w.type),cust:w.cust,addr:w.addr,vat:w.vat,lines:L};if(one){d.one=true;d.oneDesc=(w.desc.trim()||(pn&&pn.name)||'Work')+': labour and materials'}if(w.email)d.email=w.email;d.no=nextNo(w.type);const id=uid();S.docs.push({id,...d});V.tab=tabFor(w.type);WZ=null;save();closeSheet();render();toast((w.type==='invoice'?'Invoice':'Quote')+' saved');A.viewDoc(id)},
  delLogo:()=>{delete S.biz.logo;save();A.setPg('logo');toast('Logo removed')},
  remind:id=>{const d=find('docs',id);if(!d)return;PV=null;spec=null;const c=customers().find(x=>x.key===ckey(d.cust))||{};RM={id,phone:c.phone||'',email:d.email||c.email||''};
   openSheet('Send a reminder',`<p class="sub" style="margin:0 0 10px">A friendly nudge, already written. Change anything you like, then pick how to send it.</p>
@@ -746,7 +776,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('#viewer').hi
 document.addEventListener('focusout',e=>{const t=e.target;if(PV&&t.classList&&t.classList.contains('ed'))applyEd(t)});
 document.addEventListener('keydown',e=>{const t=e.target;if(e.key==='Enter'&&t.classList&&t.classList.contains('ed')&&!/addr|pay|terms|notes/.test(t.dataset.f)){e.preventDefault();t.blur()}});
 document.addEventListener('input',e=>{const t=e.target;
- if(/^em(To|Sub|Msg)$/.test(t.id)){updMail();if(t.id==='emTo'&&PV){find('docs',PV).email=t.value.trim();save()}return}
+ if(/^(em(To|Sub|Msg)|sdPhone)$/.test(t.id)){updMail();if(t.id==='emTo'&&PV){find('docs',PV).email=t.value.trim();save()}return}
  if(t.id==='jq'){V.q=t.value;$('#jlist').innerHTML=jobCards()}
  else if(t.id==='sq'){V.sq=t.value;$('#slist').innerHTML=stockRows()}
  else if(t.id==='cq'){V.cq=t.value;$('#cres').innerHTML=searchHTML(V.cq)}
@@ -755,29 +785,28 @@ document.addEventListener('input',e=>{const t=e.target;
  else if(t.closest('#lines')||t.id==='f_vat')updTot()});
 document.addEventListener('change',async e=>{const t=e.target;if(t.id==='f_vat')updTot();if(t.id==='f_cat'){const w=$('#catNewW');w.hidden=t.value!=='__new';if(!w.hidden)$('#f_catnew').focus()}
  if(PV&&t.classList.contains('pdate'))applyEd(t);
- if(PV&&t.id==='pvVat'){find('docs',PV).vat=t.checked;save();drawPreview();render()}if(t.id==='logoIn'&&t.files.length){const u=await shrinkLogo(t.files[0]);if(u&&safeImg(u)){S.biz.logo=u;save();A.setPg('logo');toast('Logo added')}else toast("Couldn't read that picture. Try a PNG or JPG.");t.value=''}
+ if(PV&&t.id==='pvVat'){find('docs',PV).vat=t.checked;save();drawPreview();render()}if(PV&&t.id==='pvOne'){const d=find('docs',PV);d.one=t.checked;if(d.one&&!d.oneDesc)d.oneDesc='Labour and materials';save();drawPreview();render()}if(t.id==='logoIn'&&t.files.length){const u=await shrinkLogo(t.files[0]);if(u&&safeImg(u)){S.biz.logo=u;save();A.setPg('logo');toast('Logo added')}else toast("Couldn't read that picture. Try a PNG or JPG.");t.value=''}
  if(t.id==='phIn'&&t.files.length){toast('Adding photos…');for(const f of t.files){const d=await shrink(f);if(d)draft.photos.push(d)}t.value='';$('#phs').innerHTML=photosHTML()}});
 
 /* ---------- Guided tour ---------- */
 const TOUR=[
  {e:'👋',t:'Welcome to VanPad',x:'This quick tour shows you around in about a minute. Tap Next to go through it, Back to go back, or Skip if you want to explore on your own.'},
- {tab:'quotes',sel:'nav [data-id=quotes]',t:'Quotes',x:'This is where your quotes live. You can see who\'s waiting on a quote and how much work is out there.'},
+ {tab:'quotes',sel:'nav [data-id=quotes]',t:'Quotes',x:'This is where your quotes live. Tap any quote to see it and send it.'},
  {tab:'quotes',sel:'[data-act=newDoc]',t:'Make a quote',x:'Tap + New quote and it walks you through it step by step: who it\'s for, what the job is, and the price.'},
- {tab:'quotes',sel:'[data-act=newPre]',t:'Saved jobs',x:'Do the same jobs a lot? Save them once, like "Consumer unit upgrade", and quote them in one tap next time.'},
+ {tab:'quotes',sel:'[data-act=presets]',t:'Saved jobs',x:'Do the same jobs a lot? Save them once, like "Consumer unit upgrade", and quote them in one tap next time.'},
  {tab:'invoices',sel:'nav [data-id=invoices]',t:'Invoices',x:'Turn an accepted quote into an invoice with Make invoice, or start a new one here. Your bank details go at the bottom so customers can pay you straight away.'},
- {tab:'invoices',sel:'#main .swr, #main [data-act=newDoc]',t:'Preview and send',x:'Tap Preview & email on any invoice to see exactly what your customer gets. Change anything you like, then send it with Gmail, WhatsApp, text or any app you use.'},
+ {tab:'invoices',sel:'#main .swr, #main [data-act=newDoc]',t:'See it and send it',x:'Tap any invoice to see exactly what your customer gets. Then tap Send and pick WhatsApp, text or email.'},
  {tab:'jobs',sel:'nav [data-id=jobs]',t:'Jobs',x:'For work that takes more than a day. Keep notes, photos and a daily log so you never forget what was done.'},
  {tab:'diary',sel:'nav [data-id=diary]',t:'Diary',x:'Book visits weeks or months ahead, with the customer\'s phone number and address ready to tap.'},
  {tab:'stock',sel:'nav [data-id=stock]',t:'Van stock',x:'Pick your trade and you get ready-made categories to match. Tap a category to open it, use + and − to count, and see what\'s running low.'},
- {tab:'quotes',sel:'header [data-act=more]',t:'Settings',x:'Start here: add your business name, phone and bank details. They go on every quote and invoice you send.'},
+ {tab:'quotes',sel:'header [data-act=more]',t:'Settings and help',x:'Start here: add your business name, phone and bank details. They go on every quote and invoice. Stuck? Tap Help at the top of Settings to call, text or email us.'},
  {tab:'quotes',sel:'header [data-act=people]',t:'Customers & search',x:'Tap Customers to find anything: a customer, an address or an item. Every customer gets their own page showing what they owe and their whole history.'},
- {tab:'quotes',sel:'header [data-act=help]',t:'Need a hand?',x:'Tap Help any time to call, text or email us. We\'ll talk you through it.'},
- {e:'✅',t:'You\'re all set',x:'That\'s everything. You can replay this tour from Help whenever you like.',last:true}
+  {e:'✅',t:'You\'re all set',x:'That\'s everything. You can see this tour again from Settings, then Help.',last:true}
 ];
 let TI=0,TL=TOUR;
 function tourEl(){let el=document.getElementById('tour');if(!el){el=document.createElement('div');el.id='tour';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','App tour');document.body.appendChild(el)}return el}
 function startTour(){TL=canMoney()?TOUR:TOUR.filter(st=>st.tab!=='invoices'&&!/newDoc|newPre/.test(st.sel||'')&&!(st.tab==='quotes'&&/data-id=quotes/.test(st.sel||''))).map(st=>st.tab==='quotes'?{...st,tab:'jobs'}:st);const sh=document.getElementById('sheet');if(sh&&!sh.hidden)closeSheet();TI=0;drawTour()}
-function endTour(done){const el=document.getElementById('tour');if(el)el.remove();window.removeEventListener('resize',drawTour);if(!S.tutDone){S.tutDone=true;save()}V.tab='quotes';V.job=null;render();scrollTo(0,0);if(done)toast('Tour finished. Replay it any time from Help.')}
+function endTour(done){const el=document.getElementById('tour');if(el)el.remove();window.removeEventListener('resize',drawTour);if(!S.tutDone){S.tutDone=true;save()}V.tab='quotes';V.job=null;render();scrollTo(0,0);if(done)toast('Tour finished. See it again from Settings, then Help.')}
 function drawTour(){const st=TL[TI];if(!st){endTour(true);return}
  if(st.tab&&V.tab!==st.tab){V.tab=st.tab;V.job=null;render();scrollTo(0,0)}
  const el=tourEl();let tgt=null;
@@ -848,8 +877,8 @@ const daysTo=d=>Math.round((parse(d)-parse(today()))/864e5);
 function dueCard(e){const n=daysTo(e.date),when=n<0?'Was due '+fmtD(e.date):n===0?'Due today':n<=60?`Due in ${n} day${n===1?'':'s'}`:'Due '+fmtD(e.date);
  return `<div class="card duec"><div class="row"><div class="grow"><b>${esc(e.what)}</b><div class="sub">${esc(e.cust||'No customer')}${e.addr?' · '+esc(e.addr.split('\n')[0]):''}</div><div class="sub">${when}${e.msg?` · messaged ${fmtD(e.msg)}`:''}</div></div>${n<=0?'<span class="pill a">Due now</span>':''}</div>
  <div class="acts"><button class="pri" data-act="nextMsg" data-id="${e.k}">Message them</button><button data-act="nextBook" data-id="${e.k}">Book in</button><button class="ghost" data-act="nextSet" data-id="${e.k}">Change</button></div></div>`}
-function dueSec(){const all=dueAll(),soon=all.filter(e=>daysTo(e.date)<=42);if(!all.length)return '';
- return `<section class="duesec"><div class="sh"><h2>Work coming round again</h2><button class="ghost" data-act="nextAll">See all ${all.length}</button></div>${soon.length?soon.map(dueCard).join(''):`<p class="sub" style="margin:0 0 6px">Nothing due in the next 6 weeks. Next: ${esc(all[0].what)} for ${esc(all[0].cust||'a customer')}, ${fmtD(all[0].date)}.</p>`}</section>`}
+function dueSec(){const all=dueAll(),soon=all.filter(e=>daysTo(e.date)<=42);if(!soon.length)return '';const e=soon[0];
+ return `<button class="card tap duerow" data-act="nextAll"><span class="sic">🔁</span><span class="grow"><b>${soon.length} repeat job${soon.length>1?'s':''} due soon</b><span class="sub" style="display:block">${esc(e.what)} for ${esc(e.cust||'a customer')}${soon.length>1?' and more':''}</span></span><span class="sch">›</span></button>`}
 let NX=null;
 const nxText=e=>{const b=S.biz||{},n=daysTo(e.date),mo=parse(e.date).toLocaleDateString('en-GB',{month:'long'});
  return [`Hi ${first(e.cust)},`,'',`It's ${b.name||'us'} here. Your ${nxLow(e.what)} is ${n<=7?'due now':e.date.slice(0,7)===today().slice(0,7)?'due later this month':'due in '+mo}. Would you like me to book you in?`,'','Thanks,',[b.name,b.phone].filter(Boolean).join('\n')].join('\n')};
@@ -898,7 +927,8 @@ function wzShow(){const w=WZ,Wd=w.type==='invoice'?'invoice':'quote',head=`<p cl
   h=`${head}<h3 class="wzq">Check it over</h3>
   <div class="card"><b>${esc(w.cust)}</b>${w.addr?`<div class="sub" style="white-space:pre-line">${esc(w.addr)}</div>`:''}
   <div style="margin-top:10px">${L.map(l=>`<div class="row"><span class="grow">${esc(l.d)}${l.q>1?` × ${l.q}`:''}</span><span>${money(l.q*l.p)}</span></div>`).join('')}</div></div>
-  <label class="chk" style="margin:4px 0 10px"><input type="checkbox" id="wzVat"${w.vat?' checked':''}>Add VAT 20%</label>
+  <label class="chk" style="margin:4px 0 6px"><input type="checkbox" id="wzVat"${w.vat?' checked':''}>Add VAT 20%</label>
+  ${L.length>1?`<label class="chk" style="margin:0 0 10px"><input type="checkbox" id="wzOne"${w.one?' checked':''}><span>Show the customer one price<span class="sub" style="display:block;font-weight:400">Labour and materials together, not split up</span></span></label>`:''}
   <div class="wztot"><span>Total</span><b id="wzTot">${money(t.t)}</b></div>
   <div class="wzbtns"><button data-act="wzBack">Back</button><button class="pri big1" data-act="wzSave">Save and send</button></div>
   <p class="sub" style="text-align:center;margin:10px 0 0">Next you'll see exactly what they get, and can send it by email, WhatsApp or text.</p>`}
@@ -906,7 +936,7 @@ function wzShow(){const w=WZ,Wd=w.type==='invoice'?'invoice':'quote',head=`<p cl
 function wzRead(){const v=id=>{const e=$('#'+id);return e?e.value:null};const w=WZ;
  if(w.step===1){w.cust=v('wzCust').trim();w.addr=v('wzAddr').trim();w.email=v('wzEmail').trim()}
  if(w.step===2){w.desc=v('wzDesc');w.mat=v('wzMat');w.lab=v('wzLab')}
- if(w.step===3){const c=$('#wzVat');if(c)w.vat=c.checked}}
+ if(w.step===3){const c=$('#wzVat');if(c)w.vat=c.checked;const o=$('#wzOne');if(o)w.one=o.checked}}
 
 /* ---- VanPad cloud sync (Supabase) ---- */
 const SB_URL='https://dzrzibxjeulpqebmioni.supabase.co',SB_KEY='sb_publishable_AWOVgk5p4XfNSUrJk07ocA_4R8KmYuA';
@@ -1047,11 +1077,11 @@ async function qLoad(){if(!qCan())return;try{const {data,error}=await sb.rpc('qu
  let ch=false;for(const x of QI){const d=S.docs.find(y=>y.id===x.doc);if(!d)continue;if(x.status==='accepted'&&['Draft','Sent','Declined'].includes(d.status)){d.status='Accepted';d.acceptedOn=(x.accepted_at||'').slice(0,10);d.acceptedBy=x.accepted_name;ch=true}if(!d.qt){d.qt=x.token;ch=true}}
  if(ch)save();const fresh=QI.filter(x=>qNew(x)&&!qNew(before.find(y=>y.doc===x.doc)));
  if(fresh.length&&before.length+1>0&&qLoad.done){const x=fresh[0],d=S.docs.find(y=>y.id===x.doc);toast(`${(d&&d.cust)||'A customer'} ${x.accepted_at>x.seen?'accepted your quote':'sent you a message'}`)}
- qLoad.done=true;render();if(PV){const d=S.docs.find(y=>y.id===PV);if(d&&d.type==='quote'&&!document.activeElement.matches('#qReply,textarea,input'))drawPreview()}}catch(e){}}
+ qLoad.done=true;render();if(PV&&PVmode==='doc'){const d=S.docs.find(y=>y.id===PV);if(d&&d.type==='quote'&&!document.activeElement.matches('#qReply,textarea,input'))drawPreview()}}catch(e){}}
 qBadge=d=>{const x=qInfo(d);if(!x)return '';if(qNew(x))return `<div><span class="qnew">${x.accepted_at>x.seen?'Accepted online':'New message'}</span></div>`;if(x.status==='accepted')return '<div><span class="qnew ok">Accepted online</span></div>';return ''};
 qBanner=()=>{const n=QI.filter(qNew);if(!n.length)return '';return n.slice(0,3).map(x=>{const d=S.docs.find(y=>y.id===x.doc);if(!d)return '';const acc=x.accepted_at&&x.accepted_at>x.seen;const last=[...x.msgs].reverse().find(m=>m.c);
  return `<div class="note"><b>${esc(d.cust||'A customer')} ${acc?'accepted your quote':'sent you a message'}</b>${acc?` for ${money(tot(d).t)}.`:last?`<div class="sub" style="margin-top:4px">“${esc(last.body.slice(0,120))}${last.body.length>120?'…':''}”</div>`:''}<div class="acts"><button class="pri" data-act="viewDoc" data-id="${d.id}">${acc?'See quote':'Read and reply'}</button>${acc?`<button data-act="toInv" data-id="${d.id}">Make invoice</button>`:''}</div></div>`}).join('')};
-qPanel=d=>{const x=qInfo(d);const on=navigator.onLine;
+qPanel=d=>{const x=qInfo(d);const on=navigator.onLine;if(!x||(!x.msgs.length&&x.status!=='accepted'))return '';
  const head=`<div class="card" style="margin-top:14px"><h2 style="font-size:18px;margin-bottom:4px">Your customer's link</h2>`;
  if(!d.qt)return head+`<p class="sub" style="margin:0">${on?'Making a link so your customer can accept the quote or ask a question…':'Needs signal. When you\'re back online, a link is added to your email so your customer can accept the quote or ask a question.'}</p></div>`;
  const acc=x&&x.status==='accepted';
