@@ -54,6 +54,8 @@ nav button svg{transition:transform .16s cubic-bezier(.2,.9,.3,1.4)}nav button.p
 .chadd{width:100%;min-height:56px;font-size:18px;font-weight:700;border:2px dashed var(--acc);background:transparent;color:var(--acc);border-radius:16px}
 .chtot{margin:10px 0 14px}.chrow{display:flex;justify-content:space-between;padding:3px 0;font-size:16px}.chrow.big{font-size:22px;font-weight:800;border-top:1px solid var(--line);margin-top:4px;padding-top:8px}
 .chdone{text-align:center;padding:10px 0 18px}.chtick{width:64px;height:64px;border-radius:50%;background:#1d7a3d;color:#fff;font-size:34px;display:grid;place-items:center;margin:0 auto 10px}.chdone h2{margin:0 0 6px}.chdone p{margin:4px 0}
+.wzpick{display:flex;align-items:center;gap:12px;width:100%;text-align:left;font:inherit;color:var(--ink);background:var(--card);border:2px solid var(--acc);border-radius:16px;padding:12px 14px;min-height:66px}.wzpick .stx{flex:1;display:flex;flex-direction:column}.wzpick small{color:var(--mut)}
+.wzcu{display:flex!important;flex-direction:column;align-items:flex-start;width:100%;text-align:left;gap:2px;margin-bottom:8px;min-height:56px}
 </style>
 </head>
 <body>
@@ -84,6 +86,7 @@ button.wzpre{display:flex!important;width:100%;justify-content:space-between;ali
 <header><div class="hd">
   <div class="brand"><div class="logo"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M2 6.5A1.5 1.5 0 0 1 3.5 5h9A1.5 1.5 0 0 1 14 6.5V9h3.2a1.5 1.5 0 0 1 1.2.6l2.3 3.1c.2.3.3.6.3.9v2.9a1.5 1.5 0 0 1-1.5 1.5H19a2.5 2.5 0 0 1-5 0H9.5a2.5 2.5 0 0 1-5 0h-1A1.5 1.5 0 0 1 2 16.5zM15.5 10.5v3h4l-2.2-3z"/><circle cx="7" cy="18" r="1.6" fill="var(--acc)"/><circle cx="16.5" cy="18" r="1.6" fill="var(--acc)"/></svg></div><div><h1 id="hTitle">Quotes</h1><small>VanPad</small></div></div>
   <button class="hb" data-act="people" aria-label="Customers and search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>Customers</button>
+  <button class="hb" data-act="help" aria-label="Help">Help</button>
   <button class="hb" data-act="more" aria-label="Settings">Settings</button>
 </div></header>
 
@@ -254,7 +257,7 @@ nav svg{width:24px;height:24px}
 #viewer img{max-width:100%;max-height:100%;border-radius:8px}
 .swr{position:relative;margin-bottom:10px;border-radius:14px;overflow:hidden}.swr>.sw{margin:0;position:relative;z-index:1}
 .swdel{position:absolute;top:0;right:0;bottom:0;left:0;width:100%;min-height:0;display:flex;align-items:center;justify-content:flex-end;padding:0 24px;background:#e5342a;color:#fff;border:0;border-radius:14px;font-weight:700;font-size:16px;z-index:0;opacity:0}
-.swr.act .swdel{opacity:1}.sw{touch-action:pan-y}.sw.anim{transition:transform .28s cubic-bezier(.2,.9,.3,1)!important}
+.swr.act .swdel{opacity:1}.sw{touch-action:pan-y;-webkit-user-select:none;user-select:none}.swr>.sw:not(.anim){transition:none!important}.swr>.sw.pressing{filter:none}.sw.anim{transition:transform .28s cubic-bezier(.2,.9,.3,1)!important}
 .undo{margin-left:12px;min-height:32px;padding:0 12px;background:transparent;color:var(--acc);border:1px solid currentColor;border-radius:8px;font-weight:700}
 #toast{display:flex;align-items:center;position:fixed;left:50%;bottom:88px;transform:translateX(-50%);z-index:30;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:15px;max-width:90vw}
 </style>
@@ -673,7 +676,9 @@ const A={
   if(w.step===2){w.pre=null;if(!num(w.mat)&&!num(w.lab)){toast('Put a price in for materials or labour');$('#wzMat').focus();return}}
   w.step=w.pre&&w.step===1?3:w.step+1;wzShow()},
  wzBack:()=>{wzRead();WZ.step=WZ.step===3&&WZ.pre?1:WZ.step-1;if(WZ.step===2)WZ.pre=null;wzShow()},
- wzWho:id=>{const c=customers().find(x=>x.key===id);if(!c)return;wzRead();WZ.cust=c.name;WZ.addr=c.addr||WZ.addr;WZ.email=c.email||WZ.email;wzShow()},
+ wzPick:()=>{wzRead();WZ.picking=true;wzShow()},
+ wzPickNo:()=>{WZ.picking=false;wzShow()},
+ wzWho:id=>{const c=customers().find(x=>x.key===id);if(!c)return;if(!WZ.picking)wzRead();WZ.picking=false;WZ.cust=c.name;WZ.addr=c.addr||WZ.addr;WZ.email=c.email||WZ.email;wzShow()},
  wzPre:id=>{WZ.pre=id;const p=find('presets',id);if(p)WZ.vat=!!p.vat;WZ.step=3;wzShow()},
  wzFull:()=>{wzRead();const w=WZ;const d=blankDoc(w.type);d.cust=w.cust;d.addr=w.addr;if(w.email)d.email=w.email;WZ=null;closeSheet();setTimeout(()=>docForm(d,'New '+w.type),200)},
  wzSave:()=>{wzRead();const w=WZ,L=wzLines();if(!L.length){toast('Add a price first');return}
@@ -794,25 +799,34 @@ function closeSw(w){if(!w)return;const el=w.querySelector('.sw');if(el)setX(el,0
 function doDelete(key){const [t,id]=key.split('|'),a=ARR[t];if(!a)return;const i=S[a].findIndex(x=>x.id===id);if(i<0)return;const it=S[a].splice(i,1)[0];if(t==='jobs'&&V.job===id)V.job=null;save();render();
  const names={docs:it.type==='invoice'?'Invoice':'Quote',presets:'Saved job',jobs:'Job',diary:'Diary entry',stock:'Stock item'};
  toast(names[t]+' deleted',()=>{S[a].splice(i,0,it);save();render();toast('Restored')})}
-document.addEventListener('pointerdown',e=>{const el=e.target.closest('.sw');
- if(openSw&&!e.target.closest('.swdel')&&(!el||el.parentNode!==openSw)){closeSw(openSw);eat=true;return}
- if(!el||e.button>0)return;swp={el,w:el.parentNode,x0:e.clientX,y0:e.clientY,x:0,m:null,b:openSw===el.parentNode?-SW:0}},{passive:true});
-document.addEventListener('pointermove',e=>{if(!swp)return;const dx=e.clientX-swp.x0,dy=e.clientY-swp.y0;
- if(!swp.m){if(Math.abs(dx)<8&&Math.abs(dy)<8)return;swp.m=Math.abs(dx)>Math.abs(dy)*1.2?'h':'v';if(swp.m==='h'){unpress();swp.w.classList.add('act')}else{swp=null;return}}
- let x=swp.b+dx;if(x>0)x=x/5;if(x<-SW)x=-SW+(x+SW)/4;swp.x=x;setX(swp.el,x,false)},{passive:true});
-const swEnd=e=>{if(!swp)return;const s=swp;swp=null;if(s.m!=='h')return;eat=true;
- if(s.x<-28&&e.type!=='pointercancel'){if(openSw&&openSw!==s.w)closeSw(openSw);setX(s.el,-SW,true);openSw=s.w}
- else closeSw(s.w)};
-document.addEventListener('pointerup',e=>{swEnd(e);if(eat)setTimeout(()=>eat=false,80)},{passive:true});
-document.addEventListener('pointercancel',swEnd,{passive:true});
+let eatUntil=0;const eatNow=ms=>{eatUntil=Date.now()+(ms||350)};
+function swStart(target,x,y){const el=target.closest('.sw');
+ if(openSw&&!target.closest('.swdel')&&(!el||el.parentNode!==openSw)){closeSw(openSw);eatNow();return}
+ if(!el)return;swp={el,w:el.parentNode,x0:x,y0:y,x:openSw===el.parentNode?-SW:0,m:null,b:openSw===el.parentNode?-SW:0,t0:Date.now(),lx:x,lt:Date.now(),vx:0}}
+function swMove(x,y){if(!swp)return false;const dx=x-swp.x0,dy=y-swp.y0;
+ if(!swp.m){if(Math.abs(dx)<10&&Math.abs(dy)<10)return false;swp.m=Math.abs(dx)>Math.abs(dy)?'h':'v';if(swp.m==='h'){unpress();swp.w.classList.add('act')}else{swp=null;return false}}
+ const now=Date.now();if(now>swp.lt){swp.vx=(x-swp.lx)/(now-swp.lt);swp.lx=x;swp.lt=now}
+ let nx=swp.b+dx;if(nx>0)nx=nx/5;if(nx<-SW)nx=-SW+(nx+SW)/4;swp.x=nx;setX(swp.el,nx,false);return true}
+function swStop(){if(!swp)return;const s=swp;swp=null;if(s.m!=='h')return;eatNow();
+ const open=s.vx<-0.4||(s.vx<0.4&&s.x<-SW/2);
+ if(open){if(openSw&&openSw!==s.w)closeSw(openSw);setX(s.el,-SW,true);openSw=s.w}else closeSw(s.w)}
+// touch (phones)
+document.addEventListener('touchstart',e=>{if(e.touches.length>1){swp=null;return}const t=e.touches[0];swStart(e.target,t.clientX,t.clientY)},{passive:true});
+document.addEventListener('touchmove',e=>{if(!swp)return;const t=e.touches[0];if(swMove(t.clientX,t.clientY)&&e.cancelable)e.preventDefault()},{passive:false});
+document.addEventListener('touchend',swStop,{passive:true});
+document.addEventListener('touchcancel',swStop,{passive:true});
+// mouse (computers)
+document.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'||e.button>0)return;swStart(e.target,e.clientX,e.clientY)},{passive:true});
+document.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;swMove(e.clientX,e.clientY)},{passive:true});
+document.addEventListener('pointerup',e=>{if(e.pointerType!=='mouse')return;swStop()},{passive:true});
 A.swDel=key=>{openSw=null;doDelete(key)};
 A.undo=()=>{const f=undoFn;undoFn=null;$('#toast').hidden=true;if(f)f()};
-document.addEventListener('click',e=>{if(eat){eat=false;e.preventDefault();e.stopPropagation();return}const el=e.target.closest('[data-act]');if(!el||el.disabled)return;if(el.id==='sheet')return;A[el.dataset.act]?.(el.dataset.id,el,e)});
+document.addEventListener('click',e=>{if(Date.now()<eatUntil&&!e.target.closest('.swdel')){e.preventDefault();e.stopPropagation();return}const el=e.target.closest('[data-act]');if(!el||el.disabled)return;if(el.id==='sheet')return;A[el.dataset.act]?.(el.dataset.id,el,e)});
 $('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet')closeSheet()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('#viewer').hidden)A.closeView();else if(!$('#sheet').hidden)closeSheet()}});
 document.addEventListener('focusout',e=>{const t=e.target;if(PV&&t.classList&&t.classList.contains('ed'))applyEd(t)});
 document.addEventListener('keydown',e=>{const t=e.target;if(e.key==='Enter'&&t.classList&&t.classList.contains('ed')&&!/addr|pay|terms|notes/.test(t.dataset.f)){e.preventDefault();t.blur()}});
-document.addEventListener('input',e=>{const t=e.target;
+document.addEventListener('input',e=>{const t=e.target;if(t.id==='wzQ'){const l=$('#wzList');if(l)l.innerHTML=wzListHTML(t.value);return}
  if(/^(em(To|Sub|Msg)|sdPhone)$/.test(t.id)){updMail();if(t.id==='emTo'&&PV){find('docs',PV).email=t.value.trim();save()}return}
  if(t.id==='jq'){V.q=t.value;$('#jlist').innerHTML=jobCards()}
  else if(t.id==='sq'){V.sq=t.value;$('#slist').innerHTML=stockRows()}
@@ -836,14 +850,15 @@ const TOUR=[
  {tab:'jobs',sel:'nav [data-id=jobs]',t:'Jobs',x:'For work that takes more than a day. Keep notes, photos and a daily log so you never forget what was done.'},
  {tab:'diary',sel:'nav [data-id=diary]',t:'Diary',x:'Book visits weeks or months ahead, with the customer\'s phone number and address ready to tap.'},
  {tab:'stock',sel:'nav [data-id=stock]',t:'Van stock',x:'Pick your trade and you get ready-made categories to match. Tap a category to open it, use + and − to count, and see what\'s running low.'},
- {tab:'quotes',sel:'header [data-act=more]',t:'Settings and help',x:'Start here: add your business name, phone and bank details. They go on every quote and invoice. Stuck? Tap Help at the top of Settings to call, text or email us.'},
+ {tab:'quotes',sel:'header [data-act=more]',t:'Settings',x:'Start here: add your business name, phone and bank details. They go on every quote and invoice. '},
+ {tab:'quotes',sel:'header [data-act=help]',t:'Need a hand?',x:'Tap Help any time to call, text or email us. We\'ll talk you through it.'},
  {tab:'quotes',sel:'header [data-act=people]',t:'Customers & search',x:'Tap Customers to find anything: a customer, an address or an item. Every customer gets their own page showing what they owe and their whole history.'},
-  {e:'✅',t:'You\'re all set',x:'That\'s everything. You can see this tour again from Settings, then Help.',last:true}
+  {e:'✅',t:'You\'re all set',x:'That\'s everything. You can see this tour again from Help.',last:true}
 ];
 let TI=0,TL=TOUR;
 function tourEl(){let el=document.getElementById('tour');if(!el){el=document.createElement('div');el.id='tour';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','App tour');document.body.appendChild(el)}return el}
 function startTour(){TL=canMoney()?TOUR:TOUR.filter(st=>st.tab!=='invoices'&&!/newDoc|newPre/.test(st.sel||'')&&!(st.tab==='quotes'&&/data-id=quotes/.test(st.sel||''))).map(st=>st.tab==='quotes'?{...st,tab:'jobs'}:st);const sh=document.getElementById('sheet');if(sh&&!sh.hidden)closeSheet();TI=0;drawTour()}
-function endTour(done){const el=document.getElementById('tour');if(el)el.remove();window.removeEventListener('resize',drawTour);if(!S.tutDone){S.tutDone=true;save()}V.tab='quotes';V.job=null;render();scrollTo(0,0);if(done)toast('Tour finished. See it again from Settings, then Help.')}
+function endTour(done){const el=document.getElementById('tour');if(el)el.remove();window.removeEventListener('resize',drawTour);if(!S.tutDone){S.tutDone=true;save()}V.tab='quotes';V.job=null;render();scrollTo(0,0);if(done)toast('Tour finished. See it again from Help.')}
 function drawTour(){const st=TL[TI];if(!st){endTour(true);return}
  if(st.tab&&V.tab!==st.tab){V.tab=st.tab;V.job=null;render();scrollTo(0,0)}
  const el=tourEl();let tgt=null;
@@ -945,11 +960,17 @@ let WZ=null;
 const num=v=>{const n=parseFloat(String(v||'').replace(/[£,\s]/g,''));return isFinite(n)?n:0};
 function wzStart(type,preId){const pre=preId?find('presets',preId):null;WZ={type:pre?(pre.type||type):type,step:1,cust:'',addr:'',email:'',pre:pre?pre.id:null,desc:'',mat:'',lab:'',vat:pre?!!pre.vat:!!(S.biz&&S.biz.vatno)};spec=null;PV=null;wzShow()}
 function wzLines(){if(WZ.pre){const p=find('presets',WZ.pre);if(p)return clone(p.lines)}const L=[],d=WZ.desc.trim();if(num(WZ.mat))L.push({d:d?d+': materials':'Materials',q:1,p:num(WZ.mat)});if(num(WZ.lab))L.push({d:d?d+': labour':'Labour',q:1,p:num(WZ.lab)});return L}
+function wzListHTML(q){q=q.trim().toLowerCase();const qd=q.replace(/\s/g,'');
+ const L=customers().filter(c=>!q||[c.name,c.addr,c.email].some(v=>(v||'').toLowerCase().includes(q))||(qd.length>2&&(c.phone||'').replace(/\s/g,'').includes(qd)));
+ return L.length?L.slice(0,150).map(c=>`<button class="card tap wzcu" data-act="wzWho" data-id="${esc(c.key)}"><b>${esc(c.name)}</b>${c.addr?`<span class="sub">${esc(c.addr.split('\n')[0])}</span>`:''}</button>`).join(''):`<p class="sub" style="text-align:center;padding:20px 0">Nobody found. Go back and type their name instead.</p>`}
 function wzShow(){const w=WZ,Wd=w.type==='invoice'?'invoice':'quote',head=`<p class="rh" style="margin-top:0">Step ${w.step} of 3</p>`;let h='';
- if(w.step===1){const cs=customers().slice(0,8);
+ if(w.step===1&&w.picking){$('#shTitle').textContent='Your customers';$('#shBody').innerHTML=`<button class="spback" data-act="wzPickNo">‹ Back</button>
+  <label class="fld"><span>Search</span><input id="wzQ" class="search" type="search" autocomplete="off" placeholder="Name, street or phone number"></label>
+  <div id="wzList">${wzListHTML('')}</div>`;setTimeout(()=>{const q=$('#wzQ');if(q)q.focus()},60);return}
+ if(w.step===1){const nc=customers().length;
   h=`${head}<h3 class="wzq">Who's it for?</h3>
+  ${nc?`<button class="wzpick" data-act="wzPick"><span class="sic">👥</span><span class="stx"><b>Pick from your customers</b><small>${nc} people you've worked for</small></span><span class="sch">›</span></button><p class="sub" style="margin:10px 0 8px">Or a new customer:</p>`:''}
   <label class="fld"><span>Customer's name</span><input id="wzCust" value="${esc(w.cust)}" autocomplete="off" placeholder="e.g. John Smith"></label>
-  ${cs.length?`<p class="sub" style="margin:-4px 0 8px">Or tap someone you've worked for before:</p><div class="chips" style="flex-wrap:wrap">${cs.map(c=>`<button data-act="wzWho" data-id="${esc(c.key)}">${esc(c.name)}</button>`).join('')}</div>`:''}
   <label class="fld"><span>Their address</span><textarea id="wzAddr" rows="2" placeholder="Where the job is">${esc(w.addr)}</textarea></label>
   <label class="fld"><span>Their email (optional)</span><input id="wzEmail" type="email" inputmode="email" value="${esc(w.email)}" placeholder="So you can email it to them"></label>
   <div class="wzbtns"><button class="pri big1" data-act="wzNext">Next</button></div>
