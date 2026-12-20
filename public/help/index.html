@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ff4f00">
+<title>VanPad help: videos and guides</title>
+<meta name="description" content="Short videos and simple step-by-step guides for every part of VanPad: quotes, invoices, jobs, diary, stock and more.">
+<link rel="icon" href="/icon-192.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<style>
+:root{--acc:#ff4f00;--ink:#16171a;--mut:#5b5f66;--line:#dfe1e5;--bg:#f3f4f6;--card:#fff;color-scheme:light}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-text-size-adjust:100%}
+a{color:var(--acc)}
+.wrap{max-width:760px;margin:0 auto;padding:0 16px}
+header{background:var(--acc);color:#fff;padding:18px 0 26px}
+.top{display:flex;align-items:center;gap:12px;margin-bottom:18px}
+.top img{width:40px;height:40px;border-radius:11px;border:2px solid #fff}
+.top b{font-size:22px;flex:1}
+.back{color:#fff;font-weight:700;text-decoration:none;background:rgba(0,0,0,.18);padding:10px 16px;border-radius:999px;font-size:16px;white-space:nowrap}
+h1{font-size:34px;line-height:1.15;margin:0 0 8px;letter-spacing:-.02em}
+header p{margin:0;font-size:18px;opacity:.95}
+.search{margin-top:18px;width:100%;font:inherit;font-size:18px;padding:14px 16px;border-radius:14px;border:0;outline:none;box-shadow:0 2px 0 rgba(0,0,0,.08)}
+.toc{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:10px;margin:22px 0 8px}
+.toc a{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;text-decoration:none;color:var(--ink);font-weight:700;min-height:64px}
+.toc .ic{font-size:26px;flex:none;width:36px;text-align:center}
+.grp{font-size:13px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin:30px 0 4px}
+section.h{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px 18px;margin:14px 0}
+section.h h2{display:flex;align-items:center;gap:10px;font-size:25px;line-height:1.2;margin:0 0 6px;letter-spacing:-.01em}
+section.h .lead{color:var(--mut);margin:0 0 14px}
+.vid{position:relative;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:#16171a;margin:0 0 16px}
+.vid iframe,.vid button{position:absolute;inset:0;width:100%;height:100%;border:0}
+.vid button{cursor:pointer;background:#16171a center/cover no-repeat;display:grid;place-items:center;padding:0}
+.vid .play{width:76px;height:76px;border-radius:50%;background:var(--acc);display:grid;place-items:center;box-shadow:0 6px 20px rgba(0,0,0,.35)}
+.vid .play::after{content:'';border-left:26px solid #fff;border-top:16px solid transparent;border-bottom:16px solid transparent;margin-left:6px}
+.vid.soon{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:6px;color:#c9cbd0;font-weight:600;font-size:16px;background:repeating-linear-gradient(135deg,#1d1e21,#1d1e21 14px,#222327 14px,#222327 28px)}
+.vid.soon b{color:#fff;font-size:18px}
+ol.steps{list-style:none;counter-reset:s;margin:0;padding:0}
+ol.steps>li{counter-increment:s;position:relative;padding:0 0 14px 50px;min-height:36px}
+ol.steps>li::before{content:counter(s);position:absolute;left:0;top:-2px;width:36px;height:36px;border-radius:50%;background:var(--acc);color:#fff;font-weight:800;display:grid;place-items:center;font-size:17px}
+.btn{display:inline-block;font-weight:700;background:#fff3ec;color:#b33600;border:1px solid #ffd1bb;border-radius:8px;padding:0 7px;white-space:nowrap}
+.tip{background:#f1f8f3;border:1px solid #cfe7d6;border-radius:14px;padding:12px 14px;margin-top:4px;font-size:17px}
+.tip b{color:#1d7a3d}
+.totop{display:inline-block;margin-top:10px;font-size:15px;color:var(--mut)}
+.contact{background:var(--ink);color:#fff;border-radius:20px;padding:22px 18px;margin:26px 0 10px;text-align:center}
+.contact h2{margin:0 0 6px;font-size:26px}
+.contact p{margin:0 0 16px;color:#d4d6da}
+.cbtns{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.cbtns a{display:block;background:var(--acc);color:#fff;text-decoration:none;font-weight:800;padding:16px;border-radius:14px;font-size:18px}
+.none{display:none;text-align:center;color:var(--mut);padding:30px 0}
+footer{text-align:center;color:var(--mut);font-size:15px;padding:16px 0 40px}
+.hide{display:none!important}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+ <div class="top"><img src="/icon-192.png" alt=""><b>VanPad</b><a class="back" href="/" id="backApp">‹ Back to the app</a></div>
+ <h1>Help and how-to videos</h1>
+ <p>Pick what you want to do. Each one has a short video and simple steps.</p>
+ <input class="search" id="q" type="search" placeholder="Search, e.g. invoice, photos, VAT" aria-label="Search the help">
+</div></header>
+<main class="wrap">
+ <nav class="toc" id="toc" aria-label="Help topics"></nav>
+ <div id="topics"></div>
+ <p class="none" id="none">Nothing found. Try a different word, or get in touch below.</p>
+ <div class="contact" id="contact"><h2>Still stuck?</h2><p>Ring, text or email. We'll talk you through it.</p>
+  <div class="cbtns"><a href="tel:+447577032522">📞 Call</a><a href="sms:+447577032522">💬 Text</a><a href="mailto:support@vanpad.co.uk">✉️ Email</a></div>
+  <p style="margin:14px 0 0;font-size:16px">07577 032522 · support@vanpad.co.uk</p></div>
+</main>
+<footer><a href="/terms">Terms of Service</a> · <a href="/privacy">Privacy Policy</a></footer>
+<script>
+/* ===== Paste your YouTube links here. Leave '' for "video coming soon". ===== */
+const VIDEOS = {
+  quote:   '',
+  send:    '',
+  change:  '',
+  replies: '',
+  invoice: '',
+  paid:    '',
+  saved:   '',
+  jobs:    '',
+  diary:   '',
+  stock:   '',
+  customers:'',
+  repeat:  '',
+  workers: '',
+  settings:'',
+  install: '',
+  delete:  ''
+};
+/* ============================================================================ */
+const B=t=>`<span class="btn">${t}</span>`;
+const T=[
+ {g:'Quotes'},
+ {id:'quote',ic:'📝',t:'Make a quote',lead:'From nothing to a finished quote in under a minute.',k:'new quote price materials labour vat one price',
+  s:[`Tap ${B('Quotes')} at the bottom, then ${B('+ New quote')}.`,
+     `Type your customer's name, or tap ${B('👥 My customers')} to pick someone you've worked for before. Their address fills in by itself. Tap ${B('Next')}.`,
+     `Tap one of your saved jobs, or type what you're doing and put in the materials and labour prices. Tap ${B('Next')}.`,
+     `Check it over. Tick ${B('Add VAT 20%')} if you charge VAT. Tick ${B('Show the customer one price')} if you don't want to split up labour and materials.`,
+     `Tap ${B('Save and send')}. You'll see the quote exactly as your customer will.`],
+  tip:`Your business name, phone and bank details go on every quote by themselves once you've added them in Settings.`},
+ {id:'send',ic:'📤',t:'Send a quote or invoice',lead:'By WhatsApp, text or email. The message is written for you.',k:'whatsapp text sms email gmail send link',
+  s:[`Open the quote or invoice and tap the big ${B('Send to …')} button at the top.`,
+     `Pick ${B('WhatsApp')}, ${B('Text message')} or ${B('Email')}. Your phone opens with the message ready.`,
+     `Choose who it's going to (WhatsApp and texts), check it, and press send in that app.`],
+  tip:`Quotes include a link. Your customer can open the quote, tap Accept, or ask a question, without downloading anything. Want to change the wording first? Tap ${B('See or change the message')}.`},
+ {id:'change',ic:'✏️',t:'Change a quote',lead:'Customer wants an extra socket? Sorted in seconds.',k:'amend edit change add remove price extra',
+  s:[`Open the quote and tap ${B('✏️ Change it')}.`,
+     `Change any price, tap ${B('+ Add something')} for something new, or ${B('Remove this')} to take something off. The total updates as you type.`,
+     `Tap ${B('Save')}, then ${B('Send it to …')} to send the new quote.`],
+  tip:`If you've already sent the link, it shows the new quote by itself. Changed your mind? Tap ${B('‹ Back without saving')}.`},
+ {id:'replies',ic:'✅',t:'When a customer accepts or asks a question',lead:'You see it as soon as you open VanPad.',k:'accept accepted question reply message link customer',
+  s:[`When a customer accepts or asks something, a box appears at the top of your ${B('Quotes')} page.`,
+     `Tap ${B('Read and reply')} to see their message. Type your answer in the reply box and tap ${B('Send reply')}. They see it on their link.`,
+     `If they accepted, the quote is marked ${B('Accepted')}. Tap ${B('Make invoice')} when the job's done.`]},
+ {g:'Invoices and getting paid'},
+ {id:'invoice',ic:'🧾',t:'Make an invoice',lead:'Turn a quote into an invoice in one tap, or start a new one.',k:'invoice bill new from quote due',
+  s:[`From a quote: open the quote and tap ${B('Make invoice')}. Everything is copied over.`,
+     `Or start fresh: tap ${B('Invoices')} at the bottom, then ${B('+ New invoice')}, and follow the same steps as a quote.`,
+     `Check it, then tap ${B('Send to …')}.`],
+  tip:`Your bank details and payment terms go on the invoice by themselves, so customers can pay you straight away by bank transfer.`},
+ {id:'paid',ic:'💷',t:'Getting paid',lead:'Mark invoices paid, take deposits and chase late payers.',k:'paid payment deposit part chase reminder overdue owed money summary',
+  s:[`When the money lands, open the invoice and tap ${B('✓ Paid')}.`,
+     `Paid some of it, or a deposit? Tap ${B('More options')}, then ${B('Part payment')}, and put in how much. The invoice shows what's left to pay.`,
+     `Late paying? Tap ${B('More options')}, then ${B('Chase payment')}. A polite reminder is written for you, with your bank details.`,
+     `To see what you're owed, tap ${B('Money summary')} on the Invoices page.`]},
+ {id:'saved',ic:'⭐',t:'Saved jobs',lead:'Do the same jobs a lot? Save them once and quote them in one tap.',k:'saved job preset template',
+  s:[`On the Quotes page, tap ${B('Saved jobs')} at the bottom.`,
+     `Tap ${B('+ Save a job')}, give it a name like "Consumer unit upgrade", and put in the items and prices.`,
+     `Next time you make a quote, tap that job on step 2 and it's all filled in.`]},
+ {g:'Jobs, diary and stock'},
+ {id:'jobs',ic:'🛠️',t:'Jobs, notes and photos',lead:'Keep everything about a bigger job in one place.',k:'job notes photos pictures update log',
+  s:[`Tap ${B('Jobs')} at the bottom, then ${B('+ New job')}. Put in the customer, address and dates.`,
+     `Open the job to add photos with ${B('+ Add photos')}, or write what you did each day with ${B('+ Add update')}.`,
+     `Need to price it up? Tap ${B('Make quote')} on the job.`]},
+ {id:'diary',ic:'📅',t:'Your diary',lead:'Book work in, weeks or months ahead.',k:'diary calendar book booking date appointment',
+  s:[`Tap ${B('Diary')} at the bottom. Use the arrows to change month, and tap a day.`,
+     `Tap ${B('+ Add entry')}. Put in what it is, the time, and the customer's details and address.`,
+     `Jobs that last more than a day show on each day they run.`],
+  tip:`Tap ${B('Today')} to jump back to today.`},
+ {id:'stock',ic:'📦',t:'Van stock',lead:'Know what you\'ve got before you go to the wholesaler.',k:'stock van materials count low items category',
+  s:[`Tap ${B('Stock')} at the bottom. The first time, pick your trade.`,
+     `Tap a category to open it, then ${B('+ Add item')} to add something and how many you've got.`,
+     `Update the numbers as you use things. Items running low are flagged so you know what to pick up.`]},
+ {g:'Customers and reminders'},
+ {id:'customers',ic:'🔍',t:'Find a customer',lead:'Everything you\'ve done for someone, in one place.',k:'customers search find history phone address',
+  s:[`Tap ${B('Customers')} at the top.`,
+     `Type a name, street or phone number in the search box.`,
+     `Tap the customer to see their quotes, invoices, jobs and bookings. You can start a new quote for them from there.`]},
+ {id:'repeat',ic:'🔁',t:'Reminders for repeat work',lead:'Boiler services, EICRs, yearly checks. Never forget one.',k:'repeat reminder service annual eicr boiler yearly due',
+  s:[`Open a job or invoice. Tap ${B('🔁 Remind me to come back')} (on invoices, it's under ${B('More options')}).`,
+     `Say what's due, like "EICR", and when, like ${B('5 years')}. Tap ${B('Save reminder')}.`,
+     `When it's nearly due, it shows at the top of your Diary. Tap it, then ${B('Message them')} to send a message that's already written, or ${B('Book in')}.`]},
+ {g:'Your business'},
+ {id:'workers',ic:'👷',t:'Add your workers',lead:'Give your lads their own login. They only see what you let them.',k:'workers team employee staff invite code permission',
+  s:[`Tap ${B('Settings')}, then ${B('Your workers')}.`,
+     `Choose if they can see quotes and invoices, then tap ${B('Make an invite link')}. Send it to them by text or WhatsApp.`,
+     `They tap the link (or sign up, choose ${B('I work for someone')} and type the code) and they're on your team.`,
+     `To give someone a job, open the job and tap ${B('Edit job')} (or just tap the diary booking), then pick them under ${B("Who's doing it?")}.`],
+  tip:`Workers never see your customers' phone numbers or emails, and only see quotes and invoices if you switch it on.`},
+ {id:'settings',ic:'⚙️',t:'Your business details, bank and logo',lead:'Set these once and they go on everything.',k:'settings business name bank sort code account logo vat terms bigger text',
+  s:[`Tap ${B('Settings')}, then ${B('Business details')}. Add your business name, phone, email and address.`,
+     `On the same page, add your bank account name, sort code and account number, so customers know how to pay you.`,
+     `Tap ${B('Your logo')} to add your logo. A photo or screenshot of it is fine.`],
+  tip:`Struggling to read it? ${B('Settings')} › ${B('Appearance')} lets you make the text bigger.`},
+ {id:'install',ic:'📲',t:'Put VanPad on your phone\'s home screen',lead:'So it opens like any other app.',k:'install home screen app icon iphone android add',
+  s:[`<b>iPhone:</b> open vanpad.co.uk in Safari. Tap the ${B('Share')} button (the square with an arrow), then ${B('Add to Home Screen')}, then ${B('Add')}.`,
+     `<b>Android:</b> open vanpad.co.uk in Chrome. Tap the ${B('⋮')} menu in the top corner, then ${B('Install app')} or ${B('Add to Home screen')}.`,
+     `Open VanPad from the new icon and sign in.`]},
+ {id:'delete',ic:'🗑️',t:'Delete something',lead:'Made a mistake? Get rid of it.',k:'delete remove swipe undo',
+  s:[`On a list, swipe the item to the left. A red ${B('Delete')} button appears.`,
+     `Tap ${B('Delete')}.`,
+     `Deleted the wrong thing? Tap ${B('Undo')} straight away.`]}
+];
+const yid=u=>{u=String(u||'').trim();if(!u)return '';const m=u.match(/(?:youtu\.be\/|v=|shorts\/|embed\/|live\/)([\w-]{11})/);return m?m[1]:(/^[\w-]{11}$/.test(u)?u:'')};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function vidHTML(id,title){const v=yid(VIDEOS[id]);
+ if(!v)return `<div class="vid soon" aria-label="Video coming soon"><b>🎬 Video coming soon</b><span>The steps below show you how.</span></div>`;
+ return `<div class="vid"><button data-v="${v}" aria-label="Play video: ${esc(title)}" style="background-image:url('https://i.ytimg.com/vi/${v}/hqdefault.jpg')"><span class="play"></span></button></div>`}
+const toc=document.getElementById('toc'),box=document.getElementById('topics');
+toc.innerHTML=T.filter(x=>x.id).map(x=>`<a href="#${x.id}" data-k="${x.id}"><span class="ic">${x.ic}</span><span>${x.t}</span></a>`).join('');
+box.innerHTML=T.map(x=>x.g?`<p class="grp" data-g="${x.g}">${x.g}</p>`:`<section class="h" id="${x.id}" data-k="${esc((x.t+' '+x.k+' '+x.lead).toLowerCase())}"><h2><span>${x.ic}</span>${x.t}</h2><p class="lead">${x.lead}</p>${vidHTML(x.id,x.t)}<ol class="steps">${x.s.map(s=>`<li>${s}</li>`).join('')}</ol>${x.tip?`<div class="tip"><b>Tip:</b> ${x.tip}</div>`:''}<a class="totop" href="#">↑ Back to the top</a></section>`).join('');
+box.addEventListener('click',e=>{const b=e.target.closest('.vid button');if(!b)return;const f=document.createElement('iframe');f.src=`https://www.youtube-nocookie.com/embed/${b.dataset.v}?autoplay=1&rel=0&modestbranding=1&playsinline=1`;f.title='VanPad help video';f.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';f.allowFullscreen=true;b.replaceWith(f)});
+document.getElementById('q').addEventListener('input',e=>{const q=e.target.value.trim().toLowerCase();let n=0;
+ box.querySelectorAll('section.h').forEach(s=>{const ok=!q||q.split(/\s+/).every(w=>s.dataset.k.includes(w));s.classList.toggle('hide',!ok);if(ok)n++});
+ box.querySelectorAll('.grp').forEach(g=>{let el=g.nextElementSibling,any=false;while(el&&!el.classList.contains('grp')){if(!el.classList.contains('hide'))any=true;el=el.nextElementSibling}g.classList.toggle('hide',!any)});
+ toc.classList.toggle('hide',!!q);document.getElementById('none').style.display=n?'none':'block'});
+if(window.matchMedia('(display-mode: standalone)').matches||navigator.standalone)document.getElementById('backApp').textContent='‹ Back to VanPad';
+</script>
+</body>
+</html>

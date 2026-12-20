@@ -57,6 +57,7 @@ nav button svg{transition:transform .16s cubic-bezier(.2,.9,.3,1.4)}nav button.p
 .wzpick{display:flex;align-items:center;gap:12px;width:100%;text-align:left;font:inherit;color:var(--ink);background:var(--card);border:2px solid var(--acc);border-radius:16px;padding:12px 14px;min-height:66px}.wzpick .stx{flex:1;display:flex;flex-direction:column}.wzpick small{color:var(--mut)}
 .wzcu{display:flex!important;flex-direction:column;align-items:flex-start;width:100%;text-align:left;gap:2px;margin-bottom:8px;min-height:56px}
 .wzlab{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}.wzlab label{font-size:15px;font-weight:600}.wzpk{min-height:38px;padding:0 12px;font-size:15px;font-weight:600;border-radius:999px;border:1.5px solid var(--acc);color:var(--acc);background:transparent}
+.helpvid{display:flex;align-items:center;justify-content:center;width:100%;margin:16px 0 0;min-height:56px;border-radius:14px;text-decoration:none;font-weight:700;font-size:17px;background:var(--acc);color:#fff}
 </style>
 </head>
 <body>
@@ -771,7 +772,8 @@ const d=find('docs',id);if(!d)return;PV=null;spec=null;RM={id};
  replayTour:()=>{closeSheet();setTimeout(startTour,250)},
  help:()=>{spec=null;openSheet('Help',`<p style="margin:0 0 16px;font-size:17px">Stuck on something? Get in touch and we'll talk you through it.</p>
  <div class="helpl"><a href="tel:+447577032522"><span class="hi">📞</span><span><b>Call us</b><small>07577 032522</small></span></a><a href="sms:+447577032522"><span class="hi">💬</span><span><b>Text us</b><small>07577 032522</small></span></a><a href="mailto:support@vanpad.co.uk"><span class="hi">✉️</span><span><b>Email us</b><small>support@vanpad.co.uk</small></span></a></div>
- <button class="pri" data-act="replayTour" style="width:100%;margin:16px 0 0">🧭 Show me around the app</button>
+ <a class="pri helpvid" href="/help/" target="_blank" rel="noopener">🎬 Videos and step-by-step guides</a>
+ <button data-act="replayTour" style="width:100%;margin:10px 0 0;min-height:52px">🧭 Show me around the app</button>
  <p class="sub" style="margin:20px 0 0;text-align:center"><a href="/terms" target="_blank" rel="noopener" style="color:inherit">Terms of Service</a> · <a href="/privacy" target="_blank" rel="noopener" style="color:inherit">Privacy Policy</a></p>
  <div class="acts" style="margin:20px 0 4px"><button class="pri" data-act="shClose" style="width:100%">Done</button></div>`,{save:false})},
  more:()=>A.setPg('main'),
