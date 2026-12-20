@@ -56,6 +56,7 @@ nav button svg{transition:transform .16s cubic-bezier(.2,.9,.3,1.4)}nav button.p
 .chdone{text-align:center;padding:10px 0 18px}.chtick{width:64px;height:64px;border-radius:50%;background:#1d7a3d;color:#fff;font-size:34px;display:grid;place-items:center;margin:0 auto 10px}.chdone h2{margin:0 0 6px}.chdone p{margin:4px 0}
 .wzpick{display:flex;align-items:center;gap:12px;width:100%;text-align:left;font:inherit;color:var(--ink);background:var(--card);border:2px solid var(--acc);border-radius:16px;padding:12px 14px;min-height:66px}.wzpick .stx{flex:1;display:flex;flex-direction:column}.wzpick small{color:var(--mut)}
 .wzcu{display:flex!important;flex-direction:column;align-items:flex-start;width:100%;text-align:left;gap:2px;margin-bottom:8px;min-height:56px}
+.wzlab{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}.wzlab label{font-size:15px;font-weight:600}.wzpk{min-height:38px;padding:0 12px;font-size:15px;font-weight:600;border-radius:999px;border:1.5px solid var(--acc);color:var(--acc);background:transparent}
 </style>
 </head>
 <body>
@@ -962,15 +963,14 @@ function wzStart(type,preId){const pre=preId?find('presets',preId):null;WZ={type
 function wzLines(){if(WZ.pre){const p=find('presets',WZ.pre);if(p)return clone(p.lines)}const L=[],d=WZ.desc.trim();if(num(WZ.mat))L.push({d:d?d+': materials':'Materials',q:1,p:num(WZ.mat)});if(num(WZ.lab))L.push({d:d?d+': labour':'Labour',q:1,p:num(WZ.lab)});return L}
 function wzListHTML(q){q=q.trim().toLowerCase();const qd=q.replace(/\s/g,'');
  const L=customers().filter(c=>!q||[c.name,c.addr,c.email].some(v=>(v||'').toLowerCase().includes(q))||(qd.length>2&&(c.phone||'').replace(/\s/g,'').includes(qd)));
- return L.length?L.slice(0,150).map(c=>`<button class="card tap wzcu" data-act="wzWho" data-id="${esc(c.key)}"><b>${esc(c.name)}</b>${c.addr?`<span class="sub">${esc(c.addr.split('\n')[0])}</span>`:''}</button>`).join(''):`<p class="sub" style="text-align:center;padding:20px 0">Nobody found. Go back and type their name instead.</p>`}
+ return L.length?L.slice(0,150).map(c=>`<button class="card tap wzcu" data-act="wzWho" data-id="${esc(c.key)}"><b>${esc(c.name)}</b>${c.addr?`<span class="sub">${esc(c.addr.split('\n')[0])}</span>`:''}</button>`).join(''):`<p class="sub" style="text-align:center;padding:20px 0">${customers().length?'Nobody found. Go back and type their name instead.':'No customers yet. Everyone you do a quote, invoice, job or diary booking for will show up here.'}</p>`}
 function wzShow(){const w=WZ,Wd=w.type==='invoice'?'invoice':'quote',head=`<p class="rh" style="margin-top:0">Step ${w.step} of 3</p>`;let h='';
  if(w.step===1&&w.picking){$('#shTitle').textContent='Your customers';$('#shBody').innerHTML=`<button class="spback" data-act="wzPickNo">‹ Back</button>
   <label class="fld"><span>Search</span><input id="wzQ" class="search" type="search" autocomplete="off" placeholder="Name, street or phone number"></label>
   <div id="wzList">${wzListHTML('')}</div>`;setTimeout(()=>{const q=$('#wzQ');if(q)q.focus()},60);return}
  if(w.step===1){const nc=customers().length;
   h=`${head}<h3 class="wzq">Who's it for?</h3>
-  ${nc?`<button class="wzpick" data-act="wzPick"><span class="sic">👥</span><span class="stx"><b>Pick from your customers</b><small>${nc} people you've worked for</small></span><span class="sch">›</span></button><p class="sub" style="margin:10px 0 8px">Or a new customer:</p>`:''}
-  <label class="fld"><span>Customer's name</span><input id="wzCust" value="${esc(w.cust)}" autocomplete="off" placeholder="e.g. John Smith"></label>
+  <div class="fld"><div class="wzlab"><label for="wzCust">Customer's name</label><button class="wzpk" data-act="wzPick">👥 My customers</button></div><input id="wzCust" value="${esc(w.cust)}" autocomplete="off" placeholder="e.g. John Smith"></div>
   <label class="fld"><span>Their address</span><textarea id="wzAddr" rows="2" placeholder="Where the job is">${esc(w.addr)}</textarea></label>
   <label class="fld"><span>Their email (optional)</span><input id="wzEmail" type="email" inputmode="email" value="${esc(w.email)}" placeholder="So you can email it to them"></label>
   <div class="wzbtns"><button class="pri big1" data-act="wzNext">Next</button></div>
