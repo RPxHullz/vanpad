@@ -448,14 +448,15 @@ function drawSend(){const d=find('docs',PV);if(!d)return;PVmode='send';const c=c
  <p style="margin:0 0 14px;font-size:17px">Pick how to send it. The message is written for you${d.type==='quote'&&d.qt?', with a link so they can accept it':''}.</p>
  <div class="sendl"><a id="sdWa" class="sendb" target="_blank" rel="noopener" data-act="sentVia"><span class="sbi" style="background:#25d366">💬</span><span><b>WhatsApp</b></span></a>
  <a id="sdSms" class="sendb" data-act="sentVia"><span class="sbi" style="background:#34a853">✉︎</span><span><b>Text message</b></span></a>
- <button class="sendb" data-act="shareEmail"><span class="sbi" style="background:#2f7cf6">@</span><span><b>Email or another app</b></span></button></div>
+ <a id="emLink" class="sendb" data-act="sentVia"><span class="sbi" style="background:#2f7cf6">@</span><span><b>Email</b></span></a>
+ <button class="sendb" data-act="shareEmail"><span class="sbi" style="background:#6b7280">⋯</span><span><b>Another app</b></span></button></div>
  <details class="sdet"><summary>See or change the message</summary>
  <label class="fld"><span class="lab">Their mobile</span><input id="sdPhone" type="tel" inputmode="tel" value="${esc(c.phone||'')}" placeholder="For WhatsApp or text (optional)"></label>
  <label class="fld"><span class="lab">Their email</span><input id="emTo" type="email" value="${esc(d.email||'')}" placeholder="customer@email.com"></label>
  <label class="fld"><span class="lab">Subject</span><input id="emSub" value="${esc(emSub(d))}"></label>
  <label class="fld"><span class="lab">Message</span><textarea id="emMsg" style="min-height:260px">${esc(emMsg(d))}</textarea></label></details>
  <details class="sdet"><summary>Other ways to send</summary>
- <div class="mailapps"><a id="emGmail" class="btnlink" target="_blank" rel="noopener" data-act="sentVia">Gmail</a><a id="emOutlook" class="btnlink" target="_blank" rel="noopener" data-act="sentVia">Outlook</a><a id="emLink" class="btnlink" data-act="sentVia">Phone's mail app</a></div>
+ <div class="mailapps"><a id="emGmail" class="btnlink" target="_blank" rel="noopener" data-act="sentVia">Gmail</a><a id="emOutlook" class="btnlink" target="_blank" rel="noopener" data-act="sentVia">Outlook</a></div>
  <p class="sub" style="margin:12px 0 8px">Or copy and paste it:</p>
  <div class="copy3"><button data-act="cpTo"><b>1</b>Copy email address</button><button data-act="cpSub"><b>2</b>Copy subject</button><button data-act="cpMsg"><b>3</b>Copy message</button></div></details>`,{save:false});updMail()}
 function drawMore(){const d=find('docs',PV);if(!d)return;PVmode='more';const inv=d.type==='invoice',unpaid=inv&&d.status!=='Paid',wd=W(d).toLowerCase();
@@ -471,7 +472,7 @@ function drawMore(){const d=find('docs',PV);if(!d)return;PVmode='more';const inv
  ${inv?qbDocHTML(d):''}`,{save:false})}
 function updMail(){const sw=$('#sdWa'),ss=$('#sdSms');if(sw){const ph=($('#sdPhone')||{}).value||'',bo=$('#emMsg').value,e=encodeURIComponent,n=ph.replace(/[^\d+]/g,''),intl=n.startsWith('+')?n.slice(1):n.startsWith('0')?'44'+n.slice(1):n;sw.href=`https://wa.me/${intl}?text=${e(bo)}`;ss.href=`sms:${n}${/iPhone|iPad/.test(navigator.userAgent)?'&':'?'}body=${e(bo)}`}
  const a=$('#emLink');if(!a)return;const to=$('#emTo').value.trim(),su=$('#emSub').value,bo=$('#emMsg').value,e=encodeURIComponent;
- a.href=`mailto:${e(to)}?subject=${e(su)}&body=${e(bo)}`;
+ a.href=`mailto:${e(to)}?subject=${e(su)}&body=${e(bo.replace(/\r?\n/g,'\r\n'))}`;
  $('#emGmail').href=`https://mail.google.com/mail/?view=cm&fs=1&to=${e(to)}&su=${e(su)}&body=${e(bo)}`;
  $('#emOutlook').href=`https://outlook.live.com/mail/0/deeplink/compose?to=${e(to)}&subject=${e(su)}&body=${e(bo)}`}
 function applyEd(el){const d=find('docs',PV);if(!d)return;const f=el.dataset.f;let v=el.tagName==='INPUT'?el.value:el.innerText.replace(/\u00a0/g,' ').trim();
@@ -621,7 +622,7 @@ const A={
  cpSub:()=>copy($('#emSub').value,'Subject copied'),
  cpMsg:()=>{copy($('#emMsg').value,'Message copied. Paste it into your email.');autoSent()},
  shareEmail:async()=>{const to=$('#emTo').value.trim(),su=$('#emSub').value,bo=$('#emMsg').value;
-  if(navigator.share){try{if(to)try{await navigator.clipboard.writeText(to)}catch(e){}await navigator.share({title:su,text:bo});autoSent();if(to)toast('Their email address is copied, so paste it into the To box');return}catch(e){if(e&&e.name==='AbortError')return}}
+  if(navigator.share){try{if(to)try{await navigator.clipboard.writeText(to)}catch(e){}await navigator.share({text:bo});autoSent();if(to)toast('Their email address is copied, so paste it into the To box');return}catch(e){if(e&&e.name==='AbortError')return}}
   autoSent();location.href=$('#emLink').href},
  editBiz:()=>openForm({title:'Business details',fields:F.biz,data:S.biz,onSave:o=>{S.biz=o;toast('Business details saved')}}),
  mon:n=>{const [y,m]=V.month.split('-').map(Number);const d=new Date(y,m-1+(+n),1);V.month=d.getFullYear()+'-'+pad(d.getMonth()+1);render()},
