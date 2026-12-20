@@ -50,6 +50,10 @@ nav button svg{transition:transform .16s cubic-bezier(.2,.9,.3,1.4)}nav button.p
 .sendl{display:flex;flex-direction:column;gap:10px;margin-bottom:16px}.sendb{display:flex;align-items:center;gap:14px;min-height:64px;padding:8px 14px;border:1px solid var(--line);border-radius:16px;background:var(--card);color:var(--ink);text-decoration:none;font:inherit;font-size:18px;text-align:left;width:100%}.sbi{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;color:#fff;font-weight:800;font-size:20px;flex:none}
 .sdet{border:1px solid var(--line);border-radius:14px;padding:4px 14px;margin-bottom:10px;background:var(--card)}.sdet summary{font-weight:600;padding:12px 0;cursor:pointer;list-style:none}.sdet summary::after{content:' ›';color:var(--mut)}.sdet[open] summary::after{content:' ˅'}.sdet[open]{padding-bottom:14px}
 .duerow{display:flex;align-items:center;gap:12px;width:100%;text-align:left;font:inherit;color:var(--ink);margin-bottom:14px;border-left:4px solid var(--acc)}
+.pvmore{display:block;margin:0 auto 8px;font-size:16px}.chl{padding-bottom:6px}.chqp{display:grid;grid-template-columns:1fr 1fr;gap:10px}.chdel{color:#c0392b;padding:4px 0;min-height:36px}
+.chadd{width:100%;min-height:56px;font-size:18px;font-weight:700;border:2px dashed var(--acc);background:transparent;color:var(--acc);border-radius:16px}
+.chtot{margin:10px 0 14px}.chrow{display:flex;justify-content:space-between;padding:3px 0;font-size:16px}.chrow.big{font-size:22px;font-weight:800;border-top:1px solid var(--line);margin-top:4px;padding-top:8px}
+.chdone{text-align:center;padding:10px 0 18px}.chtick{width:64px;height:64px;border-radius:50%;background:#1d7a3d;color:#fff;font-size:34px;display:grid;place-items:center;margin:0 auto 10px}.chdone h2{margin:0 0 6px}.chdone p{margin:4px 0}
 </style>
 </head>
 <body>
@@ -416,7 +420,7 @@ function docHTML(d,ed){const b=S.biz||{},inv=d.type==='invoice',br=s=>esc(s).rep
  return `<div class="paper">
  <div class="p-top"><div>${safeImg(b.logo)?`<img class="p-logo" src="${safeImg(b.logo)}" alt="${esc(b.name||"Logo")}">`:""}<div class="p-bn">${E('b.name',b.name,'Business name')}</div><div class="p-sm">${ed?`${E('b.phone',b.phone,'Phone')} · ${E('b.email',b.email,'Email')}`:esc(contact.join(' · '))}</div></div><div class="p-r"><div class="p-ty">${inv?'Invoice':'Quote'}</div></div></div>
  <div class="p-2"><div><div class="p-l">${inv?'Bill to':'For'}</div><b>${E('cust',d.cust,'Customer name')}</b><br>${E('addr',d.addr,'Customer address')}</div><div><div class="p-l">Date</div>${D('date',d.date)}<div class="p-l" style="margin-top:6px">${inv?'Due':'Valid until'}</div>${D('due',d.due)}</div></div>
- <table class="p-t"><thead><tr><th>Item</th><th>Qty</th><th>Price</th><th>Total</th>${ed?'<th></th>':''}</tr></thead><tbody>${d.one?(()=>{const s0=d.lines.reduce((a,l)=>a+l.q*l.p,0);return `<tr><td>${E('oneDesc',d.oneDesc||'Labour and materials','What it\'s for')}</td><td>1</td><td>${money(s0)}</td><td>${money(s0)}</td>${ed?'<td></td>':''}</tr>`})():d.lines.map((l,i)=>`<tr><td>${E('l.'+i+'.d',l.d,'Item')}</td><td>${E('l.'+i+'.q',String(l.q))}</td><td>£${E('l.'+i+'.p',(+l.p||0).toFixed(2))}</td><td data-amt="${i}">${money(l.q*l.p)}</td>${ed?`<td><button class="pv-x" data-act="pvDel" data-id="${i}" aria-label="Remove line">×</button></td>`:''}</tr>`).join('')}</tbody></table>${d.one&&ed?`<p class="p-sm" style="margin:8px 0 0">Your customer sees one price. Only you see the breakdown: ${d.lines.map(l=>esc(l.d)+' '+money(l.q*l.p)).join(', ')}. To change it, untick “One price” above.</p>`:''}
+ <table class="p-t"><thead><tr><th>Item</th><th>Qty</th><th>Price</th><th>Total</th>${ed?'<th></th>':''}</tr></thead><tbody>${d.one?(()=>{const s0=d.lines.reduce((a,l)=>a+l.q*l.p,0);return `<tr><td>${E('oneDesc',d.oneDesc||'Labour and materials','What it\'s for')}</td><td>1</td><td>${money(s0)}</td><td>${money(s0)}</td>${ed?'<td></td>':''}</tr>`})():d.lines.map((l,i)=>`<tr><td>${E('l.'+i+'.d',l.d,'Item')}</td><td>${E('l.'+i+'.q',String(l.q))}</td><td>£${E('l.'+i+'.p',(+l.p||0).toFixed(2))}</td><td data-amt="${i}">${money(l.q*l.p)}</td>${ed?`<td><button class="pv-x" data-act="pvDel" data-id="${i}" aria-label="Remove line">×</button></td>`:''}</tr>`).join('')}</tbody></table>${d.one&&ed?`<p class="p-sm" style="margin:8px 0 0">Your customer sees one price. Only you see the breakdown: ${d.lines.map(l=>esc(l.d)+' '+money(l.q*l.p)).join(', ')}. To change anything, tap ✏️ Change it.</p>`:''}
  ${ed?'<button class="pv-add" data-act="pvAdd">+ Add materials</button>':''}
  <div class="p-tot" id="ptot">${totHTML(d)}</div>
  ${d.notes||ed?`<div class="p-n">${E('notes',d.notes,'Note (optional)')}</div>`:''}
@@ -435,10 +439,11 @@ let PVmode='doc';
 function drawPreview(){const d=find('docs',PV);if(!d)return;PVmode='doc';const body=$('#shBody'),sc=body.scrollTop;const inv=d.type==='invoice',unpaid=inv&&d.status!=='Paid';
  $('#shTitle').textContent=W(d)+(d.cust?' · '+d.cust:'');
  body.innerHTML=`<button class="pri sendbig" data-act="sendDoc" data-id="${d.id}">${d.status==='Draft'?'Send':'Send again'}${d.cust?' to '+esc(first(d.cust)):''}</button>
- <div class="pv2">${inv?(unpaid?`<button data-act="markPaid" data-id="${d.id}">✓ I've been paid</button>`:''):`<button data-act="toInv" data-id="${d.id}">Make invoice</button>`}<button data-act="pvMore" data-id="${d.id}">More…</button></div>
+ <div class="pv2"><button data-act="chgDoc" data-id="${d.id}">✏️ Change it</button>${inv?(unpaid?`<button data-act="markPaid" data-id="${d.id}">✓ Paid</button>`:''):`<button data-act="toInv" data-id="${d.id}">Make invoice</button>`}</div>
+ <button class="ghost pvmore" data-act="pvMore" data-id="${d.id}">More options ›</button>
  <div class="pvchk"><label class="chk" style="margin:0"><input type="checkbox" id="pvVat"${d.vat?' checked':''}>Add VAT 20%</label>${d.lines.length>1?`<label class="chk" style="margin:0"><input type="checkbox" id="pvOne"${d.one?' checked':''}>One price</label>`:''}</div>
  ${d.type==='quote'?qPanel(d):''}
- <p class="sub" style="margin:14px 0 0">This is what your customer sees. Tap any underlined bit to change it.</p>
+ <p class="sub" style="margin:14px 0 0">This is what your customer sees. To change anything, tap ✏️ Change it.</p>
  ${docHTML(d,1)}
  `;
  body.scrollTop=sc;if(d.type==='quote')qEnsure(d)}
@@ -459,6 +464,28 @@ function drawSend(){const d=find('docs',PV);if(!d)return;PVmode='send';const c=c
  <div class="mailapps"><a id="emGmail" class="btnlink" target="_blank" rel="noopener" data-act="sentVia">Gmail</a><a id="emOutlook" class="btnlink" target="_blank" rel="noopener" data-act="sentVia">Outlook</a></div>
  <p class="sub" style="margin:12px 0 8px">Or copy and paste it:</p>
  <div class="copy3"><button data-act="cpTo"><b>1</b>Copy email address</button><button data-act="cpSub"><b>2</b>Copy subject</button><button data-act="cpMsg"><b>3</b>Copy message</button></div></details>`,{save:false});updMail()}
+let CH=null;
+function chgTotal(){const sub=CH.lines.reduce((a,l)=>a+(+l.q||0)*(+l.p||0),0),v=CH.vat?r2(sub*0.2):0;return {sub,v,t:sub+v}}
+function chgTotHTML(){const t=chgTotal();return `${CH.vat?`<div class="chrow"><span>Before VAT</span><span>${money(t.sub)}</span></div><div class="chrow"><span>VAT 20%</span><span>${money(t.v)}</span></div>`:''}<div class="chrow big"><span>Total</span><span>${money(t.t)}</span></div>`}
+function drawChg(focusLast){const d=find('docs',CH.id);if(!d)return;PVmode='chg';const wd=W(d).toLowerCase();
+ openSheet(`Change the ${wd}`,`<button class="spback" data-act="viewDoc" data-id="${d.id}">‹ Back without saving</button>
+ <p style="margin:0 0 12px;font-size:17px">Change, add or remove anything, then tap <b>Save</b>.</p>
+ ${CH.lines.map((l,i)=>`<div class="card chl"><label class="fld"><span>What is it?</span><input data-ci="${i}" data-cf="d" value="${esc(l.d)}" placeholder="e.g. Extra double socket"></label>
+  <div class="chqp"><label class="fld"><span>How many</span><input data-ci="${i}" data-cf="q" type="number" inputmode="decimal" min="0" step="any" value="${esc(l.q)}"></label><label class="fld"><span>Price £${+l.q!==1?' each':''}</span><input data-ci="${i}" data-cf="p" type="number" inputmode="decimal" step="0.01" value="${esc(l.p)}" placeholder="0"></label></div>
+  <button class="ghost chdel" data-act="chDel" data-id="${i}">Remove this</button></div>`).join('')}
+ <button class="chadd" data-act="chAdd">+ Add something</button>
+ <label class="chk" style="margin:14px 0 6px"><input type="checkbox" id="chVat"${CH.vat?' checked':''}>Add VAT 20%</label>
+ ${CH.lines.length>1?`<label class="chk" style="margin:0 0 6px"><input type="checkbox" id="chOne"${CH.one?' checked':''}><span>Show the customer one price<span class="sub" style="display:block;font-weight:400">Everything added together, not split up</span></span></label>
+ <label class="fld" id="chOneW"${CH.one?'':' hidden'}><span>What the customer sees</span><input id="chOneDesc" value="${esc(CH.oneDesc||'Labour and materials')}"></label>`:''}
+ <div class="card chtot" id="chTot">${chgTotHTML()}</div>
+ <button class="pri" data-act="chSave" style="width:100%;min-height:58px;font-size:19px">Save</button>`,{save:false});
+ if(focusLast){const ins=document.querySelectorAll('[data-cf=d]');const el=ins[ins.length-1];if(el){el.focus();el.scrollIntoView({block:'center'})}}}
+document.addEventListener('input',e=>{const t=e.target;if(!CH||PVmode!=='chg')return;
+ if(t.dataset&&t.dataset.cf){const l=CH.lines[+t.dataset.ci];if(!l)return;l[t.dataset.cf]=t.dataset.cf==='d'?t.value:t.value;const tt=$('#chTot');if(tt)tt.innerHTML=chgTotHTML()}
+ if(t.id==='chOneDesc')CH.oneDesc=t.value});
+document.addEventListener('change',e=>{const t=e.target;if(!CH||PVmode!=='chg')return;
+ if(t.id==='chVat'){CH.vat=t.checked;$('#chTot').innerHTML=chgTotHTML()}
+ if(t.id==='chOne'){CH.one=t.checked;const w=$('#chOneW');if(w)w.hidden=!t.checked}});
 function drawMore(){const d=find('docs',PV);if(!d)return;PVmode='more';const inv=d.type==='invoice',unpaid=inv&&d.status!=='Paid',wd=W(d).toLowerCase();
  const row=(act,ic,t,sub)=>`<button class="srowb" data-act="${act}" data-id="${d.id}"><span class="sic">${ic}</span><span class="stx"><b>${t}</b>${sub?`<small>${sub}</small>`:''}</span><span class="sch">›</span></button>`;
  openSheet('More',`<button class="spback" data-act="viewDoc" data-id="${d.id}">‹ Back to the ${wd}</button><div class="slist">
@@ -605,6 +632,15 @@ const A={
  usePre:id=>wzStart(curType(),id),
  viewDoc:id=>{spec=null;PV=id;openSheet('','',{save:false});drawPreview()},
  sendDoc:id=>{PV=id;drawSend()},
+ chgDoc:id=>{const d=find('docs',id);if(!d)return;PV=id;CH={id,lines:d.lines.map(l=>({d:l.d||'',q:l.q,p:l.p})),vat:!!d.vat,one:!!d.one,oneDesc:d.oneDesc||''};if(!CH.lines.length)CH.lines.push({d:'',q:1,p:''});drawChg()},
+ chAdd:()=>{CH.lines.push({d:'',q:1,p:''});drawChg(true)},
+ chDel:i=>{CH.lines.splice(+i,1);if(!CH.lines.length)CH.lines.push({d:'',q:1,p:''});drawChg()},
+ chSave:()=>{const d=find('docs',CH.id);if(!d)return;const L=CH.lines.map(l=>({d:String(l.d||'').trim(),q:+l.q||0,p:r2(+l.p||0)})).filter(l=>l.d||l.p);
+  if(!L.length){toast('Add at least one thing with a price');return}const nameless=L.findIndex(l=>!l.d);if(nameless>=0){toast('Say what each thing is');const el=document.querySelectorAll('[data-cf=d]')[nameless];if(el)el.focus();return}
+  d.lines=L.map(l=>({...l,q:l.q||1}));d.vat=CH.vat;d.one=CH.one&&L.length>1;d.oneDesc=d.one?(CH.oneDesc||'Labour and materials'):d.oneDesc;save();render();const wd=W(d).toLowerCase(),t=tot(d).t;
+  openSheet('Saved',`<div class="chdone"><div class="chtick">✓</div><h2>${W(d)} changed</h2><p>The new total is <b>${money(t)}</b>.</p>${d.type==='quote'&&d.qt?`<p class="sub">${esc(first(d.cust)==='there'?'Your customer':first(d.cust))}'s link already shows the new ${wd}.</p>`:''}</div>
+  <button class="pri sendbig" data-act="sendDoc" data-id="${d.id}">Send it to ${esc(first(d.cust)==='there'?'them':first(d.cust))}</button>
+  <button style="width:100%;min-height:52px" data-act="viewDoc" data-id="${d.id}">See the ${wd}</button>`,{save:false})},
  pvMore:id=>{PV=id;drawMore()},
  presets:t=>{PV=null;spec=null;V.preT=t;openSheet('Saved jobs',presetsHTML(t),{save:false})},
  call:()=>{},
