@@ -868,7 +868,7 @@ document.addEventListener('change',async e=>{const t=e.target;if(t.id==='f_vat')
  if(t.id==='phIn'&&t.files.length){toast('Adding photos…');for(const f of t.files){const d=await shrink(f);if(d)draft.photos.push(d)}t.value='';$('#phs').innerHTML=photosHTML()}});
 
 /* ---------- Address suggestions (Google Places) ---------- */
-const GKEY='AIzaSyAQAz-Y0P-mJliPjFL1zd3rEuMU1OtZD78',ADDR_SEL='#wzAddr,#f_addr';
+const GKEY='AIzaSyBLT7SHHcSONhA3Ww0vf-wxsete776f1_Q',ADDR_SEL='#wzAddr,#f_addr';
 let acT=0,acTok='',acEl=null,acN=0,acOff=false;
 const acTokNew=()=>(crypto.randomUUID?crypto.randomUUID():uid()+uid());
 function acBox(){let b=document.getElementById('acBox');if(!b){b=document.createElement('div');b.id='acBox';b.setAttribute('role','listbox');document.body.appendChild(b)}return b}
