@@ -45,6 +45,7 @@ textarea{min-height:120px;resize:vertical}
 .hide{display:none!important}
 footer{text-align:center;font-size:14px;color:var(--mut);margin-top:26px}
 footer a{color:var(--mut)}
+.dl{margin:0 0 12px;border-color:#16171a;color:#16171a}
 .load{text-align:center;padding:60px 0;color:var(--mut)}
 </style>
 </head>
@@ -74,6 +75,7 @@ function draw(){const q=Q,inv=q.kind==='invoice',acc=!inv&&q.status==='accepted'
   :inv?`<h1>Your invoice from ${esc(biz)}</h1><p class="sub">The bank details to pay by transfer are at the bottom of the invoice. Got a question? Ask below.</p>`
   :`<h1>Your quote from ${esc(biz)}</h1><p class="sub">Have a look below. If you're happy, accept it. If not, ask a question or ask for a change.</p>`}
  <div class="card doc"><iframe id="doc" title="${inv?'The invoice':'The quote'}" sandbox="allow-same-origin" referrerpolicy="no-referrer"></iframe></div>
+ <button class="dl" id="dlGo">⬇ Download ${inv?'invoice':'quote'} (PDF)</button>
  ${inv?`<div class="stack" id="btns"><button data-o="ask">Ask a question</button></div>`:''}
  ${acc||inv?'':`<div class="stack" id="btns"><button class="go" data-o="acc">✓ Accept this quote</button><button data-o="ask">Ask a question or ask for a change</button></div>
  <div class="card ${open==='acc'?'':'hide'}" id="accBox"><label><span>Your name</span><input id="qName" autocomplete="name" value="${esc(keep.name||NM()||q.cust||'')}"></label>
@@ -93,8 +95,31 @@ function draw(){const q=Q,inv=q.kind==='invoice',acc=!inv&&q.status==='accepted'
  const sg=document.getElementById('askGo');sg.onclick=async()=>{const m=document.getElementById('qMsg').value.trim(),n=document.getElementById('qName2').value.trim(),er=document.getElementById('askErr');er.textContent='';if(!m){er.textContent='Please type your message';return}
   sg.disabled=true;sg.textContent='Sending…';try{try{if(n)localStorage.setItem('vp.qname',n)}catch(e){}Q=await rpc('quote_ask',{p_token:T,p_name:n,p_body:m});document.getElementById('qMsg').value='';open='ask';draw();const b=document.getElementById('askBox');b.scrollIntoView({block:'start'});const ok=document.createElement('p');ok.className='fine';ok.style.fontWeight='700';ok.style.color='var(--ok)';ok.textContent='Sent. You\'ll see their reply here.';b.prepend(ok)}catch(e){er.textContent=e.message;sg.disabled=false;sg.textContent='Send message'}};
 }
-load();
-setInterval(async()=>{if(document.hidden||!Q)return;const a=document.activeElement;if(a&&/INPUT|TEXTAREA/.test(a.tagName)&&a.value)return;try{const q=await rpc('quote_view',{p_token:T});if(q&&JSON.stringify([q.status,q.msgs,q.snap.length])!==JSON.stringify([Q.status,Q.msgs,Q.snap.length])){Q=q;draw()}}catch(e){}},30000);
+let LIBS=null;
+const ls=src=>new Promise((r,j)=>{const s=document.createElement('script');s.src=src;s.onload=r;s.onerror=()=>j(new Error('load'));document.head.appendChild(s)});
+const libs=()=>LIBS||(LIBS=Promise.all([window.html2canvas?0:ls('/pdf/html2canvas.min.js'),window.jspdf?0:ls('/pdf/jspdf.umd.min.js')]).catch(e=>{LIBS=null;throw e}));
+async function makePdf(){await libs();const q=Q,inv=q.kind==='invoice';
+ const f=document.createElement('iframe');f.setAttribute('sandbox','allow-same-origin');f.style.cssText='position:fixed;left:-12000px;top:0;width:794px;height:1123px;border:0';
+ f.srcdoc=(q.snap||'').replace('</head>','<style>html,body{background:#fff!important}body{padding:56px 60px!important;margin:0!important}.paper{border:0!important;border-radius:0!important;box-shadow:none!important}</style></head>');
+ document.body.appendChild(f);await new Promise(r=>{f.onload=r});await new Promise(r=>setTimeout(r,60));
+ try{const doc=f.contentDocument,el=doc.body;const c=await window.html2canvas(el,{scale:2,backgroundColor:'#ffffff',logging:false,windowWidth:794,width:794,height:el.scrollHeight});
+  const {jsPDF}=window.jspdf;const pdf=new jsPDF({unit:'mm',format:'a4'});const pw=210,ph=297,pp=Math.floor(c.width*ph/pw);let y=0,first=true;
+  while(y<c.height){const h=Math.min(pp,c.height-y);const sc=document.createElement('canvas');sc.width=c.width;sc.height=h;const g=sc.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,sc.width,h);g.drawImage(c,0,y,c.width,h,0,0,c.width,h);
+   if(!first)pdf.addPage();pdf.addImage(sc.toDataURL('image/jpeg',0.92),'JPEG',0,0,pw,h*pw/c.width);first=false;y+=h}
+  const name=((inv?'Invoice':'Quote')+' from '+(q.biz||'VanPad')).replace(/[^\w £&-]+/g,' ').replace(/\s+/g,' ').trim()+'.pdf';
+  return new File([pdf.output('blob')],name,{type:'application/pdf'})}finally{f.remove()}}
+let FILE=null,URLS='';
+function saveFile(file){if(URLS)URL.revokeObjectURL(URLS);URLS=URL.createObjectURL(file);const a=document.createElement('a');a.href=URLS;a.download=file.name;document.body.appendChild(a);a.click();a.remove()}
+document.addEventListener('click',async e=>{const b=e.target.closest('#dlGo');if(!b)return;
+ if(FILE&&b.dataset.ready){try{if(matchMedia('(pointer:coarse)').matches&&navigator.canShare&&navigator.canShare({files:[FILE]})){await navigator.share({files:[FILE]});return}}catch(err){if(err.name==='AbortError')return}saveFile(FILE);return}
+ const t=b.textContent;b.disabled=true;b.textContent='Making your PDF…';
+ try{FILE=await makePdf();b.dataset.ready='1';
+  if(matchMedia('(pointer:coarse)').matches&&navigator.canShare&&navigator.canShare({files:[FILE]})){try{await navigator.share({files:[FILE]})}catch(err){if(err.name!=='AbortError'){b.textContent='⬇ Tap to save your PDF';b.disabled=false;return}}}
+  else saveFile(FILE)}
+ catch(err){alert('Sorry, the PDF could not be made. Check your signal and try again.')}
+ b.disabled=false;b.textContent=t});
+load();setTimeout(()=>libs().catch(()=>{}),1500);
+setInterval(async()=>{if(document.hidden||!Q)return;const a=document.activeElement;if(a&&/INPUT|TEXTAREA/.test(a.tagName)&&a.value)return;try{const q=await rpc('quote_view',{p_token:T});if(q&&JSON.stringify([q.status,q.msgs,q.snap.length])!==JSON.stringify([Q.status,Q.msgs,Q.snap.length])){Q=q;FILE=null;draw()}}catch(e){}},30000);
 })();
 </script>
 </body>
