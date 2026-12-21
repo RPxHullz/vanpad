@@ -440,7 +440,7 @@ const first=s=>{const w=(s||'').trim().split(/\s+/).filter(Boolean);if(!w.length
 const W=d=>d.type==='invoice'?'Invoice':'Quote';
 const ref=d=>{const w=(d.cust||'').trim().split(/\s+/).filter(Boolean);return w.length?w[w.length-1]:'Your name'};
 const emSub=d=>`${d.type==='invoice'?'Invoice':'Quote'} from ${S.biz.name||'us'}`;
-const bankText=d=>{const b=S.biz||{};if(!b.accNo&&!b.sortCode)return '';return ['To pay by bank transfer:',`Account name: ${b.accName||b.name||''}`,`Sort code: ${b.sortCode||''}`,`Account number: ${b.accNo||''}`,`Reference: ${ref(d)}`,`Amount: ${money(bal(d)||tot(d).t)}`].join('\n')};
+const bankText=d=>{const b=S.biz||{};if((!b.accNo||/^0+$/.test(b.accNo))&&(!b.sortCode||/^[0-]+$/.test(b.sortCode)))return '';return ['To pay by bank transfer:',`Account name: ${b.accName||b.name||''}`,`Sort code: ${b.sortCode||''}`,`Account number: ${b.accNo||''}`,`Reference: ${ref(d)}`,`Amount: ${money(bal(d)||tot(d).t)}`].join('\n')};
 const emMsg=d=>{const inv=d.type==='invoice',t=tot(d),bk=inv?bankText(d):'';return `Hi ${first(d.cust)},\n\n${inv?`Here's your invoice for ${money(bal(d)||t.t)}, due by ${fmtL(d.due)}.`:`Here's your quote for ${money(t.t)}${d.vat?' (inc. VAT)':''}, valid until ${fmtL(d.due)}.`}\n\n${docText(d,1)}\n\n${inv?(d.qt?`See your invoice here:\n${qUrl(d)}\n\n`:'')+(bk?bk+'\n\n':''):(d.qt?`See the full quote, accept it or ask a question here:\n${qUrl(d)}\n\n`:'Just reply to this email to go ahead.\n\n')}Thanks,\n${[S.biz.name,S.biz.phone].filter(Boolean).join('\n')}`};
 let PV=null;
 let PVmode='doc';
@@ -578,6 +578,7 @@ const F={
  job:[{k:'title',label:'Job title'},{k:'cust',label:'Customer name'},{k:'addr',label:'Address'},{k:'phone',label:'Phone',type:'tel'},{k:'date',label:'Start date',type:'date'},{k:'end',label:'End date (same as start if it is one day)',type:'date'},{k:'who',label:'Who\'s doing it?',type:'who'},{k:'status',label:'Status',type:'select',opts:['Booked','In progress','Done'].map(s=>[s,s])},{k:'notes',label:'Notes',type:'textarea'},{k:'photos',label:'Photos',type:'photos'}],
  log:[{k:'text',label:'What got done',type:'textarea'},{k:'date',label:'Date',type:'date'}],
  diary:[{k:'title',label:'What'},{k:'date',label:'Date',type:'date'},{k:'time',label:'Time',type:'time'},{k:'cust',label:'Customer name'},{k:'phone',label:'Customer phone',type:'tel'},{k:'email',label:'Customer email',type:'email'},{k:'addr',label:'Address',type:'textarea'},{k:'who',label:'Who\'s doing it?',type:'who'},{k:'note',label:'Note',type:'textarea'},{type:'btn',label:'Turn into a job (multi-day, photos, log)',act:'diaryToJob'}],
+ bizQuick:[{k:'name',label:'Business name (or your name)'},{k:'phone',label:'Phone',type:'tel'},{k:'email',label:'Email',type:'email'},{k:'addr',label:'Business address',type:'textarea'},{k:'accName',label:'Bank account name'},{k:'sortCode',label:'Sort code'},{k:'accNo',label:'Account number'}],
  biz:[{k:'name',label:'Business name'},{k:'trade',label:'What you do (one line)'},{k:'addr',label:'Business address',type:'textarea'},{k:'phone',label:'Phone',type:'tel'},{k:'email',label:'Email',type:'email'},{k:'vatno',label:'VAT number (leave blank if not VAT registered)'},{k:'accName',label:'Bank account name'},{k:'sortCode',label:'Sort code'},{k:'accNo',label:'Account number'},{k:'terms',label:'Terms (shown at the bottom)',type:'textarea'}],
  stock:[{k:'name',label:'Item'},{k:'cat',label:'Category',type:'cat'},{k:'qty',label:'How many you have',type:'number'},{k:'unit',label:'Unit (rolls, each, boxes)'},{k:'min',label:'Reorder when at or below',type:'number'}]};
 
@@ -618,7 +619,7 @@ function setPage(id){
  <textarea id="rest" placeholder="Paste a backup here to restore it" aria-label="Paste backup"></textarea><div class="acts"><button data-act="restore">Restore backup</button></div>
  <h2 style="font-size:17px;margin:22px 0 6px">Start again</h2><p class="sub" style="margin:0 0 10px">Deletes all your quotes, invoices, jobs, diary and stock.</p><div class="acts" style="margin:0"><button class="del" data-act="wipe" id="wipe">Delete everything</button></div>`];
  return null}
-function openSheet(title,html,{save:sv=true,del=false}={}){$('#shTitle').textContent=title;$('#shBody').innerHTML=html;$('#shSave').hidden=!sv;$('#shDel').hidden=!del;$('#shFoot').hidden=!sv&&!del;delArm=0;$('#shDel').textContent='Delete';$('#sheet').hidden=false;document.body.classList.add('lock');$('#shBody').scrollTop=0}
+function openSheet(title,html,{save:sv=true,del=false}={}){$('#shTitle').textContent=title;$('#shBody').innerHTML=html;$('#shSave').hidden=!sv;$('#shSave').textContent='Save';$('#shDel').hidden=!del;$('#shFoot').hidden=!sv&&!del;delArm=0;$('#shDel').textContent='Delete';$('#sheet').hidden=false;document.body.classList.add('lock');$('#shBody').scrollTop=0}
 function closeSheet(){$('#sheet').hidden=true;document.body.classList.remove('lock');spec=null;PV=null}
 function openForm(s){if(TEAM&&(s.fields===F.job||s.fields===F.diary))s={...s,fields:s.fields.filter(f=>f.k!=='phone'&&f.k!=='email')};spec=s;draft=clone(s.data||{});if(s.fields.some(f=>f.type==='photos'))draft.photos=draft.photos||[];openSheet(s.title,s.fields.map(fieldHTML).join(''),{del:!!s.onDelete});updTot()}
 function collect(){const o={};for(const f of spec.fields){if(f.type==='btn')continue;if(f.type==='who'){o.who=(draft.who||[]).slice();continue}const e=$('#f_'+f.k);
@@ -651,7 +652,7 @@ const A={
  keepSample:()=>{S.sample=false;save();render()},
  newPre:()=>openForm({title:'Save a job',fields:F.pre,data:{name:'',type:curType(),vat:true,lines:[{d:'',q:1,p:0}]},onSave:o=>S.presets.push({id:uid(),...o})}),
  editPre:id=>{const p=find('presets',id);openForm({title:'Edit saved job',fields:F.pre,data:p,onSave:o=>Object.assign(p,o),onDelete:()=>S.presets=S.presets.filter(x=>x!==p)})},
- usePre:id=>wzStart(curType(),id),
+ usePre:id=>{const go=()=>wzStart(curType(),id);if(!needBiz(go))go()},
  viewDoc:id=>{spec=null;PV=id;openSheet('','',{save:false});drawPreview()},
  sendDoc:id=>{PV=id;drawSend()},
  pdfDoc:async(id,el)=>{const d=find('docs',id);if(!d)return;if(el){el.disabled=true;el.dataset.t=el.innerHTML;el.innerHTML='Making your PDF…'}let f;
@@ -691,7 +692,7 @@ const A={
  editBiz:()=>openForm({title:'Business details',fields:F.biz,data:S.biz,onSave:o=>{S.biz=o;toast('Business details saved')}}),
  mon:n=>{const [y,m]=V.month.split('-').map(Number);const d=new Date(y,m-1+(+n),1);V.month=d.getFullYear()+'-'+pad(d.getMonth()+1);render()},
  goToday:()=>{V.day=today();V.month=V.day.slice(0,7);render()},
- newDoc:()=>wzStart(curType()),
+ newDoc:()=>{if(!needBiz(()=>wzStart(curType())))wzStart(curType())},
  editDoc:id=>{const d=find('docs',id);openForm({title:'Edit '+W(d).toLowerCase(),fields:F.doc,data:d,preview:id,onSave:o=>{Object.assign(d,o);V.tab=tabFor(d.type)},onDelete:()=>S.docs=S.docs.filter(x=>x!==d)})},
  copyDoc:id=>{const d=find('docs',id);copy(docText(d),'Copied. Paste it into a text or email.');if(d&&d.status==='Draft'){d.status='Sent';save();render()}},
  toInv:id=>{const d=find('docs',id);const n={...clone(d),id:uid(),type:'invoice',no:nextNo('invoice'),date:today(),due:addDays(today(),14),status:'Draft'};if(d.status!=='Paid')d.status='Accepted';S.docs.push(n);save();closeSheet();V.tab='invoices';render();scrollTo(0,0);A.viewDoc(n.id);toast('Invoice created from the quote')},
@@ -753,7 +754,7 @@ const d=find('docs',id);if(!d)return;PV=null;spec=null;RM={id};
  docf:id=>{const [t,f]=id.split('|');if(t==='invoice')V.if=f;else V.qf=f;render()},
  people:()=>{CUR=null;spec=null;PV=null;openSheet('Customers & search',`<input class="search" id="cq" type="search" placeholder="Search customers, addresses or items" value="${esc(V.cq)}" autocomplete="off" aria-label="Search customers, addresses or items"><div id="cres">${searchHTML(V.cq)}</div>`,{save:false})},
  cust:id=>{const c=customers().find(x=>x.key===id);if(!c)return;CUR=c.key;openSheet(c.name,custHTML(c),{save:false})},
- custNew:t=>{const c=customers().find(x=>x.key===CUR);if(!c)return;const d=blankDoc(t);d.cust=c.name;d.addr=c.addr;if(c.email)d.email=c.email;closeSheet();setTimeout(()=>docForm(d,'New '+t+' for '+c.name),200)},
+ custNew:t=>{if(needBiz(()=>A.custNew(t)))return;const c=customers().find(x=>x.key===CUR);if(!c)return;const d=blankDoc(t);d.cust=c.name;d.addr=c.addr;if(c.email)d.email=c.email;closeSheet();setTimeout(()=>docForm(d,'New '+t+' for '+c.name),200)},
  custJob:id=>{closeSheet();V.tab='jobs';V.job=id;render();scrollTo(0,0)},
  custDay:id=>{closeSheet();V.tab='diary';V.day=id;V.month=id.slice(0,7);V.job=null;render();scrollTo(0,0)},
  newJob:()=>openForm({title:'New job',fields:F.job,data:{title:'',cust:'',addr:'',phone:'',date:today(),end:today(),status:'Booked',notes:'',photos:[]},onSave:o=>{const j={id:uid(),log:[],...fixJob(o)};S.jobs.push(j);V.job=j.id}}),
@@ -982,6 +983,11 @@ function shrinkLogo(f){return new Promise(r=>{const u=URL.createObjectURL(f),i=n
 /* ---------- Step-by-step new quote / invoice ---------- */
 let WZ=null;
 const num=v=>{const n=parseFloat(String(v||'').replace(/[£,\s]/g,''));return isFinite(n)?n:0};
+const bizOk=()=>!!(TEAM||(S.biz&&S.biz.name));
+function needBiz(then){if(bizOk())return false;const B=S.biz||blankBiz(),z=v=>/^[0-]*$/.test(v||'')?'':v;
+ openForm({title:'First, your business details',fields:F.bizQuick,data:{...B,sortCode:z(B.sortCode),accNo:z(B.accNo)},onSave:o=>{S.biz={...B,...o,accName:o.accName||o.name};toast('Saved. Now your quote.');setTimeout(then,350)}});
+ const bd=$('#shBody');if(bd)bd.insertAdjacentHTML('afterbegin','<div class="note" style="margin:0 0 14px"><b>You only do this once.</b> Your name and phone number go on every quote and invoice for you. Add your bank details so customers can pay you straight away.</div>');
+ const sv=$('#shSave');if(sv)sv.textContent='Save and carry on';return true}
 function wzStart(type,preId){const pre=preId?find('presets',preId):null;WZ={type:pre?(pre.type||type):type,step:1,cust:'',addr:'',email:'',pre:pre?pre.id:null,desc:'',mat:'',lab:'',vat:pre?!!pre.vat:!!(S.biz&&S.biz.vatno)};spec=null;PV=null;wzShow()}
 function wzLines(){if(WZ.pre){const p=find('presets',WZ.pre);if(p)return clone(p.lines)}const L=[],d=WZ.desc.trim();if(num(WZ.mat))L.push({d:d?d+': materials':'Materials',q:1,p:num(WZ.mat)});if(num(WZ.lab))L.push({d:d?d+': labour':'Labour',q:1,p:num(WZ.lab)});return L}
 function wzListHTML(q){q=q.trim().toLowerCase();const qd=q.replace(/\s/g,'');
