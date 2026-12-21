@@ -867,23 +867,20 @@ document.addEventListener('change',async e=>{const t=e.target;if(t.id==='f_vat')
 
 /* ---------- Guided tour ---------- */
 const TOUR=[
- {e:'👋',t:'Welcome to VanPad',x:'This quick tour shows you around in about a minute. Tap Next to go through it, Back to go back, or Skip if you want to explore on your own.'},
- {tab:'quotes',sel:'nav [data-id=quotes]',t:'Quotes',x:'This is where your quotes live. Tap any quote to see it and send it.'},
- {tab:'quotes',sel:'[data-act=newDoc]',t:'Make a quote',x:'Tap + New quote and it walks you through it step by step: who it\'s for, what the job is, and the price.'},
- {tab:'quotes',sel:'[data-act=presets]',t:'Saved jobs',x:'Do the same jobs a lot? Save them once, like "Consumer unit upgrade", and quote them in one tap next time.'},
- {tab:'invoices',sel:'nav [data-id=invoices]',t:'Invoices',x:'Turn an accepted quote into an invoice with Make invoice, or start a new one here. Your bank details go at the bottom so customers can pay you straight away.'},
- {tab:'invoices',sel:'#main .swr, #main [data-act=newDoc]',t:'See it and send it',x:'Tap any invoice to see exactly what your customer gets. Then tap Send and pick WhatsApp, text or email.'},
- {tab:'jobs',sel:'nav [data-id=jobs]',t:'Jobs',x:'For work that takes more than a day. Keep notes, photos and a daily log so you never forget what was done.'},
- {tab:'diary',sel:'nav [data-id=diary]',t:'Diary',x:'Book visits weeks or months ahead, with the customer\'s phone number and address ready to tap.'},
- {tab:'stock',sel:'nav [data-id=stock]',t:'Van stock',x:'Pick your trade and you get ready-made categories to match. Tap a category to open it, use + and − to count, and see what\'s running low.'},
- {tab:'quotes',sel:'header [data-act=more]',t:'Settings',x:'Start here: add your business name, phone and bank details. They go on every quote and invoice. '},
- {tab:'quotes',sel:'header [data-act=help]',t:'Need a hand?',x:'Tap Help any time to call, text or email us. We\'ll talk you through it.'},
- {tab:'quotes',sel:'header [data-act=people]',t:'Customers & search',x:'Tap Customers to find anything: a customer, an address or an item. Every customer gets their own page showing what they owe and their whole history.'},
-  {e:'✅',t:'You\'re all set',x:'That\'s everything. You can see this tour again from Help.',last:true}
+ {e:'👋',t:'Welcome to VanPad',x:'This takes about a minute. We\'ll show you the main bits, then you\'re ready to go.'},
+ {owner:1,tab:'quotes',sel:'header [data-act=more]',t:'Do this first',x:'Tap Settings and add your business name, phone number and bank details. You only do it once. They go on every quote and invoice for you.'},
+ {tab:'quotes',sel:'[data-act=newDoc]',t:'Make a quote',x:'Tap + New quote. It asks three things: who it\'s for, what the job is, and how much. That\'s it.'},
+ {tab:'quotes',sel:'#main .swr, nav [data-id=quotes]',t:'Send it',x:'Tap any quote, then tap the big Send button. Pick WhatsApp, text or email. Your customer gets a link and taps Accept.'},
+ {tab:'quotes',sel:'#main .swr, nav [data-id=quotes]',t:'Need to change it?',x:'Customer wants something extra? Open the quote and tap ✏️ Change it. Fix the price or add a line, then send it again.'},
+ {owner:1,tab:'quotes',sel:'[data-act=presets]',t:'Saved jobs',x:'Do the same job a lot, like plastering a room or a garden wall? Save it once and quote it in one tap next time.'},
+ {tab:'invoices',sel:'nav [data-id=invoices]',t:'Get paid',x:'Job done? Open the quote and tap Make invoice. Your bank details are on it, so your customer can pay you straight away.'},
+ {tab:'quotes',sel:'nav',t:'The rest can wait',x:'Jobs, Diary and Van stock are down here when you want them. You don\'t need them to start.'},
+ {tab:'quotes',sel:'header [data-act=help]',t:'Stuck?',x:'Tap Help any time. Call or text us and we\'ll sort it, or watch the short how-to videos.'},
+ {e:'✅',t:'You\'re ready',x:'Start with Settings, then make your first quote. You can see this again from Help.',last:true}
 ];
 let TI=0,TL=TOUR;
 function tourEl(){let el=document.getElementById('tour');if(!el){el=document.createElement('div');el.id='tour';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','App tour');document.body.appendChild(el)}return el}
-function startTour(){TL=canMoney()?TOUR:TOUR.filter(st=>st.tab!=='invoices'&&!/newDoc|newPre/.test(st.sel||'')&&!(st.tab==='quotes'&&/data-id=quotes/.test(st.sel||''))).map(st=>st.tab==='quotes'?{...st,tab:'jobs'}:st);const sh=document.getElementById('sheet');if(sh&&!sh.hidden)closeSheet();TI=0;drawTour()}
+function startTour(){TL=canMoney()?TOUR:TOUR.filter(st=>!st.owner&&st.tab!=='invoices'&&!/newDoc|newPre/.test(st.sel||'')&&!(st.tab==='quotes'&&/data-id=quotes/.test(st.sel||''))).map(st=>st.tab==='quotes'?{...st,tab:'jobs'}:st);const sh=document.getElementById('sheet');if(sh&&!sh.hidden)closeSheet();TI=0;drawTour()}
 function endTour(done){const el=document.getElementById('tour');if(el)el.remove();window.removeEventListener('resize',drawTour);if(!S.tutDone){S.tutDone=true;save()}V.tab='quotes';V.job=null;render();scrollTo(0,0);if(done)toast('Tour finished. See it again from Help.')}
 function drawTour(){const st=TL[TI];if(!st){endTour(true);return}
  if(st.tab&&V.tab!==st.tab){V.tab=st.tab;V.job=null;render();scrollTo(0,0)}

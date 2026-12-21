@@ -1,4 +1,4 @@
-const CACHE = 'vanpad-v53';
+const CACHE = 'vanpad-v54';
 const FILES = ['./', './index.html', './img/quotes.webp', './img/preview.webp', './img/jobs.webp', './img/diary.webp', './img/stock.webp', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png', './supabase.js'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
