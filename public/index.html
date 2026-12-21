@@ -60,7 +60,7 @@ nav button svg{transition:transform .16s cubic-bezier(.2,.9,.3,1.4)}nav button.p
 .helpvid{display:flex;align-items:center;justify-content:center;width:100%;margin:16px 0 0;min-height:56px;border-radius:14px;text-decoration:none;font-weight:700;font-size:17px;background:var(--acc);color:#fff}
 .pv3{display:flex;gap:8px;margin-bottom:10px}.pv3 button{flex:1;min-height:46px}
 .pdfbox{position:fixed;left:-12000px;top:0;width:794px;background:#fff;padding:56px 60px;box-sizing:border-box}.pdfbox .paper{border:0;box-shadow:none;margin:0;padding:0;border-radius:0}
-#acBox{position:fixed;z-index:60;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 32px rgb(0 0 0/.22);overflow:hidden;max-height:300px;overflow-y:auto}#acBox[hidden]{display:none}.acopt{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;padding:11px 14px;min-height:52px;color:var(--ink)}.acopt b{display:block;font-size:16px;font-weight:600}.acopt small{display:block;font-size:13px;color:var(--mut);margin-top:2px}.acopt:active{background:var(--bg)}.acg{font-size:11px;color:var(--mut);text-align:right;padding:6px 12px}
+#acBox{position:fixed;z-index:60;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 32px rgb(0 0 0/.22);overflow:hidden;max-height:300px;overflow-y:auto}#acBox[hidden]{display:none}.acopt{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;padding:11px 14px;min-height:52px;color:var(--ink)}.acopt b{display:block;font-size:16px;font-weight:600}.acopt small{display:block;font-size:13px;color:var(--mut);margin-top:2px}.acopt:active{background:var(--bg)}.acwait{padding:14px;font-size:15px;color:var(--mut)}.acopt::before{content:'📍';float:left;margin:2px 10px 0 0;font-size:18px}.acg{font-size:11px;color:var(--mut);text-align:right;padding:6px 12px}
 </style>
 </head>
 <body>
@@ -592,9 +592,9 @@ function fieldHTML(f){if(f.type==='who'){const L=teamList();if(TEAM||!L.length)r
  if(f.type==='photos')return `<div class="fld"><span class="lab">${f.label}</span><div id="phs">${photosHTML()}</div><label class="ghost filebtn">+ Add photos<input type="file" accept="image/*" multiple id="phIn" hidden></label></div>`;
  if(f.type==='cat'){const cs=stockCats();const cur=v||'Other';if(!cs.includes(cur))cs.unshift(cur);return `<label class="fld"><span class="lab">${f.label}</span><select id="${id}">${cs.map(c=>`<option value="${esc(c)}"${c===cur?' selected':''}>${esc(c)}</option>`).join('')}<option value="__new">+ New category…</option></select></label><label class="fld" id="catNewW" hidden><span class="lab">New category name</span><input id="f_catnew" placeholder="e.g. Containment" maxlength="40"></label>`}
  if(f.type==='select')return `<label class="fld"><span class="lab">${f.label}</span><select id="${id}">${f.opts.map(o=>`<option value="${esc(o[0])}"${o[0]===v?' selected':''}>${esc(o[1])}</option>`).join('')}</select></label>`;
- if(f.type==='textarea')return `<label class="fld"><span class="lab">${f.label}</span><textarea id="${id}">${esc(v)}</textarea></label>`;
+ if(f.type==='textarea')return `<label class="fld"><span class="lab">${f.label}</span><textarea id="${id}"${f.k==='addr'?' placeholder="Start typing, e.g. 12 High St or HU1 1AA" autocomplete="off"':''}>${esc(v)}</textarea></label>`;
  if(f.type==='check')return `<label class="chk"><input type="checkbox" id="${id}"${v?' checked':''}>${f.label}</label>`;
- return `<label class="fld"><span class="lab">${f.label}</span><input id="${id}" type="${f.type||'text'}" value="${esc(v)}"${f.type==='number'?' inputmode="decimal" step="any"':''}></label>`}
+ return `<label class="fld"><span class="lab">${f.label}</span><input id="${id}" type="${f.type||'text'}" value="${esc(v)}"${f.type==='number'?' inputmode="decimal" step="any"':''}${f.k==='addr'?' placeholder="Start typing, e.g. 12 High St or HU1 1AA" autocomplete="off"':''}></label>`}
 
 const readLines=()=>[...document.querySelectorAll('#lines .ln')].map(r=>({d:r.querySelector('.ld').value.trim(),q:parseFloat(r.querySelector('.lq').value)||0,p:parseFloat(r.querySelector('.lp').value)||0}));
 function updTot(){const el=$('#tot');if(!el)return;const vat=$('#f_vat');const t=tot({lines:readLines(),vat:vat&&vat.checked});el.innerHTML=`<div><span>Subtotal</span><span>${money(t.s)}</span></div>${vat&&vat.checked?`<div><span>VAT 20%</span><span>${money(t.v)}</span></div>`:''}<div class="t"><span>Total</span><span>${money(t.t)}</span></div>`}
@@ -872,18 +872,19 @@ const GKEY='AIzaSyBLT7SHHcSONhA3Ww0vf-wxsete776f1_Q',ADDR_SEL='#wzAddr,#f_addr';
 let acT=0,acTok='',acEl=null,acN=0,acOff=false;
 const acTokNew=()=>(crypto.randomUUID?crypto.randomUUID():uid()+uid());
 function acBox(){let b=document.getElementById('acBox');if(!b){b=document.createElement('div');b.id='acBox';b.setAttribute('role','listbox');document.body.appendChild(b)}return b}
+function acLoading(el){const b=acBox();if(!b.hidden&&b.querySelector('.acopt'))return;b.innerHTML='<div class="acwait">Looking up addresses…</div>';b.hidden=false;acEl=el;acPlace()}
 function acHide(){const b=document.getElementById('acBox');if(b)b.hidden=true}
 function acPlace(){const b=document.getElementById('acBox');if(!b||b.hidden||!acEl||!acEl.isConnected){acHide();return}const r=acEl.getBoundingClientRect();b.style.left=r.left+'px';b.style.width=r.width+'px';b.style.top=(r.bottom+4)+'px'}
 async function acSearch(el,q){const n=++acN;if(!acTok)acTok=acTokNew();
  try{const r=await fetch('https://places.googleapis.com/v1/places:autocomplete',{method:'POST',headers:{'Content-Type':'application/json','X-Goog-Api-Key':GKEY},body:JSON.stringify({input:q,includedRegionCodes:['gb'],sessionToken:acTok,languageCode:'en-GB'})});
-  if(!r.ok){if(r.status===403||r.status===400)acOff=true;return}const j=await r.json();if(n!==acN||el!==acEl||document.activeElement!==el)return;
-  const L=(j.suggestions||[]).map(x=>x.placePrediction).filter(Boolean).slice(0,5);const b=acBox();if(!L.length){acHide();return}
+  if(!r.ok){if(r.status===403)acOff=Date.now()+60000;if(n===acN)acHide();return}const j=await r.json();if(n!==acN||el!==acEl||document.activeElement!==el)return;
+  const L=(j.suggestions||[]).map(x=>x.placePrediction).filter(Boolean).slice(0,5);const b=acBox();if(!L.length){b.innerHTML='<div class="acwait">No matches yet. Keep typing, or just type the address in full.</div>';b.hidden=false;acPlace();return}
   b.innerHTML='';L.forEach(p=>{const o=document.createElement('button');o.type='button';o.className='acopt';o.setAttribute('role','option');const m=p.structuredFormat||{};const t=document.createElement('b');t.textContent=(m.mainText&&m.mainText.text)||p.text.text;const sm=document.createElement('small');sm.textContent=((m.secondaryText&&m.secondaryText.text)||'').replace(/, UK$/,'');o.append(t,sm);o.dataset.pid=p.placeId;o.dataset.txt=p.text.text.replace(/, UK$/,'');b.appendChild(o)});
   const g=document.createElement('div');g.className='acg';g.textContent='Suggestions from Google';b.appendChild(g);b.hidden=false;acPlace()}catch(e){}}
 async function acPick(o){const el=acEl;acHide();if(!el)return;let a=o.dataset.txt;el.value=a;
  try{const r=await fetch('https://places.googleapis.com/v1/places/'+encodeURIComponent(o.dataset.pid)+'?sessionToken='+encodeURIComponent(acTok)+'&languageCode=en-GB',{headers:{'X-Goog-Api-Key':GKEY,'X-Goog-FieldMask':'formattedAddress'}});if(r.ok){const j=await r.json();if(j.formattedAddress)a=j.formattedAddress.replace(/, UK$/,'')}}catch(e){}
  acTok='';el.value=a;el.dispatchEvent(new Event('input',{bubbles:true}));el.focus()}
-document.addEventListener('input',e=>{const el=e.target;if(acOff||!el.matches||!el.matches(ADDR_SEL)||!e.isTrusted)return;acEl=el;clearTimeout(acT);const q=el.value.trim();if(q.length<4||q.includes('\n')){acHide();return}acT=setTimeout(()=>acSearch(el,q),280)});
+document.addEventListener('input',e=>{const el=e.target;if((acOff&&Date.now()<acOff)||!el.matches||!el.matches(ADDR_SEL)||!e.isTrusted)return;acEl=el;clearTimeout(acT);const q=el.value.trim();if(q.length<3||q.includes('\n')){acHide();return}acLoading(el);acT=setTimeout(()=>acSearch(el,q),220)});
 document.addEventListener('pointerdown',e=>{const o=e.target.closest&&e.target.closest('.acopt');if(o){e.preventDefault();acPick(o);return}if(!e.target.closest||!e.target.closest('#acBox'))acHide()},true);
 document.addEventListener('focusout',e=>{if(e.target===acEl)setTimeout(acHide,200)});
 document.addEventListener('scroll',acPlace,true);addEventListener('resize',acPlace);
@@ -1021,7 +1022,7 @@ function wzShow(){const w=WZ,Wd=w.type==='invoice'?'invoice':'quote',head=`<p cl
  if(w.step===1){const nc=customers().length;
   h=`${head}<h3 class="wzq">Who's it for?</h3>
   <div class="fld"><div class="wzlab"><label for="wzCust">Customer's name</label><button class="wzpk" data-act="wzPick">👥 My customers</button></div><input id="wzCust" value="${esc(w.cust)}" autocomplete="off" placeholder="e.g. John Smith"></div>
-  <label class="fld"><span>Their address</span><textarea id="wzAddr" rows="2" placeholder="Where the job is">${esc(w.addr)}</textarea></label>
+  <label class="fld"><span>Their address</span><textarea id="wzAddr" rows="2" placeholder="Start typing, e.g. 12 High St or HU1 1AA" autocomplete="off">${esc(w.addr)}</textarea></label>
   <label class="fld"><span>Their email (optional)</span><input id="wzEmail" type="email" inputmode="email" value="${esc(w.email)}" placeholder="So you can email it to them"></label>
   <div class="wzbtns"><button class="pri big1" data-act="wzNext">Next</button></div>
   <p class="sub" style="text-align:center;margin:14px 0 0"><button class="ghost" data-act="wzFull">Use the full form instead</button></p>`}
