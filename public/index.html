@@ -851,7 +851,7 @@ document.addEventListener('pointerup',e=>{if(e.pointerType!=='mouse')return;swSt
 A.swDel=key=>{openSw=null;doDelete(key)};
 A.undo=()=>{const f=undoFn;undoFn=null;$('#toast').hidden=true;if(f)f()};
 document.addEventListener('click',e=>{if(Date.now()<eatUntil&&!e.target.closest('.swdel')){e.preventDefault();e.stopPropagation();return}const el=e.target.closest('[data-act]');if(!el||el.disabled)return;if(el.id==='sheet')return;A[el.dataset.act]?.(el.dataset.id,el,e)});
-$('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet')closeSheet()});
+/* tapping outside no longer closes the sheet: only the Close button does */
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('#viewer').hidden)A.closeView();else if(!$('#sheet').hidden)closeSheet()}});
 document.addEventListener('focusout',e=>{const t=e.target;if(PV&&t.classList&&t.classList.contains('ed'))applyEd(t)});
 document.addEventListener('keydown',e=>{const t=e.target;if(e.key==='Enter'&&t.classList&&t.classList.contains('ed')&&!/addr|pay|terms|notes/.test(t.dataset.f)){e.preventDefault();t.blur()}});
