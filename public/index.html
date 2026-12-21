@@ -60,6 +60,7 @@ nav button svg{transition:transform .16s cubic-bezier(.2,.9,.3,1.4)}nav button.p
 .helpvid{display:flex;align-items:center;justify-content:center;width:100%;margin:16px 0 0;min-height:56px;border-radius:14px;text-decoration:none;font-weight:700;font-size:17px;background:var(--acc);color:#fff}
 .pv3{display:flex;gap:8px;margin-bottom:10px}.pv3 button{flex:1;min-height:46px}
 .pdfbox{position:fixed;left:-12000px;top:0;width:794px;background:#fff;padding:56px 60px;box-sizing:border-box}.pdfbox .paper{border:0;box-shadow:none;margin:0;padding:0;border-radius:0}
+#acBox{position:fixed;z-index:60;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 32px rgb(0 0 0/.22);overflow:hidden;max-height:300px;overflow-y:auto}#acBox[hidden]{display:none}.acopt{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;padding:11px 14px;min-height:52px;color:var(--ink)}.acopt b{display:block;font-size:16px;font-weight:600}.acopt small{display:block;font-size:13px;color:var(--mut);margin-top:2px}.acopt:active{background:var(--bg)}.acg{font-size:11px;color:var(--mut);text-align:right;padding:6px 12px}
 </style>
 </head>
 <body>
@@ -866,6 +867,26 @@ document.addEventListener('change',async e=>{const t=e.target;if(t.id==='f_vat')
  if(PV&&t.id==='pvVat'){find('docs',PV).vat=t.checked;save();drawPreview();render()}if(PV&&t.id==='pvOne'){const d=find('docs',PV);d.one=t.checked;if(d.one&&!d.oneDesc)d.oneDesc='Labour and materials';save();drawPreview();render()}if(t.id==='logoIn'&&t.files.length){const u=await shrinkLogo(t.files[0]);if(u&&safeImg(u)){S.biz.logo=u;save();A.setPg('logo');toast('Logo added')}else toast("Couldn't read that picture. Try a PNG or JPG.");t.value=''}
  if(t.id==='phIn'&&t.files.length){toast('Adding photos…');for(const f of t.files){const d=await shrink(f);if(d)draft.photos.push(d)}t.value='';$('#phs').innerHTML=photosHTML()}});
 
+/* ---------- Address suggestions (Google Places) ---------- */
+const GKEY='AIzaSyAQAz-Y0P-mJliPjFL1zd3rEuMU1OtZD78',ADDR_SEL='#wzAddr,#f_addr';
+let acT=0,acTok='',acEl=null,acN=0,acOff=false;
+const acTokNew=()=>(crypto.randomUUID?crypto.randomUUID():uid()+uid());
+function acBox(){let b=document.getElementById('acBox');if(!b){b=document.createElement('div');b.id='acBox';b.setAttribute('role','listbox');document.body.appendChild(b)}return b}
+function acHide(){const b=document.getElementById('acBox');if(b)b.hidden=true}
+function acPlace(){const b=document.getElementById('acBox');if(!b||b.hidden||!acEl||!acEl.isConnected){acHide();return}const r=acEl.getBoundingClientRect();b.style.left=r.left+'px';b.style.width=r.width+'px';b.style.top=(r.bottom+4)+'px'}
+async function acSearch(el,q){const n=++acN;if(!acTok)acTok=acTokNew();
+ try{const r=await fetch('https://places.googleapis.com/v1/places:autocomplete',{method:'POST',headers:{'Content-Type':'application/json','X-Goog-Api-Key':GKEY},body:JSON.stringify({input:q,includedRegionCodes:['gb'],sessionToken:acTok,languageCode:'en-GB'})});
+  if(!r.ok){if(r.status===403||r.status===400)acOff=true;return}const j=await r.json();if(n!==acN||el!==acEl||document.activeElement!==el)return;
+  const L=(j.suggestions||[]).map(x=>x.placePrediction).filter(Boolean).slice(0,5);const b=acBox();if(!L.length){acHide();return}
+  b.innerHTML='';L.forEach(p=>{const o=document.createElement('button');o.type='button';o.className='acopt';o.setAttribute('role','option');const m=p.structuredFormat||{};const t=document.createElement('b');t.textContent=(m.mainText&&m.mainText.text)||p.text.text;const sm=document.createElement('small');sm.textContent=((m.secondaryText&&m.secondaryText.text)||'').replace(/, UK$/,'');o.append(t,sm);o.dataset.pid=p.placeId;o.dataset.txt=p.text.text.replace(/, UK$/,'');b.appendChild(o)});
+  const g=document.createElement('div');g.className='acg';g.textContent='Suggestions from Google';b.appendChild(g);b.hidden=false;acPlace()}catch(e){}}
+async function acPick(o){const el=acEl;acHide();if(!el)return;let a=o.dataset.txt;el.value=a;
+ try{const r=await fetch('https://places.googleapis.com/v1/places/'+encodeURIComponent(o.dataset.pid)+'?sessionToken='+encodeURIComponent(acTok)+'&languageCode=en-GB',{headers:{'X-Goog-Api-Key':GKEY,'X-Goog-FieldMask':'formattedAddress'}});if(r.ok){const j=await r.json();if(j.formattedAddress)a=j.formattedAddress.replace(/, UK$/,'')}}catch(e){}
+ acTok='';el.value=a;el.dispatchEvent(new Event('input',{bubbles:true}));el.focus()}
+document.addEventListener('input',e=>{const el=e.target;if(acOff||!el.matches||!el.matches(ADDR_SEL)||!e.isTrusted)return;acEl=el;clearTimeout(acT);const q=el.value.trim();if(q.length<4||q.includes('\n')){acHide();return}acT=setTimeout(()=>acSearch(el,q),280)});
+document.addEventListener('pointerdown',e=>{const o=e.target.closest&&e.target.closest('.acopt');if(o){e.preventDefault();acPick(o);return}if(!e.target.closest||!e.target.closest('#acBox'))acHide()},true);
+document.addEventListener('focusout',e=>{if(e.target===acEl)setTimeout(acHide,200)});
+document.addEventListener('scroll',acPlace,true);addEventListener('resize',acPlace);
 /* ---------- Guided tour ---------- */
 const TOUR=[
  {e:'👋',t:'Welcome to VanPad',x:'This takes about a minute. We\'ll show you the main bits, then you\'re ready to go.'},
