@@ -58,6 +58,8 @@ nav button svg{transition:transform .16s cubic-bezier(.2,.9,.3,1.4)}nav button.p
 .wzcu{display:flex!important;flex-direction:column;align-items:flex-start;width:100%;text-align:left;gap:2px;margin-bottom:8px;min-height:56px}
 .wzlab{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}.wzlab label{font-size:15px;font-weight:600}.wzpk{min-height:38px;padding:0 12px;font-size:15px;font-weight:600;border-radius:999px;border:1.5px solid var(--acc);color:var(--acc);background:transparent}
 .helpvid{display:flex;align-items:center;justify-content:center;width:100%;margin:16px 0 0;min-height:56px;border-radius:14px;text-decoration:none;font-weight:700;font-size:17px;background:var(--acc);color:#fff}
+.pv3{display:flex;gap:8px;margin-bottom:10px}.pv3 button{flex:1;min-height:46px}
+.pdfbox{position:fixed;left:-12000px;top:0;width:794px;background:#fff;padding:56px 60px;box-sizing:border-box}.pdfbox .paper{border:0;box-shadow:none;margin:0;padding:0;border-radius:0}
 </style>
 </head>
 <body>
@@ -206,7 +208,7 @@ h2{font-size:19px;font-weight:600}
 .p-t td{padding:8px 6px;border:1px solid #e1e3e6;text-align:right;font-variant-numeric:tabular-nums;vertical-align:top}
 .p-t th:first-child,.p-t td:first-child{text-align:left}
 .p-tot{margin:12px 0 0 auto;max-width:250px;font-variant-numeric:tabular-nums}.p-tot div{display:flex;justify-content:space-between;padding:2px 0}
-.p-tot .p-g{font-weight:700;font-size:16px;border:1px solid #cfd2d6;background:#f2f3f5;margin-top:6px;padding:8px 10px;text-transform:uppercase;letter-spacing:.04em}
+.p-tot .p-g{font-weight:700;font-size:16px;border:1px solid #cfd2d6;background:#f2f3f5;margin-top:6px;padding:8px 10px}.p-tot .p-g>:first-child{text-transform:uppercase;letter-spacing:.04em}
 .p-n,.p-f{margin-top:16px;padding-top:12px;border-top:1px solid #e3e4e7}.p-f p{margin:8px 0 0;color:#5b5f66;font-size:13px}
 </style>
 <main id="main" aria-live="polite"></main>
@@ -373,11 +375,11 @@ function rDocs(type){const inv=type==='invoice',W=inv?'Invoice':'Quote',w=W.toLo
  const many=list.length>6,cur=many?(inv?V.if:V.qf):'All',fn=(FL.find(f=>f[0]===cur)||FL[0])[1];
  const chips=many?`<div class="chips" role="group" aria-label="Filter ${w}s">${FL.map(f=>`<button class="${cur===f[0]?'on':''}" data-act="docf" data-id="${type}|${f[0]}" aria-pressed="${cur===f[0]}">${f[0]} ${list.filter(f[1]).length}</button>`).join('')}</div>`:'';
  const shown=list.filter(fn);
- const docs=[...shown].sort((a,b)=>(b.date||'').localeCompare(a.date||'')).map(d=>swW('docs',d.id,`<div class="card tap dcard" data-act="viewDoc" data-id="${d.id}"><div class="row"><div class="grow"><b>${esc(d.cust||'No customer')}</b><div class="sub">${fmtD(d.date)}${inv&&d.status!=='Paid'?' · pay by '+fmtD(d.due):''}</div></div><div style="text-align:right"><div class="amt">${money(inv&&d.status!=='Paid'&&paidAmt(d)>0?bal(d):tot(d).t)}</div><span class="pill ${pillCls(stat(d))}">${esc(stat(d))}</span>${inv?'':qBadge(d)}</div><span class="chev" aria-hidden="true">›</span></div></div>`)).join('')||empty(list.length?`No ${cur.toLowerCase()} ${w}s.`:`No ${w}s yet.`);
+ const docs=[...shown].sort((a,b)=>(b.date||'').localeCompare(a.date||'')).map(d=>swW('docs',d.id,`<div class="card tap dcard" data-act="viewDoc" data-id="${d.id}"><div class="row"><div class="grow"><b>${esc(d.cust||'No customer')}</b><div class="sub">${fmtD(d.date)}${inv&&d.status!=='Paid'?' · pay by '+fmtD(d.due):''}</div></div><div style="text-align:right"><div class="amt">${money(inv&&d.status!=='Paid'&&paidAmt(d)>0?bal(d):tot(d).t)}</div><span class="pill ${pillCls(stat(d))}">${esc(stat(d))}</span>${qBadge(d)}</div><span class="chev" aria-hidden="true">›</span></div></div>`)).join('')||empty(list.length?`No ${cur.toLowerCase()} ${w}s.`:`No ${w}s yet.`);
  const r=n=>money(n).replace(/\.\d\d$/,'');let sum='';
  if(inv){const owed=list.reduce((a,d)=>a+bal(d),0),ov=list.filter(isOver).length;if(list.length)sum=`<p class="dsum">${owed>0?`<b>${r(owed)}</b> owed to you`:'Nothing owed to you'}${ov?` · <b class="ovr">${ov} overdue</b>`:''} · <button class="ghost" data-act="money">Money summary ›</button></p>`}
  else{const wt=list.filter(d=>d.status==='Draft'||d.status==='Sent');if(list.length)sum=`<p class="dsum">${wt.length?`<b>${wt.length}</b> waiting for an answer, worth <b>${r(wt.reduce((a,d)=>a+tot(d).t,0))}</b>`:'No quotes waiting for an answer'}</p>`}
- return `${inv?'':qBanner()}<button class="pri newbig" data-act="newDoc">+ New ${w}</button>${sum}${chips}${docs}
+ return `${qBanner(type)}<button class="pri newbig" data-act="newDoc">+ New ${w}</button>${sum}${chips}${docs}
  <button class="srowb prerow" data-act="presets" data-id="${type}"><span class="sic">⭐</span><span class="stx"><b>Saved jobs${npre?` (${npre})`:''}</b><small>${npre?`${W} the jobs you do a lot in one tap`:`Save jobs you do a lot, then ${w} them in one tap`}</small></span><span class="sch">›</span></button>`}
 function presetsHTML(type){const W=type==='invoice'?'Invoice':'Quote';
  return `<p class="sub" style="margin:0 0 12px">Jobs you do a lot, like “Box room skim”. When you make a new ${W.toLowerCase()}, tap one and it's filled in for you.</p>
@@ -438,20 +440,21 @@ const first=s=>{const w=(s||'').trim().split(/\s+/).filter(Boolean);if(!w.length
 const W=d=>d.type==='invoice'?'Invoice':'Quote';
 const ref=d=>{const w=(d.cust||'').trim().split(/\s+/).filter(Boolean);return w.length?w[w.length-1]:'Your name'};
 const emSub=d=>`${d.type==='invoice'?'Invoice':'Quote'} from ${S.biz.name||'us'}`;
-const emMsg=d=>{const inv=d.type==='invoice',t=tot(d);return `Hi ${first(d.cust)},\n\n${inv?`Here's your invoice for ${money(t.t)}, due by ${fmtL(d.due)}.`:`Here's your quote for ${money(t.t)}${d.vat?' (inc. VAT)':''}, valid until ${fmtL(d.due)}.`}\n\n${docText(d,1)}\n\n${inv?'':(d.qt?`See the full quote, accept it or ask a question here:\n${qUrl(d)}\n\n`:'Just reply to this email to go ahead.\n\n')}Thanks,\n${[S.biz.name,S.biz.phone].filter(Boolean).join('\n')}`};
+const bankText=d=>{const b=S.biz||{};if(!b.accNo&&!b.sortCode)return '';return ['To pay by bank transfer:',`Account name: ${b.accName||b.name||''}`,`Sort code: ${b.sortCode||''}`,`Account number: ${b.accNo||''}`,`Reference: ${ref(d)}`,`Amount: ${money(bal(d)||tot(d).t)}`].join('\n')};
+const emMsg=d=>{const inv=d.type==='invoice',t=tot(d),bk=inv?bankText(d):'';return `Hi ${first(d.cust)},\n\n${inv?`Here's your invoice for ${money(bal(d)||t.t)}, due by ${fmtL(d.due)}.`:`Here's your quote for ${money(t.t)}${d.vat?' (inc. VAT)':''}, valid until ${fmtL(d.due)}.`}\n\n${docText(d,1)}\n\n${inv?(d.qt?`See your invoice here:\n${qUrl(d)}\n\n`:'')+(bk?bk+'\n\n':''):(d.qt?`See the full quote, accept it or ask a question here:\n${qUrl(d)}\n\n`:'Just reply to this email to go ahead.\n\n')}Thanks,\n${[S.biz.name,S.biz.phone].filter(Boolean).join('\n')}`};
 let PV=null;
 let PVmode='doc';
 function drawPreview(){const d=find('docs',PV);if(!d)return;PVmode='doc';const body=$('#shBody'),sc=body.scrollTop;const inv=d.type==='invoice',unpaid=inv&&d.status!=='Paid';
  $('#shTitle').textContent=W(d)+(d.cust?' · '+d.cust:'');
  body.innerHTML=`<button class="pri sendbig" data-act="sendDoc" data-id="${d.id}">${d.status==='Draft'?'Send':'Send again'}${d.cust?' to '+esc(first(d.cust)):''}</button>
  <div class="pv2"><button data-act="chgDoc" data-id="${d.id}">✏️ Change it</button>${inv?(unpaid?`<button data-act="markPaid" data-id="${d.id}">✓ Paid</button>`:''):`<button data-act="toInv" data-id="${d.id}">Make invoice</button>`}</div>
- <button class="ghost pvmore" data-act="pvMore" data-id="${d.id}">More options ›</button>
+ <div class="pv3"><button data-act="pdfDoc" data-id="${d.id}">📄 Download PDF</button><button data-act="pvMore" data-id="${d.id}">More options</button></div>
  <div class="pvchk"><label class="chk" style="margin:0"><input type="checkbox" id="pvVat"${d.vat?' checked':''}>Add VAT 20%</label>${d.lines.length>1?`<label class="chk" style="margin:0"><input type="checkbox" id="pvOne"${d.one?' checked':''}>One price</label>`:''}</div>
- ${d.type==='quote'?qPanel(d):''}
+ ${qPanel(d)}
  <p class="sub" style="margin:14px 0 0">This is what your customer sees. To change anything, tap ✏️ Change it.</p>
  ${docHTML(d,1)}
  `;
- body.scrollTop=sc;if(d.type==='quote')qEnsure(d)}
+ body.scrollTop=sc;qEnsure(d);if(navigator.onLine)setTimeout(()=>pdfLibs().catch(()=>{}),900)}
 function autoSent(){const d=PV&&find('docs',PV);if(!d||d.status!=='Draft')return;d.status='Sent';save();render();const b=document.querySelector('#shBody [data-act=markSent]');if(b)b.remove()}
 function drawSend(){const d=find('docs',PV);if(!d)return;PVmode='send';const c=customers().find(x=>x.key===ckey(d.cust))||{};const wd=W(d).toLowerCase();
  openSheet(`Send to ${d.cust||'your customer'}`,`<button class="spback" data-act="viewDoc" data-id="${d.id}">‹ Back to the ${wd}</button>
@@ -459,6 +462,7 @@ function drawSend(){const d=find('docs',PV);if(!d)return;PVmode='send';const c=c
  <div class="sendl"><a id="sdWa" class="sendb" target="_blank" rel="noopener" data-act="sentVia"><span class="sbi" style="background:#25d366">💬</span><span><b>WhatsApp</b></span></a>
  <a id="sdSms" class="sendb" data-act="sentVia"><span class="sbi" style="background:#34a853">✉︎</span><span><b>Text message</b></span></a>
  <a id="emLink" class="sendb" data-act="sentVia"><span class="sbi" style="background:#2f7cf6">@</span><span><b>Email</b></span></a>
+ <button class="sendb" data-act="pdfDoc" data-id="${d.id}"><span class="sbi" style="background:#c0392b;font-size:14px">PDF</span><span><b>Send as a PDF file</b></span></button>
  <button class="sendb" data-act="shareEmail"><span class="sbi" style="background:#6b7280">⋯</span><span><b>Another app</b></span></button></div>
  <details class="sdet"><summary>See or change the message</summary>
  <label class="fld"><span class="lab">Their mobile</span><input id="sdPhone" type="tel" inputmode="tel" value="${esc(c.phone||'')}" placeholder="For WhatsApp or text (optional)"></label>
@@ -469,6 +473,19 @@ function drawSend(){const d=find('docs',PV);if(!d)return;PVmode='send';const c=c
  <div class="mailapps"><a id="emGmail" class="btnlink" target="_blank" rel="noopener" data-act="sentVia">Gmail</a><a id="emOutlook" class="btnlink" target="_blank" rel="noopener" data-act="sentVia">Outlook</a></div>
  <p class="sub" style="margin:12px 0 8px">Or copy and paste it:</p>
  <div class="copy3"><button data-act="cpTo"><b>1</b>Copy email address</button><button data-act="cpSub"><b>2</b>Copy subject</button><button data-act="cpMsg"><b>3</b>Copy message</button></div></details>`,{save:false});updMail()}
+let PDFLIB=null,PDFF=null,PDFU='';
+function loadScript(src){return new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=()=>rej(new Error('load'));document.head.appendChild(s)})}
+function pdfLibs(){return PDFLIB||(PDFLIB=Promise.all([window.html2canvas?0:loadScript('./pdf/html2canvas.min.js'),window.jspdf?0:loadScript('./pdf/jspdf.umd.min.js')]).catch(e=>{PDFLIB=null;throw e}))}
+const pdfName=d=>(W(d)+' - '+(d.cust||'')+' - '+fmtL(d.date)).replace(/[^\w £-]+/g,' ').replace(/\s+/g,' ').trim()+'.pdf';
+async function makePdf(d){await pdfLibs();const box=document.createElement('div');box.className='pdfbox';box.innerHTML=docHTML(d,0);document.body.appendChild(box);
+ try{await new Promise(r=>requestAnimationFrame(()=>setTimeout(r,40)));const c=await window.html2canvas(box,{scale:2,backgroundColor:'#ffffff',useCORS:true,logging:false});
+  const {jsPDF}=window.jspdf;const pdf=new jsPDF({unit:'mm',format:'a4'});const pw=210,ph=297,pagePx=Math.floor(c.width*ph/pw);let y=0,first=true;
+  while(y<c.height){const h=Math.min(pagePx,c.height-y);const sc=document.createElement('canvas');sc.width=c.width;sc.height=h;const g=sc.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,sc.width,h);g.drawImage(c,0,y,c.width,h,0,0,c.width,h);
+   if(!first)pdf.addPage();pdf.addImage(sc.toDataURL('image/jpeg',0.92),'JPEG',0,0,pw,h*pw/c.width);first=false;y+=h}
+  pdf.setProperties({title:pdfName(d).replace(/\.pdf$/,''),creator:'VanPad'});
+  return new File([pdf.output('blob')],pdfName(d),{type:'application/pdf'})}finally{box.remove()}}
+const touchy=()=>matchMedia('(pointer:coarse)').matches;
+function pdfDownload(f){if(PDFU)URL.revokeObjectURL(PDFU);PDFU=URL.createObjectURL(f);const a=document.createElement('a');a.href=PDFU;a.download=f.name;document.body.appendChild(a);a.click();a.remove()}
 let CH=null;
 function chgTotal(){const sub=CH.lines.reduce((a,l)=>a+(+l.q||0)*(+l.p||0),0),v=CH.vat?r2(sub*0.2):0;return {sub,v,t:sub+v}}
 function chgTotHTML(){const t=chgTotal();return `${CH.vat?`<div class="chrow"><span>Before VAT</span><span>${money(t.sub)}</span></div><div class="chrow"><span>VAT 20%</span><span>${money(t.v)}</span></div>`:''}<div class="chrow big"><span>Total</span><span>${money(t.t)}</span></div>`}
@@ -499,7 +516,7 @@ function drawMore(){const d=find('docs',PV);if(!d)return;PVmode='more';const inv
  ${d.status==='Draft'?row('markSent','📤','Mark as sent','If you sent it another way'):''}
  ${inv&&!TEAM?row('nextSet" data-id="docs|'+d.id+'" data-x="','🔁','Remind me to come back',d.next&&!d.next.done?'Due again '+fmtD(d.next.date):'For yearly services and checks'):''}
  ${row('dupDoc','📄','Copy for someone new','Same '+wd+', different customer')}
- ${row('printDoc','🖨️','Save as PDF or print','')}${row('copyDoc','📋','Copy the text','To paste into a message')}
+ ${row('printDoc','🖨️','Print it','')}${row('copyDoc','📋','Copy the text','To paste into a message')}
  ${row('editDoc','✏️','Change status, type or delete','')}</div>
  ${inv?qbDocHTML(d):''}`,{save:false})}
 function updMail(){const sw=$('#sdWa'),ss=$('#sdSms');if(sw){const ph=($('#sdPhone')||{}).value||'',bo=$('#emMsg').value,e=encodeURIComponent,n=ph.replace(/[^\d+]/g,''),intl=n.startsWith('+')?n.slice(1):n.startsWith('0')?'44'+n.slice(1):n;sw.href=`https://wa.me/${intl}?text=${e(bo)}`;ss.href=`sms:${n}${/iPhone|iPad/.test(navigator.userAgent)?'&':'?'}body=${e(bo)}`}
@@ -618,8 +635,8 @@ function docText(d,inEmail){const b=S.biz||{},t=tot(d),inv=d.type==='invoice';
  if(d.one)L.push(`• ${d.oneDesc||'Labour and materials'}: ${money(d.lines.reduce((a,l)=>a+l.q*l.p,0))}`);else L.push(...d.lines.map(l=>`• ${l.d}${l.q!=1?` ×${l.q}`:''}: ${money(l.q*l.p)}`));
  if(d.vat)L.push(`Subtotal: ${money(t.s)}`,`VAT 20%: ${money(t.v)}`);L.push(`Total: ${money(t.t)}`);if(inv&&paidAmt(d)>0&&d.status!=='Paid')L.push(`Paid so far: ${money(paidAmt(d))}`,`Left to pay: ${money(bal(d))}`);
  if(d.notes)L.push('',d.notes);
- if(!inv&&d.qt&&!inEmail)L.push('','Accept it or ask a question here:',qUrl(d));
- if(inv)L.push('','Pay by bank transfer:',`Account name: ${b.accName||''}`,`Sort code: ${b.sortCode||''}`,`Account number: ${b.accNo||''}`,`Reference: ${ref(d)}`);
+ if(d.qt&&!inEmail)L.push('',inv?'See your invoice here:':'Accept it or ask a question here:',qUrl(d));
+ if(inv&&!inEmail&&bankText(d))L.push('',bankText(d));
  return L.join('\n')}
 
 async function copy(text,ok){try{await navigator.clipboard.writeText(text);toast(ok||'Copied')}catch(e){openSheet('Copy this text',`<p class="sub">Select the text below and copy it.</p><textarea readonly style="min-height:260px">${esc(text)}</textarea>`,{save:false})}}
@@ -637,6 +654,12 @@ const A={
  usePre:id=>wzStart(curType(),id),
  viewDoc:id=>{spec=null;PV=id;openSheet('','',{save:false});drawPreview()},
  sendDoc:id=>{PV=id;drawSend()},
+ pdfDoc:async(id,el)=>{const d=find('docs',id);if(!d)return;if(el){el.disabled=true;el.dataset.t=el.innerHTML;el.innerHTML='Making your PDF…'}let f;
+  try{f=await makePdf(d)}catch(e){toast(navigator.onLine?'Couldn\u2019t make the PDF. Try again.':'You need signal the first time you make a PDF.');return}finally{if(el){el.disabled=false;el.innerHTML=el.dataset.t}}
+  PDFF=f;if(touchy()&&navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f]});return}catch(e){if(e.name==='AbortError')return}
+   PVmode='pdf';openSheet('Your PDF is ready',`<p style="margin:0 0 14px;font-size:17px">${esc(f.name)}</p><button class="pri" data-act="pdfShare" style="width:100%;min-height:56px;font-size:18px">Save or send it</button><button data-act="viewDoc" data-id="${d.id}" style="width:100%;min-height:50px;margin-top:10px">Back</button>`,{save:false});return}
+  pdfDownload(f);toast('PDF downloaded')},
+ pdfShare:async()=>{if(!PDFF)return;try{await navigator.share({files:[PDFF]})}catch(e){if(e.name!=='AbortError')pdfDownload(PDFF)}},
  chgDoc:id=>{const d=find('docs',id);if(!d)return;PV=id;CH={id,lines:d.lines.map(l=>({d:l.d||'',q:l.q,p:l.p})),vat:!!d.vat,one:!!d.one,oneDesc:d.oneDesc||''};if(!CH.lines.length)CH.lines.push({d:'',q:1,p:''});drawChg()},
  chAdd:()=>{CH.lines.push({d:'',q:1,p:''});drawChg(true)},
  chDel:i=>{CH.lines.splice(+i,1);if(!CH.lines.length)CH.lines.push({d:'',q:1,p:''});drawChg()},
@@ -943,6 +966,7 @@ let RM=null;
 function rmText(d){const b=S.biz||{},over=isOver(d),amt=money(bal(d)||tot(d).t);
  const L=[`Hi ${first(d.cust)},`,'',over?`Just a friendly reminder that your invoice for ${amt} was due on ${fmtL(d.due)}. When you get a chance, could you send it over?`:`Just a quick reminder that your invoice for ${amt} is due by ${fmtL(d.due)}.`];
  if(b.accNo&&b.accNo!=='00000000')L.push('','You can pay by bank transfer:',`Account name: ${b.accName||b.name||''}`,`Sort code: ${b.sortCode||''}`,`Account number: ${b.accNo}`,`Reference: ${ref(d)}`);
+ if(d.qt)L.push('','See your invoice here:',qUrl(d));
  L.push('','Thanks,',[b.name,b.phone].filter(Boolean).join('\n'));return L.join('\n')}
 function rmLinks(){if(!RM)return;const t=$('#rmMsg')?$('#rmMsg').value:'',e=encodeURIComponent(t),tel=(RM.phone||'').replace(/[^\d+]/g,''),d=find('docs',RM.id);
  const wa=tel?tel.replace(/^\+/,'').replace(/^0/,'44'):'';
@@ -1131,21 +1155,21 @@ async function qShare(d){if(!qCan()||qBusy[d.id])return;const snap=qSnap(d);if(d
   if(error)throw error;qLast[d.id]=snap.length+':'+hash(snap);try{localStorage.setItem('vanpad.qlast',JSON.stringify(qLast))}catch(e){}
   if(data&&d.qt!==data){d.qt=data;save();if(PV===d.id)drawPreview()}}catch(e){console.warn('quote link',e&&e.message)}finally{delete qBusy[d.id]}}
 function hash(s){let h=0;for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))|0;return h}
-qEnsure=d=>{if(d&&d.type==='quote'){qShare(d);const x=qInfo(d);if(qNew(x)){x.seen=new Date().toISOString();sb.rpc('quote_seen',{p_doc:d.id}).then(()=>render()).catch(()=>{})}}};
-qTouch=()=>{clearTimeout(qTimer);qTimer=setTimeout(()=>{if(!qCan())return;S.docs.filter(d=>d.type==='quote'&&d.qt).forEach(d=>qShare(d))},2500)};
+qEnsure=d=>{if(d&&(d.type==='quote'||d.type==='invoice')){qShare(d);const x=qInfo(d);if(qNew(x)){x.seen=new Date().toISOString();sb.rpc('quote_seen',{p_doc:d.id}).then(()=>render()).catch(()=>{})}}};
+qTouch=()=>{clearTimeout(qTimer);qTimer=setTimeout(()=>{if(!qCan())return;S.docs.filter(d=>(d.type==='quote'||d.type==='invoice')&&d.qt).forEach(d=>qShare(d))},2500)};
 async function qLoad(){if(!qCan())return;try{const {data,error}=await sb.rpc('quote_inbox');if(error)throw error;const before=QI;QI=data||[];
  let ch=false;for(const x of QI){const d=S.docs.find(y=>y.id===x.doc);if(!d)continue;if(x.status==='accepted'&&['Draft','Sent','Declined'].includes(d.status)){d.status='Accepted';d.acceptedOn=(x.accepted_at||'').slice(0,10);d.acceptedBy=x.accepted_name;ch=true}if(!d.qt){d.qt=x.token;ch=true}}
  if(ch)save();const fresh=QI.filter(x=>qNew(x)&&!qNew(before.find(y=>y.doc===x.doc)));
  if(fresh.length&&before.length+1>0&&qLoad.done){const x=fresh[0],d=S.docs.find(y=>y.id===x.doc);toast(`${(d&&d.cust)||'A customer'} ${x.accepted_at>x.seen?'accepted your quote':'sent you a message'}`)}
- qLoad.done=true;render();if(PV&&PVmode==='doc'){const d=S.docs.find(y=>y.id===PV);if(d&&d.type==='quote'&&!document.activeElement.matches('#qReply,textarea,input'))drawPreview()}}catch(e){}}
+ qLoad.done=true;render();if(PV&&PVmode==='doc'){const d=S.docs.find(y=>y.id===PV);if(d&&!document.activeElement.matches('#qReply,textarea,input'))drawPreview()}}catch(e){}}
 qBadge=d=>{const x=qInfo(d);if(!x)return '';if(qNew(x))return `<div><span class="qnew">${x.accepted_at>x.seen?'Accepted online':'New message'}</span></div>`;if(x.status==='accepted')return '<div><span class="qnew ok">Accepted online</span></div>';return ''};
-qBanner=()=>{const n=QI.filter(qNew);if(!n.length)return '';return n.slice(0,3).map(x=>{const d=S.docs.find(y=>y.id===x.doc);if(!d)return '';const acc=x.accepted_at&&x.accepted_at>x.seen;const last=[...x.msgs].reverse().find(m=>m.c);
+qBanner=type=>{const n=QI.filter(x=>qNew(x)&&(S.docs.find(y=>y.id===x.doc)||{}).type===(type||'quote'));if(!n.length)return '';return n.slice(0,3).map(x=>{const d=S.docs.find(y=>y.id===x.doc);if(!d)return '';const acc=x.accepted_at&&x.accepted_at>x.seen;const last=[...x.msgs].reverse().find(m=>m.c);
  return `<div class="note"><b>${esc(d.cust||'A customer')} ${acc?'accepted your quote':'sent you a message'}</b>${acc?` for ${money(tot(d).t)}.`:last?`<div class="sub" style="margin-top:4px">“${esc(last.body.slice(0,120))}${last.body.length>120?'…':''}”</div>`:''}<div class="acts"><button class="pri" data-act="viewDoc" data-id="${d.id}">${acc?'See quote':'Read and reply'}</button>${acc?`<button data-act="toInv" data-id="${d.id}">Make invoice</button>`:''}</div></div>`}).join('')};
 qPanel=d=>{const x=qInfo(d);const on=navigator.onLine;if(!x||(!x.msgs.length&&x.status!=='accepted'))return '';
  const head=`<div class="card" style="margin-top:14px"><h2 style="font-size:18px;margin-bottom:4px">Your customer's link</h2>`;
  if(!d.qt)return head+`<p class="sub" style="margin:0">${on?'Making a link so your customer can accept the quote or ask a question…':'Needs signal. When you\'re back online, a link is added to your email so your customer can accept the quote or ask a question.'}</p></div>`;
  const acc=x&&x.status==='accepted';
- return head+`<p class="sub" style="margin:0 0 8px">It's in your email below. Your customer can see this quote, <b>accept it</b> or <b>ask a question</b>. When you change the quote, their link updates too.</p>
+ return head+`<p class="sub" style="margin:0 0 8px">${d.type==='invoice'?'It\'s in your message below. Your customer can see this invoice and ask a question.':'It\'s in your message below. Your customer can see this quote, <b>accept it</b> or <b>ask a question</b>.'} When you change it, their link updates too.</p>
  ${acc?`<div class="note" style="margin:8px 0"><b>✓ Accepted by ${esc(x.accepted_name||d.cust)}</b> on ${fmtD((x.accepted_at||'').slice(0,10))}.</div>`:''}
  ${x&&x.msgs.length?`<div class="qthread">${x.msgs.map(m=>`<div class="qmsg ${m.c?'c':'me'}"><small>${m.c?esc(m.name||d.cust||'Customer'):'You'} · ${fmtD(m.at.slice(0,10))} ${new Date(m.at).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})}</small>${esc(m.body)}</div>`).join('')}</div>
   <label class="fld" style="margin-bottom:8px"><span>Reply</span><textarea id="qReply" placeholder="e.g. Yes, I can do that. I've updated the quote." style="min-height:80px"></textarea></label>

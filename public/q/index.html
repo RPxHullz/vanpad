@@ -66,20 +66,22 @@ async function rpc(fn,body){const r=await fetch(SB+'/rest/v1/rpc/'+fn,{method:'P
 async function load(){if(!/^[A-Za-z0-9]{16,64}$/.test(T)){fail();return}
  try{const q=await rpc('quote_view',{p_token:T});if(!q){fail();return}Q=q;draw()}catch(e){if(!Q)app.innerHTML=`<p class="load">We couldn't load this quote. Check your signal and try again.</p><button onclick="location.reload()">Try again</button>`}}
 function fail(){app.innerHTML=`<h1>We couldn't find this quote</h1><p class="sub">The link might be wrong or cut short. Ask the person who sent it for a new link.</p>`}
-function draw(){const q=Q,acc=q.status==='accepted',biz=q.biz||'Your tradesperson',tel=(q.phone||'').replace(/[^\d+]/g,'');
- document.getElementById('biz').textContent=biz;document.title='Quote from '+biz;
+function draw(){const q=Q,inv=q.kind==='invoice',acc=!inv&&q.status==='accepted',biz=q.biz||'Your tradesperson',tel=(q.phone||'').replace(/[^\d+]/g,'');
+ document.getElementById('biz').textContent=biz;document.title=(inv?'Invoice from ':'Quote from ')+biz;document.querySelector('.tag').textContent=inv?'Invoice':'Quote';
  const keep={msg:(document.getElementById('qMsg')||{}).value,name:(document.getElementById('qName')||{}).value,name2:(document.getElementById('qName2')||{}).value};
  app.innerHTML=`
  ${acc?`<div class="card done"><b>✓ You accepted this quote</b><p style="margin:6px 0 0">${esc(q.accepted_name||'')}${q.accepted_name?', on ':'On '}${esc(day(q.accepted_at))}. ${esc(biz)} will be in touch to sort out a date.</p></div>`
+  :inv?`<h1>Your invoice from ${esc(biz)}</h1><p class="sub">The bank details to pay by transfer are at the bottom of the invoice. Got a question? Ask below.</p>`
   :`<h1>Your quote from ${esc(biz)}</h1><p class="sub">Have a look below. If you're happy, accept it. If not, ask a question or ask for a change.</p>`}
- <div class="card doc"><iframe id="doc" title="The quote" sandbox="allow-same-origin" referrerpolicy="no-referrer"></iframe></div>
- ${acc?'':`<div class="stack" id="btns"><button class="go" data-o="acc">✓ Accept this quote</button><button data-o="ask">Ask a question or ask for a change</button></div>
+ <div class="card doc"><iframe id="doc" title="${inv?'The invoice':'The quote'}" sandbox="allow-same-origin" referrerpolicy="no-referrer"></iframe></div>
+ ${inv?`<div class="stack" id="btns"><button data-o="ask">Ask a question</button></div>`:''}
+ ${acc||inv?'':`<div class="stack" id="btns"><button class="go" data-o="acc">✓ Accept this quote</button><button data-o="ask">Ask a question or ask for a change</button></div>
  <div class="card ${open==='acc'?'':'hide'}" id="accBox"><label><span>Your name</span><input id="qName" autocomplete="name" value="${esc(keep.name||NM()||q.cust||'')}"></label>
   <button class="go" id="accGo">Yes, accept the quote</button><p class="fine">This lets ${esc(biz)} know you're happy to go ahead. They'll contact you to arrange it.</p><p class="err" id="accErr"></p></div>`}
  <div class="card ${open==='ask'||(q.msgs||[]).length?'':'hide'}" id="askBox">
   <h2 style="font-size:19px;margin:0 0 10px">${(q.msgs||[]).length?'Messages':'Ask a question'}</h2>
   ${(q.msgs||[]).length?`<div class="msgs">${q.msgs.map(m=>`<div class="m ${m.c?'c':'b'}"><small>${m.c?'You':esc(m.name||biz)} · ${esc(when(m.at))}</small>${esc(m.body)}</div>`).join('')}</div><div style="height:14px"></div>`:''}
-  <label><span>${(q.msgs||[]).length?'Send another message':'Your question, or what you\'d like changed'}</span><textarea id="qMsg" placeholder="e.g. Could you do it without the extra sockets?">${esc(keep.msg||'')}</textarea></label>
+  <label><span>${(q.msgs||[]).length?'Send another message':inv?'Your question':'Your question, or what you\'d like changed'}</span><textarea id="qMsg" placeholder="${inv?'e.g. Can I pay in two parts?':'e.g. Could you do it without the extra sockets?'}">${esc(keep.msg||'')}</textarea></label>
   <label><span>Your name</span><input id="qName2" autocomplete="name" value="${esc(keep.name2||NM()||q.cust||'')}"></label>
   <button class="pri" id="askGo">Send message</button><p class="fine">${esc(biz)} gets your message and replies here. ${tel?'You can also ring them.':''}</p><p class="err" id="askErr"></p></div>
  ${tel?`<div class="row" style="margin-top:14px"><a class="btn" href="tel:${esc(tel)}">📞 Call</a><a class="btn" href="sms:${esc(tel)}">💬 Text</a></div>`:''}
