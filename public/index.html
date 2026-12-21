@@ -61,6 +61,7 @@ nav button svg{transition:transform .16s cubic-bezier(.2,.9,.3,1.4)}nav button.p
 .pv3{display:flex;gap:8px;margin-bottom:10px}.pv3 button{flex:1;min-height:46px}
 .pdfbox{position:fixed;left:-12000px;top:0;width:794px;background:#fff;padding:56px 60px;box-sizing:border-box}.pdfbox .paper{border:0;box-shadow:none;margin:0;padding:0;border-radius:0}
 #acBox{position:fixed;z-index:60;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 32px rgb(0 0 0/.22);overflow:hidden;max-height:300px;overflow-y:auto}#acBox[hidden]{display:none}.acopt{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;padding:11px 14px;min-height:52px;color:var(--ink)}.acopt b{display:block;font-size:16px;font-weight:600}.acopt small{display:block;font-size:13px;color:var(--mut);margin-top:2px}.acopt:active{background:var(--bg)}.acwait{padding:14px;font-size:15px;color:var(--mut)}.acopt::before{content:'📍';float:left;margin:2px 10px 0 0;font-size:18px}.acg{font-size:11px;color:var(--mut);text-align:right;padding:6px 12px}
+.pcf{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:12px;margin:0 0 12px}.pct{font-weight:700;font-size:15px;margin:0 0 8px}.pcrow{display:flex;gap:8px}.pcin{flex:1;min-width:0;text-transform:uppercase;font-size:18px;letter-spacing:.04em}.pcgo{min-width:84px;min-height:52px;font-size:17px}.pcmsg{padding:10px 2px 2px;color:var(--mut);font-size:15px}.pch{font-weight:600;font-size:14px;margin:12px 0 6px}.pclist{max-height:280px;overflow-y:auto;border:1px solid var(--line);border-radius:12px;background:var(--card)}.pcopt{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;padding:14px;min-height:52px;font-size:16px;color:var(--ink)}.pcopt:last-child{border-bottom:0}.pcopt:active{background:var(--bg)}.pcman{border:0;background:none;color:var(--acc);font-weight:600;padding:12px 2px 2px;min-height:44px}.pcdone{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 2px 0}.pcdone span{font-weight:700;color:#15803d}.pcagain{min-height:44px}
 </style>
 </head>
 <body>
@@ -888,6 +889,33 @@ document.addEventListener('input',e=>{const el=e.target;if((acOff&&Date.now()<ac
 document.addEventListener('pointerdown',e=>{const o=e.target.closest&&e.target.closest('.acopt');if(o){e.preventDefault();acPick(o);return}if(!e.target.closest||!e.target.closest('#acBox'))acHide()},true);
 document.addEventListener('focusout',e=>{if(e.target===acEl)setTimeout(acHide,200)});
 document.addEventListener('scroll',acPlace,true);addEventListener('resize',acPlace);
+/* ---------- Postcode finder (pick the house from a list) ---------- */
+const PCKEY='';
+const pcNorm=v=>(v||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+const pcOk=v=>/^[A-Z]{1,2}[0-9][A-Z0-9]?[0-9][A-Z]{2}$/.test(pcNorm(v));
+const pcFmt=v=>{const n=pcNorm(v);return n.length>3?n.slice(0,-3)+' '+n.slice(-3):n};
+function pcMount(root){if(!PCKEY)return;(root||document).querySelectorAll(ADDR_SEL).forEach(el=>{if(el.dataset.pc)return;el.dataset.pc=1;const lab=el.closest('label')||el;const w=document.createElement('div');w.className='pcf';
+ w.innerHTML='<div class="pct">Find the address</div><div class="pcrow"><input class="pcin" placeholder="Postcode, e.g. HU1 1AA" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="search" aria-label="Postcode"><button type="button" class="pri pcgo">Find</button></div><div class="pcres" aria-live="polite"></div>';
+ lab.parentNode.insertBefore(w,lab);w._ta=el;
+ const lb=lab.querySelector('span');if(lb&&!lb.dataset.o){lb.dataset.o=lb.textContent;lb.textContent=lb.dataset.o+' (or type it in)'}})}
+async function pcFind(w){const inp=w.querySelector('.pcin'),res=w.querySelector('.pcres'),v=inp.value;
+ if(!pcOk(v)){res.innerHTML='<div class="pcmsg">That postcode doesn\'t look right. Check it and try again.</div>';return}
+ inp.value=pcFmt(v);res.innerHTML='<div class="pcmsg">Finding addresses…</div>';
+ try{const r=await fetch('https://api.ideal-postcodes.co.uk/v1/postcodes/'+encodeURIComponent(pcNorm(v))+'?api_key='+encodeURIComponent(PCKEY));const j=await r.json().catch(()=>({}));
+  const L=(j&&Array.isArray(j.result))?j.result:[];
+  if(!L.length){res.innerHTML='<div class="pcmsg">'+(r.status===404?'We couldn\'t find that postcode. Check it, or type the address below.':'Address finder isn\'t working right now. Type the address below.')+'</div>';return}
+  w._L=L;res.innerHTML='';const h=document.createElement('div');h.className='pch';h.textContent='Tap their address ('+L.length+' found)';res.appendChild(h);
+  const box=document.createElement('div');box.className='pclist';L.forEach((a,i)=>{const b=document.createElement('button');b.type='button';b.className='pcopt';b.dataset.i=i;b.textContent=[a.line_1,a.line_2].filter(Boolean).join(', ');box.appendChild(b)});res.appendChild(box);
+  const m=document.createElement('button');m.type='button';m.className='pcman';m.textContent='Not on the list? Type it in below';res.appendChild(m)}
+ catch(e){res.innerHTML='<div class="pcmsg">No signal? Type the address below instead.</div>'}}
+function pcPick(w,i){const a=w._L[i];if(!a)return;const txt=[a.line_1,a.line_2,a.line_3,(a.post_town||'').toLowerCase().replace(/(^|[\s-])\S/g,c=>c.toUpperCase()),a.postcode].filter(Boolean).join(', ');const ta=w._ta;ta.value=txt;ta.dispatchEvent(new Event('input',{bubbles:true}));acHide();
+ w.querySelector('.pcres').innerHTML='<div class="pcdone"><span>✓ Address added</span><button type="button" class="pcagain">Pick a different one</button></div>'}
+document.addEventListener('click',e=>{const w=e.target.closest&&e.target.closest('.pcf');if(!w)return;
+ if(e.target.closest('.pcgo'))pcFind(w);else if(e.target.closest('.pcopt'))pcPick(w,+e.target.closest('.pcopt').dataset.i);
+ else if(e.target.closest('.pcagain'))pcFind(w);else if(e.target.closest('.pcman')){w.querySelector('.pcres').innerHTML='';w._ta.focus()}});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.classList&&e.target.classList.contains('pcin')){e.preventDefault();pcFind(e.target.closest('.pcf'))}});
+document.addEventListener('input',e=>{const t=e.target;if(!t.classList||!t.classList.contains('pcin'))return;const w=t.closest('.pcf');clearTimeout(w._t);if(pcOk(t.value)&&pcNorm(t.value)!==w._last)w._t=setTimeout(()=>{w._last=pcNorm(t.value);pcFind(w)},600)});
+new MutationObserver(()=>pcMount()).observe(document.body,{childList:true,subtree:true});
 /* ---------- Guided tour ---------- */
 const TOUR=[
  {e:'👋',t:'Welcome to VanPad',x:'This takes about a minute. We\'ll show you the main bits, then you\'re ready to go.'},
